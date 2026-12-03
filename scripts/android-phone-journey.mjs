@@ -20,7 +20,7 @@ export default async function ({ send, evaluate, output }) {
   const textButton = text => `[...document.querySelectorAll('button')].find(e=>e.textContent.trim()===${JSON.stringify(text)})`;
   const nav = route => `document.querySelector('.phone-nav a[href="#${route}"]')`;
   async function capture(name) {
-    await evaluate('document.fonts.ready.then(()=>true)');
+    await evaluate('document.fonts.ready.then(()=>{window.scrollTo({top:0,behavior:"instant"});return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))})');
     const data = await evaluate(`({route:location.hash,width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,text:document.body.innerText,keyboard:[...document.querySelectorAll('.korean-keyboard button')].map(e=>({label:e.textContent,width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height}))})`);
     if (data.width !== 360 || data.scrollWidth > data.width) throw new Error(`${name}: horizontal overflow ${JSON.stringify(data)}`);
     if (data.keyboard.some(k => k.width < 44 || k.height < 44)) throw new Error('Keyboard tap target smaller than 44px');
@@ -87,8 +87,8 @@ export default async function ({ send, evaluate, output }) {
   await pause();
   await send('Input.imeSetComposition', { text: '한글', selectionStart: 2, selectionEnd: 2 });
   await pause();
-  await send('Input.insertText', { text: '한글' });
-  await pause();
+  // The native Android input connection commits this composition itself;
+  // insertText would append the same Korean a second time.
   if (!await evaluate("document.querySelector('input').value==='한글'")) throw new Error('Korean composition did not reach Learn search');
   await capture('phone-korean-search');
   await send('Input.dispatchKeyEvent', {type:'keyDown',key:'a',code:'KeyA',windowsVirtualKeyCode:65,modifiers:2});
