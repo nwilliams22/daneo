@@ -8,7 +8,11 @@ export default async function ({ send, evaluate, output }) {
   const pause = () => new Promise(resolve => setTimeout(resolve, 450));
   const report = [];
   async function tap(selector) {
-    const point = await evaluate(`(() => { const e = ${selector}; if (!e) throw new Error('Missing control'); e.scrollIntoView({block:'center'}); const r=e.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`);
+    for (let attempt=0;attempt<30;attempt++) {
+      if (await evaluate(`!!(${selector})`)) break;
+      await pause();
+    }
+    const point = await evaluate(`(async () => { const e = ${selector}; if (!e) throw new Error('Missing control on '+location.hash); e.scrollIntoView({block:'center',behavior:'instant'}); await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))); const r=e.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`);
     await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
     await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await pause();
@@ -47,7 +51,11 @@ export default async function ({ send, evaluate, output }) {
   if (!await evaluate("document.querySelector('input').value===''") ) throw new Error('Search did not clear');
   // Dismiss the system keyboard before continuing to the non-editable drill.
   adb('shell','input','keyevent','4'); await pause();
-  await tap(`document.querySelector('a[href="#/learn/m1"]')`);
+  for (let attempt=0;attempt<3;attempt++) {
+    if (await evaluate("location.hash==='#/learn/m1'")) break;
+    await tap(`document.querySelector('a[href="#/learn/m1"]')`);
+  }
+  if (!await evaluate("location.hash==='#/learn/m1'")) throw new Error('Module link did not navigate after three taps');
   for (const ko of ['나', '저']) {
     await tap(`[...document.querySelectorAll('button')].find(e=>[...e.children].some(s=>s.textContent.trim()===${JSON.stringify(ko)}))`);
   }
