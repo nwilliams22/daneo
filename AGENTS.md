@@ -81,3 +81,18 @@ the first-screen check. Use CDP `Input.dispatchTouchEvent` for real taps and
 Attach evidence to the task before temporary files are swept. Release APKs without
 WebView debugging cannot use this CDP lane; do not enable debugging in releases
 merely to make this script pass.
+
+## Android release signing
+
+The release key is `/home/paperclip/.secrets/daneo-android/release.jks` (mode 0600).
+The sibling `keystore.properties` supplies `storeFile`, `storePassword`, `keyAlias`
+and `keyPassword`; never copy either file into this repository. Gradle defaults
+to that directory under the build user's home; `DANEO_ANDROID_KEYSTORE_PROPERTIES`
+can select another external properties file. Keep a secure backup of the key:
+losing it prevents updates from installing over the existing app.
+
+Build with `npm run tauri -- android build --apk --target aarch64 x86_64` after
+setting `ANDROID_HOME`, `NDK_HOME` and `JAVA_HOME`. Without the external properties
+file, Gradle produces unsigned release artifacts; verify the delivered APK with
+`apksigner verify --verbose --print-certs` before distribution. Debug builds use
+the standard debug key and need no release credentials.

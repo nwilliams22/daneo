@@ -13,7 +13,29 @@ val tauriProperties = Properties().apply {
     }
 }
 
+// Signing credentials stay outside the checkout. Debug builds need no key.
+val releaseSigningFile = File(
+    System.getenv("DANEO_ANDROID_KEYSTORE_PROPERTIES")
+        ?: "${System.getProperty("user.home")}/.secrets/daneo-android/keystore.properties"
+).canonicalFile
+require(!releaseSigningFile.toPath().startsWith(rootProject.projectDir.resolve("../../..").canonicalFile.toPath())) {
+    "Android signing properties must be outside the repository"
+}
+val releaseSigning = Properties().apply {
+    if (releaseSigningFile.isFile) releaseSigningFile.inputStream().use { load(it) }
+}
+
 android {
+    signingConfigs {
+        if (releaseSigningFile.isFile) {
+            create("release") {
+                storeFile = File(releaseSigning.getProperty("storeFile"))
+                storePassword = releaseSigning.getProperty("storePassword")
+                keyAlias = releaseSigning.getProperty("keyAlias")
+                keyPassword = releaseSigning.getProperty("keyPassword")
+            }
+        }
+    }
     compileSdk = 36
     namespace = "app.daneo.desktop"
     defaultConfig {
@@ -37,6 +59,7 @@ android {
             }
         }
         getByName("release") {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             proguardFiles(
                 *fileTree(".") { include("**/*.pro") }

@@ -2024,3 +2024,15 @@ KVM usable and QEMU `-enable-kvm`. `bash -n scripts/android-journey.sh` and both
 `python3 tests/android/test-journey-runner.py` tests pass. Emulator and the adb
 server started for this run were stopped. Next: use this local AVD for Android
 feature verification alongside CI.
+
+### 2026-12-03 — Android release signing
+
+Added Gradle release signing from an external properties file, documented key
+custody and the release build command, and added sideload/backup instructions in
+`reference/android/install.txt`. Signing material remains outside git; existing
+ignore rules cover keystores and properties. The release key is RSA 4096 with
+25-year validity. Content validation passed 16/16 and the frontend typecheck/build
+passed. Release APK signature and clean emulator onboarding evidence belong to
+the Android delivery task before distribution; password storage awaits approval
+of the two company secret proposals. Next: verify the built APK and attach the
+APK, checksum, install instructions and emulator evidence to the Android plan.

@@ -1,0 +1,14 @@
+Daneo Android — sideload installation
+
+1. Download the signed APK and its SHA-256 file. Check the SHA-256 against the
+   downloaded APK if your file utility supports it.
+2. Open the APK from your browser or Files app. If Android asks, allow "Install
+   unknown apps" for that browser or Files app, then return and install Daneo.
+3. Open Daneo. A fresh installation starts with onboarding. You can turn off
+   "Install unknown apps" again after installation.
+
+Before ever uninstalling Daneo, export a backup from Settings and save it outside
+app storage. Uninstalling removes local learning progress. For later updates,
+install the new APK over the existing app; it must use the same signing key.
+A debug build uses a different key: export its data before removing it to install
+this release build. Import your saved backup in Settings after installation.
