@@ -38,6 +38,21 @@ sdkmanager 'emulator' 'platform-tools' 'system-images;android-35;google_apis;x86
 echo no | avdmanager create avd -n daneo-qa-api35 -k 'system-images;android-35;google_apis;x86_64' -d pixel_2
 ```
 
+On `paperclip-vm`, the SDK is `/opt/android-sdk` (`~/android-sdk` points there).
+The installed packages are `emulator` and
+`system-images;android-35;google_apis;x86_64`; the AVD is `daneo-qa-api35`.
+The current command-line tools create AVDs under the XDG directory, so set
+`ANDROID_AVD_HOME` for both creation and execution:
+
+```sh
+export ANDROID_AVD_HOME="$HOME/.config/.android/avd"
+emulator -accel-check # must report KVM installed and usable
+```
+
+Run with host device access: a restricted command sandbox can hide `/dev/kvm`
+even when the host account belongs to `kvm`. Keep `-accel on`; do not substitute
+software CPU emulation. SwiftShader graphics do not mean CPU acceleration is off.
+
 Build with `npm run tauri -- android build --debug --apk --target x86_64`, then one
 command starts the headless emulator, installs and launches the APK, checks the
 onboarding text through CDP, captures evidence, and stops the emulator:
@@ -51,7 +66,9 @@ It refuses physical-device serials. Local runs reserve emulator ports 5580/5581
 (override with `ANDROID_EMULATOR_PORT`); they refuse an existing listener/device.
 The adb CDP forward uses a dynamically allocated host port rather than claiming
 9222. Boot and CDP waits are bounded; EXIT/INT/TERM clean up the forward, logcat,
-and any emulator started by this script. Do not kill the shared adb server.
+and any emulator started by this script. If no adb server was running before
+your session, stop the server you started with `adb kill-server` after the journey.
+Do not kill a pre-existing shared adb server.
 
 For an emulator owned by a CI harness, omit the AVD argument and explicitly set
 `ANDROID_SERIAL=emulator-5554`; that harness owns emulator shutdown. The workflow

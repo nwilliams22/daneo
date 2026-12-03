@@ -2006,3 +2006,21 @@ The final journey also asserts 100% accuracy and an empty next-round composer.
 - Request persistent IndexedDB storage without treating denial or an absent API as a fatal error.
 - Native emulator journey records WebView speech support, restart/reinstall retention and SAF export/cancellation. The verification gate requires real Korean playback and unchanged desktop-backup import as well as restart/reinstall retention; screenshots and logs are retained with the task evidence.
 - Checks: existing `npm test` 452/452; focused speech/persistence/backup transport tests 8/8; `npx tsc -b` passed. Debug x86_64 APK built successfully. Runtime verification uses `.github/workflows/android-native.yml`.
+
+### 2026-12-03 — Local KVM Android emulator
+
+Installed Android Emulator 37.3.10 and `system-images;android-35;google_apis;x86_64`
+revision 9 in `/opt/android-sdk`; created `daneo-qa-api35` (Pixel 2). Documented
+`ANDROID_AVD_HOME` for the command-line tools' XDG AVD location and host device
+access. Enabled verbose emulator logs so the local journey records its actual
+CPU acceleration backend.
+
+`emulator -accel-check` reports KVM version 12 usable. A real debug APK built
+from Android source `b37c7d4` with `npm run tauri -- android build --debug --apk
+--target x86_64` passed `scripts/android-journey.sh`: boot 80.274 seconds, total
+journey 120 seconds, exit 0, onboarding text verified at 412×732 CSS pixels and
+screenshot visually checked. The emulator log records CPU acceleration working,
+KVM usable and QEMU `-enable-kvm`. `bash -n scripts/android-journey.sh` and both
+`python3 tests/android/test-journey-runner.py` tests pass. Emulator and the adb
+server started for this run were stopped. Next: use this local AVD for Android
+feature verification alongside CI.

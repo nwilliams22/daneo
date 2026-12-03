@@ -61,7 +61,7 @@ for (const port of [Number(process.argv[2]), Number(process.argv[2]) + 1]) {
 JS
   if adb devices | awk '{print $1}' | grep -qx "$serial"; then echo "$serial already exists" >&2; exit 1; fi
   emulator -avd "$3" -port "$port" -no-window -no-audio -no-boot-anim \
-    -no-snapshot -gpu swiftshader_indirect -accel on > "$out/emulator.log" 2>&1 &
+    -no-snapshot -gpu swiftshader_indirect -accel on -verbose > "$out/emulator.log" 2>&1 &
   emulator_pid=$!
 fi
 deadline=$((SECONDS + 300))
