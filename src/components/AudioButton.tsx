@@ -1,3 +1,4 @@
+import { isAndroidTTS } from "../audio/androidTts";
 import { useKoreanTTS } from "../audio/useKoreanTTS";
 
 /** Speaker button that reads Korean text aloud. Renders nothing when audio
@@ -9,8 +10,15 @@ export default function AudioButton({
   text: string;
   className?: string;
 }) {
-  const { status, enabled, speak } = useKoreanTTS();
-  if (!enabled || status !== "ready") return null;
+  const { status, enabled, speak, error } = useKoreanTTS();
+  if (!enabled) return null;
+  if (isAndroidTTS() && status === "no-voice") {
+    return <button type="button" title={error ?? "Install Korean voice data in Android text-to-speech settings."}
+      onClick={(event) => { event.stopPropagation(); speak(text); }}>
+      {error ?? "No Korean voice installed — tap to retry"}
+    </button>;
+  }
+  if (status !== "ready") return null;
 
   return (
     <button

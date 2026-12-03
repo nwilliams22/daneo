@@ -1998,3 +1998,11 @@ with the same word. The composer now clears on the answered-to-ready transition;
 a one-word-pool regression test proves the next Check button is disabled until a
 fresh answer is typed. Focused typing suites pass 10 tests and `npx tsc -b` passes.
 The final journey also asserts 100% accuracy and an empty next-round composer.
+
+## 2026-12-03 — Android speech, storage and backup transport
+
+- Added Android Korean TextToSpeech discovery/playback/cancellation and a visible missing-voice retry state. Desktop speech remains on speechSynthesis.
+- Android backup export uses the system create-document picker and ContentResolver; completion follows the UTF-8 write, and cancellation is distinct from success. Desktop JSON schema is unchanged.
+- Request persistent IndexedDB storage without treating denial or an absent API as a fatal error.
+- Native emulator journey records WebView speech support, restart/reinstall retention and SAF export/cancellation. Actual Korean playback and desktop-backup import remain required before this feature is verified.
+- Checks: existing `npm test` 452/452; focused speech/persistence/backup transport tests 8/8; `npx tsc -b` passed. APK/Actions verification in progress.

@@ -1,3 +1,7 @@
+import { requestPersistentStorage } from "./persistence";
+
+void requestPersistentStorage();
+
 import Dexie, { type EntityTable, type Table } from "dexie";
 import type {
   KnownWord,

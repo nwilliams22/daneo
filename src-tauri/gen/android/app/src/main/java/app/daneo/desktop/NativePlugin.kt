@@ -1,0 +1,147 @@
+package app.daneo.desktop
+
+import android.app.Activity
+import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.util.Log
+import androidx.activity.result.ActivityResult
+import androidx.appcompat.app.AppCompatActivity
+import app.tauri.annotation.ActivityCallback
+import app.tauri.annotation.Command
+import app.tauri.annotation.InvokeArg
+import app.tauri.annotation.TauriPlugin
+import app.tauri.plugin.Invoke
+import app.tauri.plugin.JSObject
+import app.tauri.plugin.Plugin
+import org.json.JSONObject
+import java.util.Locale
+
+@InvokeArg
+class SpeechArgs { var text: String = ""; var rate: Float = 1f }
+@InvokeArg
+class BackupArgs { var text: String = ""; var filename: String = "daneo-backup.json" }
+
+@TauriPlugin
+class NativePlugin(private val activity: Activity) : Plugin(activity) {
+    private val main = Handler(Looper.getMainLooper())
+    private var engine: TextToSpeech? = null
+    private var initialized = false
+    private val waiting = mutableListOf<Invoke>()
+    private var speaking: Invoke? = null
+    private var utterance = 0L
+
+    private fun status(): JSObject {
+        val ready = initialized && (engine?.setLanguage(Locale.KOREA) ?: -1) >= 0
+            && engine?.voice?.locale?.language == "ko"
+            && engine?.voice?.features?.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) != true
+        return JSObject().put("status", if (ready) "ready" else "no-voice")
+            .put("voiceName", if (ready) engine?.voice?.name else JSONObject.NULL) as JSObject
+    }
+
+    @Command
+    fun ttsStatus(invoke: Invoke) {
+        main.post {
+            if (engine != null && initialized) { invoke.resolve(status()); return@post }
+            waiting.add(invoke)
+            if (engine != null) return@post
+            engine = TextToSpeech(activity.applicationContext) { result ->
+                main.post {
+                    initialized = result == TextToSpeech.SUCCESS
+                    engine?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                        override fun onStart(id: String) { Log.i("DaneoTTS", "Korean utterance started id=$id") }
+                        override fun onDone(id: String) { finish(id, null) }
+                        @Deprecated("Android compatibility callback")
+                        override fun onError(id: String) { finish(id, "Korean speech failed. Check Android voice data.") }
+                        override fun onError(id: String, code: Int) { finish(id, "Korean speech failed (code $code). Check Android voice data.") }
+                        override fun onStop(id: String, interrupted: Boolean) { finish(id, null) }
+                    })
+                    waiting.toList().forEach { it.resolve(status()) }
+                    waiting.clear()
+                    if (!initialized) { engine?.shutdown(); engine = null }
+                }
+            }
+            main.postDelayed({
+                if (waiting.isNotEmpty()) {
+                    waiting.toList().forEach { it.reject("Android speech initialization timed out") }
+                    waiting.clear()
+                    engine?.shutdown(); engine = null; initialized = false
+                }
+            }, 10000)
+        }
+    }
+
+    private fun finish(id: String, error: String?) { main.post {
+        if (id != utterance.toString()) return@post
+        val call = speaking ?: return@post
+        speaking = null
+        if (error == null) { Log.i("DaneoTTS", "Korean utterance finished id=$id"); call.resolve() }
+        else { Log.w("DaneoTTS", error); call.reject(error) }
+    } }
+
+    @Command
+    fun speak(invoke: Invoke) { main.post {
+        val args = invoke.parseArgs(SpeechArgs::class.java)
+        if (status().getString("status") != "ready") { invoke.reject("No Korean voice installed"); return@post }
+        if (args.text.isBlank() || args.text.length > TextToSpeech.getMaxSpeechInputLength() || !args.rate.isFinite()) {
+            invoke.reject("Invalid speech text or rate"); return@post
+        }
+        speaking?.resolve(); speaking = null
+        engine?.stop()
+        utterance++
+        val id = utterance.toString()
+        speaking = invoke
+        engine?.setSpeechRate(args.rate.coerceIn(0.1f, 3f))
+        Log.i("DaneoTTS", "speak locale=ko-KR chars=${args.text.length} id=$id")
+        if (engine?.speak(args.text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) {
+            finish(id, "Android could not start Korean speech")
+        }
+        main.postDelayed({ finish(id, "Korean speech timed out. Check Android voice data.") }, 60000)
+    } }
+
+    @Command
+    fun stop(invoke: Invoke) { main.post {
+        engine?.stop(); speaking?.resolve(); speaking = null; invoke.resolve()
+    } }
+
+    @Command
+    fun exportBackup(invoke: Invoke) {
+        try {
+            val args = invoke.parseArgs(BackupArgs::class.java)
+            val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "application/json"
+                putExtra(Intent.EXTRA_TITLE, args.filename)
+            }
+            startActivityForResult(invoke, intent, "backupResult")
+        } catch (e: Exception) { invoke.reject("Could not open backup picker: ${e.message}") }
+    }
+
+    @ActivityCallback
+    fun backupResult(invoke: Invoke, result: ActivityResult) {
+        if (result.resultCode == Activity.RESULT_CANCELED) {
+            invoke.resolve(JSObject().put("path", JSONObject.NULL) as JSObject); return
+        }
+        val uri = result.data?.data
+        if (result.resultCode != Activity.RESULT_OK || uri == null) { invoke.reject("No backup destination returned"); return }
+        // ContentResolver is required: SAF returns content://, not a filesystem path.
+        Thread {
+            try {
+                val args = invoke.parseArgs(BackupArgs::class.java)
+                val stream = activity.contentResolver.openOutputStream(uri, "wt") ?: error("Destination is not writable")
+                stream.use { it.write(args.text.toByteArray(Charsets.UTF_8)); it.flush() }
+                invoke.resolve(JSObject().put("path", uri.toString()) as JSObject)
+            } catch (e: Exception) { invoke.reject("Could not save backup: ${e.message}") }
+        }.start()
+    }
+
+    override fun onStop(activity: AppCompatActivity) { engine?.stop(); speaking?.resolve(); speaking = null }
+    override fun onDestroy(activity: AppCompatActivity) {
+        engine?.shutdown(); engine = null; initialized = false
+        waiting.forEach { it.reject("App closed") }; waiting.clear()
+        speaking?.resolve(); speaking = null
+        main.removeCallbacksAndMessages(null)
+    }
+}
