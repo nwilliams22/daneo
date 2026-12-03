@@ -137,6 +137,8 @@ export default async function (client) {
     const delivered = adb('shell','dumpsys','notification','--noredact').toString();
     await writeFile(path.join(output,'a-notification-text.txt'),delivered);
     report.push({case:'a',scheduled:new Date(firstAt).toISOString(),result:'Notification delivered without practice, tap opened Today'});
+    // Arm today's next reminder first, then prove an answer cancels it.
+    await settings();const skipAt=await setTime(2);await evidence('b-before-answer');
     // Answer one actual confusables question, even incorrectly.
     await tap(`[...document.querySelectorAll('a[href="#/drill"]')].find(e=>e.getBoundingClientRect().width>0)`);
     await tap(`document.querySelector('a[href="#/drill/confusables/quiz"]')`);
@@ -144,7 +146,7 @@ export default async function (client) {
     if(await evaluate(`[...document.querySelectorAll('button')].some(e=>e.textContent.trim()==='Start')`)) await tap(button('Start'));
     await tap(`document.querySelector('div.grid > button.rounded-full')`);
     await sleep(1000);await capture('b-answer');
-    await settings();const skipAt=await setTime(2);await evidence('b-cancelled');
+    await settings();await evidence('b-cancelled');
     adb('shell','input','keyevent','3');
     while(Date.now()<skipAt+90000){if(activeNotification()) throw new Error('Reminder delivered after one answer');await sleep(5000);}
     await evidence('b-after-deadline');
