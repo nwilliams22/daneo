@@ -158,6 +158,9 @@ export default async function (client) {
     await sleep(5000);
     await until(()=>adb('shell','getprop','sys.boot_completed').toString().trim()==='1','reboot',180000);
     adb('shell','input','keyevent','82');
+    // sys.boot_completed can precede user unlock and BOOT_COMPLETED delivery.
+    // Wait for the real receiver; never inject the broadcast or open the app.
+    await until(()=>adb('shell','dumpsys','alarm').toString().includes('app.daneo.PRACTICE'),'restored reboot alarms',120000);
     // Capture restored alarms before ever reopening Daneo.
     await evidence('c-after-reboot');
     const alarm=adb('shell','dumpsys','alarm').toString();
@@ -171,6 +174,7 @@ export default async function (client) {
     await writeFile(path.join(output,'post-reboot-logcat.txt'),adb('logcat','-d','-v','threadtime'));
     report.push({case:'c',result:'APK reinstall and reboot retained alarms; notification delivered before app reopened; tap opened Today'});
   } finally {
+    try { await writeFile(path.join(output,'final-logcat.txt'),adb('logcat','-d','-v','threadtime')); } catch { /* device may still be restarting */ }
     await writeFile(path.join(output,'reminder-verdict.json'),JSON.stringify(report,null,2));
     for(const socket of sockets) socket.close();
     for(const port of forwards){try{adb('forward','--remove',`tcp:${port}`);}catch{/* reboot may clear forward */}}

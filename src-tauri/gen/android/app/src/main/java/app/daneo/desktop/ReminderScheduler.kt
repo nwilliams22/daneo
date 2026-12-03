@@ -41,10 +41,27 @@ object ReminderScheduler {
     private fun practiced(context: Context, date: String) = prefs(context).getStringSet("practicedDays", emptySet())!!.contains(date)
 
     @Synchronized
-    fun replace(context: Context, rows: JSONArray) {
+    fun replace(context: Context, rows: JSONArray, preserveDue: Boolean = false) {
+        // Inexact alarms may still be pending after their requested minute.
+        // An app-open refresh must not cancel them merely because JS plans only
+        // future dates. Only an answer, opt-out or time change cancels that day.
+        val keepPending = mutableSetOf<Int>()
+        if (preserveDue && prefs(context).getBoolean("enabled", false)) {
+            val previous = this.rows(context)
+            val nextIds = (0 until rows.length()).map { rows.getJSONObject(it).getInt("id") }.toSet()
+            for (i in 0 until previous.length()) {
+                val row = previous.getJSONObject(i)
+                val id = row.getInt("id")
+                if (id !in nextIds && row.getLong("at") <= System.currentTimeMillis() &&
+                    row.getString("day") == day() && !practiced(context, day())) {
+                    rows.put(row)
+                    keepPending.add(id)
+                }
+            }
+        }
         // Persist before arming; an update/reboot can always reconstruct alarms.
         prefs(context).edit().putString("reminders", rows.toString()).commit()
-        for (id in 7600..7606) alarms(context).cancel(pending(context, id))
+        for (id in 7600..7606) if (id !in keepPending) alarms(context).cancel(pending(context, id))
         if (practiced(context, day()) || !prefs(context).getBoolean("enabled", false)) manager(context).cancel(7600)
         restore(context)
     }

@@ -114,7 +114,7 @@ class ReminderPlugin(private val activity: Activity) : Plugin(activity) {
             }
             ReminderScheduler.prefs(activity).edit()
                 .putStringSet("practicedDays", args.practicedDays.toSet()).commit()
-            ReminderScheduler.replace(activity, rows)
+            ReminderScheduler.replace(activity, rows, preserveDue = true)
             invoke.resolve(JSObject())
         } catch (error: Exception) {
             invoke.reject("Could not schedule reminders: ${error.message}")
