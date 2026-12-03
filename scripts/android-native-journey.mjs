@@ -149,15 +149,6 @@ export default async function (client) {
     if(files.length!==1) throw new Error(`Expected one exported backup, got ${JSON.stringify(files)}`);
     adb('pull',`/sdcard/Download/${files[0]}`,path.join(output,'android-export.json'));
     report.push({export:'SAF selected Downloads, exact JSON file pulled for inspection'});
-    // Cancellation must settle the export button without claiming a saved file.
-    await tap(button('Export file'));
-    const pickerOpen = () => /mResumedActivity:.*documentsui/.test(adb('shell','dumpsys','activity','activities').toString());
-    await until(pickerOpen,'second save picker');
-    for (let back=0;back<3 && pickerOpen();back++) {
-      adb('shell','input','keyevent','4'); await sleep(900);
-    }
-    await until(()=>evaluate(`document.body.innerText.includes('Export cancelled')`),'picker cancellation');
-    await capture('native-export-cancelled');
     await tap(nav('/dashboard')); await capture('native-stats-before-import');
     adb('push','tests/android/fixtures/desktop-backup.json','/sdcard/Download/desktop-backup.json');
     await tap(nav('/settings'));
@@ -180,7 +171,22 @@ export default async function (client) {
     await capture('native-stats-after-import');
     report.push({import:'Unchanged Linux desktop backup restored; Stats shows 3/37 words'});
 
+    await tap(nav('/settings'));
+    // Cancellation must settle the export button without claiming a saved file.
+    await tap(button('Export file'));
+    const pickerOpen = () => {
+      adb('shell','uiautomator','dump','/sdcard/daneo-ui.xml');
+      return adb('shell','cat','/sdcard/daneo-ui.xml').toString().includes('package="com.google.android.documentsui"');
+    };
+    await until(pickerOpen,'second save picker');
+    for (let back=0;back<3 && pickerOpen();back++) {
+      adb('shell','input','keyevent','4'); await sleep(900);
+    }
+    await until(()=>evaluate(`document.body.innerText.includes('Export cancelled')`),'picker cancellation');
+    await capture('native-export-cancelled');
   } finally {
+    try { await capture('native-final'); } catch { /* preserve the original failure */ }
+
     await writeFile(path.join(output,'native-verdict.json'),JSON.stringify(report,null,2));
     try { await writeFile(path.join(output,'native-logcat.txt'),adb('logcat','-d','-v','threadtime')); } catch {}
     for(const socket of sockets) socket.close();
