@@ -63,8 +63,9 @@ export default async function ({ send, evaluate, output }) {
     await tap(`[...document.querySelectorAll('button')].find(e=>e.textContent.trim().startsWith('Check'))`);
     await new Promise(resolve=>setTimeout(resolve,800));
   }
-  if (!await evaluate(`document.body.innerText.includes('of 2 correct')`)) throw new Error('Two-word typing round did not finish');
+  if (!await evaluate(`document.body.innerText.includes('of 2 correct · 100%')`)) throw new Error('Two-word typing round did not finish');
   if (await evaluate(`document.body.innerText.includes('system Korean keyboard seems active')`)) throw new Error('Android IME warning visible');
+  if (!await evaluate("[...document.querySelectorAll('button')].find(e=>e.textContent.trim().startsWith('Check'))?.disabled===true")) throw new Error('Next typing round retained the previous answer');
   await capture('phone-typing-complete');
   await tap(nav('/review')); await capture('phone-review');
   await tap(nav('/dashboard')); await capture('phone-stats');

@@ -134,3 +134,23 @@ it("keeps Android composition quiet and accepts a tapped Korean answer", async (
     await waitForText("of 1 correct · 100%");
   } finally { ua.mockRestore(); }
 });
+
+
+it("clears the answer when a one-word pool starts its next round", async () => {
+  await act(async () => { await db.knownWords.put({ wordId: "w_jeo", learnedAt: 1 }); });
+  await mount();
+  await waitForText("Type the Korean");
+  for (const code of keys["저"]) {
+    await act(async () => window.dispatchEvent(new KeyboardEvent("keydown", { code })));
+  }
+  await act(async () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" })));
+  await waitForText("Correct!");
+  await vi.waitFor(async () => {
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 50)); });
+    const check = [...container.querySelectorAll("button")].find(b => b.textContent?.startsWith("Check"));
+    expect(check).toBeDefined();
+    expect(check!.disabled).toBe(true);
+    expect(container.querySelector(".tracking-wide")?.textContent).toBe("");
+    expect(container.textContent).toContain("of 1 correct · 100%");
+  }, { timeout: 2000 });
+});

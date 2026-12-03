@@ -1991,3 +1991,10 @@ Validation: `npm test` 40 files / 445 tests passed, including seven schedule tes
 `npx tsc -b` passed. Real APK cases (delivery/tap, answer cancellation, reboot,
 denial) are exercised by `scripts/android-reminders-journey.mjs` in the dedicated
 Android practice reminders workflow; emulator evidence is required before closure.
+
+The phone APK journey passed all screen, input and Back checks. Its round-end
+snapshot also exposed an existing typing reset bug when the next round starts
+with the same word. The composer now clears on the answered-to-ready transition;
+a one-word-pool regression test proves the next Check button is disabled until a
+fresh answer is typed. Focused typing suites pass 10 tests and `npx tsc -b` passes.
+The final journey also asserts 100% accuracy and an empty next-round composer.

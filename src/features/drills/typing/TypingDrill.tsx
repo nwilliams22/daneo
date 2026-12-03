@@ -71,12 +71,17 @@ function TypingSession({ pool, reviewIds }: { pool: Word[]; reviewIds?: Set<stri
   const typed = renderComposer(state);
   const isAndroid = /Android/i.test(navigator.userAgent);
 
-  // Clear the composer whenever the engine moves to a new item
+  // Advancing can select the same word again at a round boundary. Clear on
+  // the answered → ready transition too, while retaining the feedback answer.
   const [lastItem, setLastItem] = useState(current?.id ?? "");
-  if ((current?.id ?? "") !== lastItem) {
+  const [lastAnswered, setLastAnswered] = useState(engine.answered);
+  if ((current?.id ?? "") !== lastItem || engine.answered !== lastAnswered) {
     setLastItem(current?.id ?? "");
-    dispatch({ type: "clear" });
-    setShift(false);
+    setLastAnswered(engine.answered);
+    if (!engine.answered) {
+      dispatch({ type: "clear" });
+      setShift(false);
+    }
   }
 
   const submit = () => {
