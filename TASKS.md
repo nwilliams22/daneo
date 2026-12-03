@@ -1960,3 +1960,8 @@ requires the scaffold APK; the fixture is not a substitute.
 
 The scaffold has now landed; removed the temporary fixture and its automatic
 fallback so the workflow requires the real Daneo APK on every subsequent run.
+
+The first Daneo emulator launch rendered onboarding correctly (run 47173137836).
+Its assertion was not verified because `innerText` includes the CSS uppercase
+transformation; corrected the expected heading to the observed uppercase text.
+The saved screenshot and DOM showed the app working, not a product failure.

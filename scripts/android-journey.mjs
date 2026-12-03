@@ -47,7 +47,7 @@ async function evaluate(expression) {
 }
 try {
   await send('Runtime.enable');
-  const expected = process.env.ANDROID_EXPECT_TEXT || 'Daneo · word-first Korean';
+  const expected = process.env.ANDROID_EXPECT_TEXT || 'DANEO · WORD-FIRST KOREAN';
   const readyDeadline = Date.now() + 60_000;
   let snapshot;
   do {
