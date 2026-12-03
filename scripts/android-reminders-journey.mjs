@@ -63,8 +63,8 @@ export default async function (client) {
     await sleep(700);
     return Math.floor(target.getTime()/60000)*60000;
   }
-  async function reconnect() {
-    adb('shell','am','start','-W','-n',`${packageName}/.MainActivity`);
+  async function reconnect(launch = true) {
+    if (launch) adb('shell','am','start','-W','-n',`${packageName}/.MainActivity`);
     let port;
     await until(() => {
       const pid = adb('shell','pidof',packageName).toString().trim();
@@ -94,7 +94,7 @@ export default async function (client) {
       const result=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
       if(result.exceptionDetails) throw new Error(JSON.stringify(result.exceptionDetails));return result.result.value;
     };
-    await until(()=>evaluate('!!document.querySelector("button")'),'rendered app');
+    await until(()=>evaluate('!!document.querySelector("button, a[href]")'),'rendered app');
   }
   async function onboarding() {
     await tap(button("I'm brand new"));
@@ -170,7 +170,7 @@ export default async function (client) {
     await until(()=>activeNotification(),'reboot reminder delivery',300000);
     adb('shell','cmd','statusbar','expand-notifications');await sleep(800);
     await writeFile(path.join(output,'c-delivered-shade.png'),adb('exec-out','screencap','-p'));
-    await systemTap('Time for Korean');await reconnect();
+    await systemTap('Time for Korean');await reconnect(false);
     await until(()=>evaluate(`location.hash==='#/today'`),'Today after reboot tap');
     await capture('c-today');await evidence('c-delivered');
     await writeFile(path.join(output,'post-reboot-logcat.txt'),adb('logcat','-d','-v','threadtime'));
