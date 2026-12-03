@@ -25,7 +25,7 @@ export default async function (client) {
     throw new Error(`Timed out: ${label}`);
   }
   async function tap(selector) {
-    const point = await evaluate(`(() => { const e=${selector}; if(!e || e.disabled) throw new Error('Missing or disabled control'); e.scrollIntoView({block:'center'}); const r=e.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`);
+    const point = await evaluate(`(() => { const e=${selector}; if(!e || e.disabled || !e.getBoundingClientRect().width) throw new Error('Missing, hidden or disabled control'); e.scrollIntoView({block:'center'}); const r=e.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`);
     await send('Input.dispatchTouchEvent', {type:'touchStart',touchPoints:[point]});
     await send('Input.dispatchTouchEvent', {type:'touchEnd',touchPoints:[]});
     await sleep(400);
@@ -101,7 +101,7 @@ export default async function (client) {
     await until(()=>evaluate(`!!document.querySelector('[role="switch"]:not(:disabled)')`),'reminder onboarding');
   }
   async function settings() {
-    await tap(`document.querySelector('a[href="#/settings"]')`);
+    await tap(`[...document.querySelectorAll('a[href="#/settings"]')].find(e=>e.getBoundingClientRect().width>0)`);
     await until(()=>evaluate(`!!document.querySelector('input[aria-label="Reminder time"]')`),'reminder settings');
   }
   async function waitNotification(name) {
@@ -138,7 +138,7 @@ export default async function (client) {
     await writeFile(path.join(output,'a-notification-text.txt'),delivered);
     report.push({case:'a',scheduled:new Date(firstAt).toISOString(),result:'Notification delivered without practice, tap opened Today'});
     // Answer one actual confusables question, even incorrectly.
-    await tap(`document.querySelector('a[href="#/drill"]')`);
+    await tap(`[...document.querySelectorAll('a[href="#/drill"]')].find(e=>e.getBoundingClientRect().width>0)`);
     await tap(`document.querySelector('a[href="#/drill/confusables/quiz"]')`);
     await until(()=>evaluate(`!!document.querySelector('div.grid > button.rounded-full') || [...document.querySelectorAll('button')].some(e=>e.textContent.trim()==='Start')`),'quiz controls');
     if(await evaluate(`[...document.querySelectorAll('button')].some(e=>e.textContent.trim()==='Start')`)) await tap(button('Start'));
