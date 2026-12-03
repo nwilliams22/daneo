@@ -102,8 +102,25 @@ export default async function (client) {
       await tap(`document.querySelector('button[aria-label^="Play "]')`);
       await until(()=>adb('logcat','-d','-s','DaneoTTS:I').toString().includes('Korean utterance finished'),'speech completion');
       report.push({speech:'native playback completed'});
-    } else report.push({speech:'NOT VERIFIED: emulator has no Korean voice; unavailable message shown'});
+    } else report.push({speech:'Before engine installation: unavailable message shown'});
+    await capture('native-speech-before-engine-install');
+    // Install an actual offline Korean-capable system engine in the disposable
+    // emulator. This is environment setup, not a fake TTS service or app hook.
+    if (process.env.ANDROID_TTS_APK) {
+      adb('install','-r',process.env.ANDROID_TTS_APK);
+      adb('shell','settings','put','secure','tts_default_synth','com.reecedunn.espeak');
+      adb('shell','am','start','-W','-n','com.reecedunn.espeak/.DownloadVoiceData');
+      await sleep(5000);
+      adb('shell','am','force-stop',packageName);
+      await reconnect();
+      await tap(nav('/learn'));
+      await tap(`document.querySelector('a[href="#/learn/m1"]')`);
+    }
+    await until(()=>evaluate(`!!document.querySelector('button[aria-label="Play 나"]')`),'Korean audio button');
+    await tap(`document.querySelector('button[aria-label="Play 나"]')`);
+    await until(()=>adb('logcat','-d','-s','DaneoTTS:I').toString().includes('Korean utterance finished'),'real Korean playback completion');
     await capture('native-speech');
+    report.push({speech:'Korean audio button completed real Android TextToSpeech playback',engine:'com.reecedunn.espeak 1.52.0'});
     await tap(nav('/dashboard')); await capture('native-stats-before-restart');
     const stats = await evaluate('document.body.innerText');
     for (const reinstall of [false,true]) {

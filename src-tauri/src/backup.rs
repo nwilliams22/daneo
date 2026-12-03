@@ -69,7 +69,16 @@ pub async fn export_backup(
     filename: String,
 ) -> Result<Option<String>, String> {
     #[derive(serde::Deserialize)]
-    struct Saved { path: Option<String> }
-    state.0.run_mobile_plugin_async::<Saved>("exportBackup", serde_json::json!({"text": text, "filename": filename}))
-        .await.map(|result| result.path).map_err(|e| e.to_string())
+    struct Saved {
+        path: Option<String>,
+    }
+    state
+        .0
+        .run_mobile_plugin_async::<Saved>(
+            "exportBackup",
+            serde_json::json!({"text": text, "filename": filename}),
+        )
+        .await
+        .map(|result| result.path)
+        .map_err(|e| e.to_string())
 }

@@ -1,8 +1,7 @@
 import { isAndroidTTS } from "../audio/androidTts";
 import { useKoreanTTS } from "../audio/useKoreanTTS";
 
-/** Speaker button that reads Korean text aloud. Renders nothing when audio
- *  is off or no Korean voice exists — absence is the designed degraded state. */
+/** Read Korean aloud; Android exposes missing voice data with a retry action. */
 export default function AudioButton({
   text,
   className = "",
