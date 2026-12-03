@@ -111,3 +111,26 @@ it("scores a clipboard-pasted answer in the standalone typing drill", async () =
     expect(results[0]?.correct).toBe(true);
   });
 });
+
+
+it("keeps Android composition quiet and accepts a tapped Korean answer", async () => {
+  const ua = vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 Android");
+  try {
+    await act(async () => { await db.knownWords.put({ wordId: "w_jeo", learnedAt: 1 }); });
+    await mount();
+    await waitForText("Type the Korean");
+    await act(async () => {
+      window.dispatchEvent(new CompositionEvent("compositionstart"));
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Process" }));
+    });
+    expect(container.textContent).not.toContain("system Korean keyboard seems active");
+    expect(container.querySelector("input, textarea, [contenteditable]")).toBeNull();
+    for (const key of ["ㅈ", "ㅓ"]) {
+      const button = [...container.querySelectorAll("button")].find(b => b.textContent === key)!;
+      await act(async () => button.click());
+    }
+    const submit = [...container.querySelectorAll("button")].find(b => b.textContent?.startsWith("Check"))!;
+    await act(async () => submit.click());
+    await waitForText("of 1 correct · 100%");
+  } finally { ua.mockRestore(); }
+});

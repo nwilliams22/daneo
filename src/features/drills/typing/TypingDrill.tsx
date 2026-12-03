@@ -69,6 +69,7 @@ function TypingSession({ pool, reviewIds }: { pool: Word[]; reviewIds?: Set<stri
   const [shift, setShift] = useState(false);
   const [imeHint, setImeHint] = useState(false);
   const typed = renderComposer(state);
+  const isAndroid = /Android/i.test(navigator.userAgent);
 
   // Clear the composer whenever the engine moves to a new item
   const [lastItem, setLastItem] = useState(current?.id ?? "");
@@ -90,8 +91,9 @@ function TypingSession({ pool, reviewIds }: { pool: Word[]; reviewIds?: Set<stri
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target instanceof Element && e.target.closest("input, textarea, [contenteditable]")) return;
       if (e.key === "Process") {
-        setImeHint(true);
+        if (!isAndroid) setImeHint(true);
         return;
       }
       if (e.key === "Enter") {
@@ -117,7 +119,7 @@ function TypingSession({ pool, reviewIds }: { pool: Word[]; reviewIds?: Set<stri
         dispatch({ type: "jamo", jamo });
       }
     };
-    const onComposition = () => setImeHint(true);
+    const onComposition = () => { if (!isAndroid) setImeHint(true); };
     const onPaste = (e: ClipboardEvent) => {
       // Leave native inputs elsewhere on the page to their own paste behavior.
       if (e.target instanceof Element && e.target.closest("input, textarea, [contenteditable]")) return;
@@ -141,7 +143,7 @@ function TypingSession({ pool, reviewIds }: { pool: Word[]; reviewIds?: Set<stri
   const wrong = engine.answered && typed !== current.ko;
 
   return (
-    <DrillScaffold
+    <div className="typing-session"><DrillScaffold
       eyebrow="한글 · Typing"
       title="Type the Korean"
       blurb="Real 2-beolsik layout — the app composes the syllable blocks. Your physical keyboard works too."
@@ -221,9 +223,10 @@ function TypingSession({ pool, reviewIds }: { pool: Word[]; reviewIds?: Set<stri
         onShift={setShift}
         onJamo={(j) => dispatch({ type: "jamo", jamo: j })}
         onBackspace={() => dispatch({ type: "backspace" })}
+        onSpace={() => dispatch({ type: "space" })}
         disabled={engine.answered}
       />
-    </DrillScaffold>
+    </DrillScaffold></div>
   );
 }
 

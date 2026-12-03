@@ -1,0 +1,68 @@
+import { execFileSync } from 'node:child_process';
+import { writeFile } from 'node:fs/promises';
+import path from 'node:path';
+
+// All progress is earned through visible controls on a disposable installation.
+export default async function ({ send, evaluate, output }) {
+  const adb = (...args) => execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, ...args], { timeout: 30000, maxBuffer: 16 * 1024 * 1024 });
+  const pause = () => new Promise(resolve => setTimeout(resolve, 450));
+  const report = [];
+  async function tap(selector) {
+    const point = await evaluate(`(() => { const e = ${selector}; if (!e) throw new Error('Missing control'); e.scrollIntoView({block:'center'}); const r=e.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`);
+    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+    await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await pause();
+  }
+  const textButton = text => `[...document.querySelectorAll('button')].find(e=>e.textContent.trim()===${JSON.stringify(text)})`;
+  const nav = route => `document.querySelector('.phone-nav a[href="#${route}"]')`;
+  async function capture(name) {
+    await evaluate('document.fonts.ready.then(()=>true)');
+    const data = await evaluate(`({route:location.hash,width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,text:document.body.innerText,keyboard:[...document.querySelectorAll('.korean-keyboard button')].map(e=>({label:e.textContent,width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height}))})`);
+    if (data.width !== 360 || data.scrollWidth > data.width) throw new Error(`${name}: horizontal overflow ${JSON.stringify(data)}`);
+    if (data.keyboard.some(k => k.width < 44 || k.height < 44)) throw new Error('Keyboard tap target smaller than 44px');
+    report.push({name,...data});
+    await writeFile(path.join(output, `${name}.png`), adb('exec-out', 'screencap', '-p'));
+    await writeFile(path.join(output, 'phone-journey.json'), JSON.stringify(report, null, 2));
+  }
+  await capture('phone-onboarding');
+  await tap(`[...document.querySelectorAll('button')].find(e=>e.textContent.includes("I'm brand new"))`);
+  for (let wait=0;wait<20;wait++) {
+    if (await evaluate("!!document.querySelector('.phone-nav')")) break;
+    const skip = await evaluate("[...document.querySelectorAll('button')].some(e=>e.textContent.includes('Not now') && !e.disabled)");
+    if (skip) await tap("[...document.querySelectorAll('button')].find(e=>e.textContent.includes('Not now'))");
+    await pause();
+  }
+  await capture('phone-today');
+  await tap(nav('/learn'));
+  await capture('phone-learn');
+  await tap(`document.querySelector('a[href="#/learn/m1"]')`);
+  for (const ko of ['나', '저']) {
+    await tap(`[...document.querySelectorAll('button')].find(e=>[...e.children].some(s=>s.textContent.trim()===${JSON.stringify(ko)}))`);
+  }
+  await tap(nav('/drill'));
+  await capture('phone-drill');
+  await tap(`document.querySelector('a[href="#/drill/typing"]')`);
+  // The complete unlocked pool has two words. Answer both through the keyboard.
+  for (let i=0;i<2;i++) {
+    const casual = await evaluate(`document.body.innerText.includes('I / me (casual)')`);
+    for (const [j,key] of (casual ? ['ㄴ','ㅏ'] : ['ㅈ','ㅓ']).entries()) {
+      await tap(textButton(key));
+      const ime = adb('shell','dumpsys','input_method').toString();
+      if (/mInputShown=true/.test(ime)) throw new Error('System IME opened during in-app typing');
+      if (i===0 && j===0) await capture('phone-typing-mid-answer');
+    }
+    await tap(`[...document.querySelectorAll('button')].find(e=>e.textContent.trim().startsWith('Check'))`);
+    await new Promise(resolve=>setTimeout(resolve,800));
+  }
+  if (!await evaluate(`document.body.innerText.includes('of 2 correct')`)) throw new Error('Two-word typing round did not finish');
+  if (await evaluate(`document.body.innerText.includes('system Korean keyboard seems active')`)) throw new Error('Android IME warning visible');
+  await capture('phone-typing-complete');
+  await tap(nav('/review')); await capture('phone-review');
+  await tap(nav('/dashboard')); await capture('phone-stats');
+  await tap(nav('/settings')); await capture('phone-settings');
+  adb('shell','input','keyevent','4'); await pause();
+  if (!await evaluate(`location.hash==='#/dashboard'`)) throw new Error('Android back did not return to Stats');
+  report.push({name:'android-back',result:'Settings → Stats'});
+  await writeFile(path.join(output, 'phone-journey.json'), JSON.stringify(report,null,2));
+  console.log('Phone journey passed: six screens, two-word typing round, IME closed, Android back');
+}

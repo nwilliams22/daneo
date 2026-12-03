@@ -1965,3 +1965,14 @@ The first Daneo emulator launch rendered onboarding correctly (run 47173137836).
 Its assertion was not verified because `innerText` includes the CSS uppercase
 transformation; corrected the expected heading to the observed uppercase text.
 The saved screenshot and DOM showed the app working, not a product failure.
+
+### 2026-12-03 — Android phone layout and input
+
+Added phone-only bottom navigation, safe-area spacing and 44px controls below
+640px, wrapping each 2-beolsik row to preserve key order on a 360px portrait
+screen. Added a Space tap control, kept typing displays non-editable, suppressed
+the Android system-IME warning, and left editable fields/composition alone.
+The Android CI journey now exercises onboarding, Learn, two learned words typed
+with real taps, Review, Stats, Settings and hardware Back at 360dp. Local tests:
+438/438 passed before the focused Android regression test; TypeScript passed.
+Emulator evidence and screenshot review remain the completion gate.

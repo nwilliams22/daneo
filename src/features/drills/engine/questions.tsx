@@ -171,6 +171,7 @@ export function TypingQuestion({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target instanceof Element && e.target.closest("input, textarea, [contenteditable]")) return;
       if (e.key === "Enter") {
         e.preventDefault();
         if (answered !== null) onNext();
@@ -270,6 +271,7 @@ export function TypingQuestion({
         onShift={setShift}
         onJamo={(j) => dispatch({ type: "jamo", jamo: j })}
         onBackspace={() => dispatch({ type: "backspace" })}
+        onSpace={() => dispatch({ type: "space" })}
         disabled={answered !== null}
       />
     </div>

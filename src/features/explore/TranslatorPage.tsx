@@ -114,7 +114,7 @@ export default function TranslatorPage() {
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && run()}
+          onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && run()}
           placeholder="e.g. “I miss my friend” or 수고하셨습니다"
           className="flex-1 bg-transparent px-2.5 py-2 text-[15px] outline-none placeholder:text-muted"
         />

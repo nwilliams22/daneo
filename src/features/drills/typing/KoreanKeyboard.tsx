@@ -8,21 +8,23 @@ export default function KoreanKeyboard({
   onShift,
   onJamo,
   onBackspace,
+  onSpace,
   disabled = false,
 }: {
   shift: boolean;
   onShift: (v: boolean) => void;
   onJamo: (jamo: string) => void;
   onBackspace: () => void;
+  onSpace: () => void;
   disabled?: boolean;
 }) {
   const keyCls =
     "flex h-11 flex-1 items-center justify-center rounded-xl bg-fill font-korean text-lg transition-colors active:bg-line disabled:opacity-40";
 
   return (
-    <div className="mt-4 flex select-none flex-col gap-1.5">
+    <div className="korean-keyboard mt-4 flex select-none flex-col gap-1.5" aria-label="Korean keyboard">
       {KEYBOARD_ROWS.map((row, ri) => (
-        <div key={ri} className="flex gap-1.5">
+        <div key={ri} className="keyboard-row flex gap-1.5">
           {ri === 2 && (
             <button
               disabled={disabled}
@@ -38,7 +40,7 @@ export default function KoreanKeyboard({
               ⇧
             </button>
           )}
-          {ri === 1 && <div className="w-4" />}
+          {ri === 1 && <div className="keyboard-spacer w-4" />}
           {row.map((code) => {
             const def = DUBEOLSIK[code]!;
             const label = shift && def.shift ? def.shift : def.base;
@@ -57,7 +59,7 @@ export default function KoreanKeyboard({
               </button>
             );
           })}
-          {ri === 1 && <div className="w-4" />}
+          {ri === 1 && <div className="keyboard-spacer w-4" />}
           {ri === 2 && (
             <button
               disabled={disabled}
@@ -70,6 +72,7 @@ export default function KoreanKeyboard({
           )}
         </div>
       ))}
+      <button disabled={disabled} onClick={onSpace} className={keyCls} aria-label="Space">Space</button>
     </div>
   );
 }

@@ -20,7 +20,7 @@ function Row({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-3.5 last:border-b-0">
+    <div className="settings-row flex items-center justify-between gap-4 border-b border-line px-4 py-3.5 last:border-b-0">
       <div>
         <div className="text-sm font-semibold">{label}</div>
         {hint && <div className="mt-0.5 text-xs text-muted">{hint}</div>}
@@ -96,6 +96,7 @@ export default function SettingsPage() {
 
   return (
     <div>
+      <a href="#/explore" className="phone-explore text-teal underline">Explore saved discoveries</a>
       <PageHeader eyebrow="단어 · Settings" title="Settings" />
 
       {/* Two columns on a wide window (BAD-281): how the app behaves on the

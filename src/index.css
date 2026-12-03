@@ -19,3 +19,47 @@ body {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
+
+.phone-nav, .phone-explore { display: none; }
+
+@media (max-width: 639px) {
+  .desktop-header { display: none; }
+  .app-main {
+    padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) calc(88px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+  .phone-nav {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    position: fixed;
+    bottom: 0;
+    inset-inline: 0;
+    z-index: 30;
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+    padding: 4px env(safe-area-inset-right) calc(4px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  }
+  .phone-nav a { display: flex; align-items: center; justify-content: center; font-size: 11px; }
+  .phone-explore { display: inline-flex; align-items: center; margin-bottom: 12px; }
+  button, a, input, select, summary { min-height: 44px; }
+  button, a, select { min-width: 44px; }
+  button { touch-action: manipulation; }
+  a:not([class*="flex"]):not([class*="block"]) { display: inline-block; }
+  .typing-session h1 { font-size: 22px; }
+  .typing-session h1 + p { display: none; }
+  .typing-session .border-y { padding-block: 12px; }
+  .typing-session .mb-6 { margin-bottom: 12px; }
+  .typing-session .mb-4 { margin-bottom: 4px; }
+  .settings-row { flex-wrap: wrap; }
+  .settings-row > div:first-child { flex: 1 1 180px; }
+  .settings-row > * { max-width: 100%; }
+  /* Ten 44px keys cannot fit a 360px portrait viewport. Wrap each physical
+     row independently, preserving 2-beolsik order and full-size tap targets. */
+  .keyboard-row { display: flex; flex-wrap: wrap; gap: 4px; }
+  .keyboard-row button { flex: 1 0 calc(20% - 4px); min-width: 44px; }
+  .keyboard-spacer { display: none; }
+  .korean-keyboard { gap: 10px; }
+  #root > .min-h-screen, #root > .flex.min-h-screen {
+    padding-top: max(16px, env(safe-area-inset-top));
+    padding-bottom: max(32px, env(safe-area-inset-bottom));
+  }
+}
