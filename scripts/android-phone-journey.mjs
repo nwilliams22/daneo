@@ -39,18 +39,6 @@ export default async function ({ send, evaluate, output }) {
   await capture('phone-today');
   await tap(nav('/learn'));
   await capture('phone-learn');
-  await tap("document.querySelector('input')");
-  await send('Input.imeSetComposition', { text: '한글', selectionStart: 2, selectionEnd: 2 });
-  await send('Input.insertText', { text: '한글' });
-  if (!await evaluate("document.querySelector('input').value==='한글'")) throw new Error('Korean composition did not reach Learn search');
-  await send('Input.dispatchKeyEvent', {type:'keyDown',key:'a',code:'KeyA',windowsVirtualKeyCode:65,modifiers:2});
-  await send('Input.dispatchKeyEvent', {type:'keyUp',key:'a',code:'KeyA',windowsVirtualKeyCode:65,modifiers:2});
-  await send('Input.dispatchKeyEvent', {type:'keyDown',key:'Backspace',code:'Backspace',windowsVirtualKeyCode:8});
-  await send('Input.dispatchKeyEvent', {type:'keyUp',key:'Backspace',code:'Backspace',windowsVirtualKeyCode:8});
-  await pause();
-  if (!await evaluate("document.querySelector('input').value===''") ) throw new Error('Search did not clear');
-  // Dismiss the system keyboard before continuing to the non-editable drill.
-  adb('shell','input','keyevent','4'); await pause();
   for (let attempt=0;attempt<3;attempt++) {
     if (await evaluate("location.hash==='#/learn/m1'")) break;
     await tap(`document.querySelector('a[href="#/learn/m1"]')`);
@@ -68,6 +56,7 @@ export default async function ({ send, evaluate, output }) {
     for (const [j,key] of (casual ? ['ㄴ','ㅏ'] : ['ㅈ','ㅓ']).entries()) {
       await tap(textButton(key));
       const ime = adb('shell','dumpsys','input_method').toString();
+      await writeFile(path.join(output,`typing-ime-${i}-${j}.txt`),ime);
       if (/mInputShown=true/.test(ime)) throw new Error('System IME opened during in-app typing');
       if (i===0 && j===0) await capture('phone-typing-mid-answer');
     }
@@ -84,6 +73,33 @@ export default async function ({ send, evaluate, output }) {
   if (!await evaluate(`location.hash==='#/dashboard'`)) throw new Error('Android back did not return to Stats');
   report.push({name:'android-back',result:'Settings → Stats'});
   await writeFile(path.join(output, 'phone-journey.json'), JSON.stringify(report,null,2));
+  adb('shell','settings','put','secure','show_ime_with_hard_keyboard','1');
+  await tap(nav('/learn'));
+  await tap("document.querySelector('input')");
+  let imeState='';
+  for(let attempt=0;attempt<30;attempt++) {
+    imeState=adb('shell','dumpsys','input_method').toString();
+    if (/mInputShown=true/.test(imeState)) break;
+    await pause();
+  }
+  await writeFile(path.join(output,'search-ime.txt'),imeState);
+  if (!/mInputShown=true/.test(imeState)) throw new Error('System IME did not open for search');
+  await pause();
+  await send('Input.imeSetComposition', { text: '한글', selectionStart: 2, selectionEnd: 2 });
+  await pause();
+  await send('Input.insertText', { text: '한글' });
+  await pause();
+  if (!await evaluate("document.querySelector('input').value==='한글'")) throw new Error('Korean composition did not reach Learn search');
+  await capture('phone-korean-search');
+  await send('Input.dispatchKeyEvent', {type:'keyDown',key:'a',code:'KeyA',windowsVirtualKeyCode:65,modifiers:2});
+  await send('Input.dispatchKeyEvent', {type:'keyUp',key:'a',code:'KeyA',windowsVirtualKeyCode:65,modifiers:2});
+  await send('Input.dispatchKeyEvent', {type:'keyDown',key:'Backspace',code:'Backspace',windowsVirtualKeyCode:8});
+  await send('Input.dispatchKeyEvent', {type:'keyUp',key:'Backspace',code:'Backspace',windowsVirtualKeyCode:8});
+  await pause();
+  if (!await evaluate("document.querySelector('input').value===''") ) throw new Error('Search did not clear');
+  // Dismiss the system keyboard before continuing to the non-editable drill.
+  adb('shell','input','keyevent','4'); await pause();
+  await pause();
   for (let i=0;i<12;i++) {
     if (await evaluate("location.hash==='#/today'")) break;
     adb('shell','input','keyevent','4'); await pause();
