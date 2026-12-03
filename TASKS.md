@@ -1932,3 +1932,17 @@ WebView fixture proves infrastructure until the native scaffold lands; it does n
 count as Daneo feature acceptance. Shell/Node syntax, workflow YAML and fixture APK
 build passed locally. CI evidence and actual Daneo first-screen acceptance remain
 tracked on the Android emulator verification task.
+
+### 2026-12-03 — Android build scaffold
+
+Added the generated Tauri Android project and `npm run android:build` for debug
+APKs covering arm64 phones and x86_64 emulators. Setup and fresh-checkout commands
+are in `reference/android-build.md`. The Android target excludes the experimental
+local model runtime and its dependencies, command registration and startup;
+desktop registration remains unchanged. Build outputs and signing keys stay out
+of git. Mobile feature acceptance and release signing remain separate work.
+
+Local frontend gates: `npm test` passes 39 files / 438 tests; `npx tsc -b` passes.
+The Linux packaging attempt reaches native compilation but this environment lacks
+`gobject-2.0` and WebKitGTK development packages, so local packaging is unverified.
+APK and CI evidence is recorded with the build task after verification.
