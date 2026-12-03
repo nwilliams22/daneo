@@ -1920,3 +1920,15 @@ a replacement `Daneo-Windows-X64` artifact. This preserves the original installe
 bytes so runtime verification can keep using the same build. The first source
 run is 43585688628. Acceptance is a fresh replacement-artifact download passing
 `sha256sum --check SHA256SUMS.txt` and byte comparison with the source installer.
+
+### 2026-12-03 — Android emulator verification lane
+
+Added a disposable-emulator runner, a dependency-free Node CDP driver, and an
+`android` push workflow using android-emulator-runner (new CI action supplies the
+hardware-accelerated Android test environment). The runner captures native
+screenshots, logcat, APK hash and DOM evidence with bounded waits and cleanup;
+AGENTS.md documents setup and custom journeys. A clearly labelled minimal Android
+WebView fixture proves infrastructure until the native scaffold lands; it does not
+count as Daneo feature acceptance. Shell/Node syntax, workflow YAML and fixture APK
+build passed locally. CI evidence and actual Daneo first-screen acceptance remain
+tracked on the Android emulator verification task.

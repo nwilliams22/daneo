@@ -17,3 +17,50 @@ repository-scoped tooling sees it directly. This is an explicit, standing reposi
   tags and releases; force-pushes; deleting remote refs; adding remotes; changing visibility.
 - Never commit a credential, token or personal data, and never commit or stash another agent's
   uncommitted changes.
+
+## Android emulator verification
+
+Work on `android`; `.github/workflows/android-emulator.yml` builds a debug x86_64
+APK and runs the first-screen journey on an API 35 Google APIs emulator. Download
+`android-journey-<commit>` from that run for the APK, SHA-256, `first-screen.png`,
+CDP text/viewport snapshot, install/launch output and `logcat.txt`. Failure artifacts
+are uploaded too. Until the Android scaffold lands, CI explicitly identifies its
+minimal WebView fixture in `build-kind.txt`; this is lane proof, not Daneo acceptance.
+
+Local prerequisites: Node from `.nvmrc`, JDK 21, Android command-line tools and
+`ANDROID_HOME`, plus read/write access to `/dev/kvm` (a new login after the host
+administrator adds the user to `kvm`). Install and create a dedicated test AVD once:
+
+```sh
+export ANDROID_HOME=/opt/android-sdk # or your writable SDK directory
+export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+sdkmanager 'emulator' 'platform-tools' 'system-images;android-35;google_apis;x86_64'
+echo no | avdmanager create avd -n daneo-qa-api35 -k 'system-images;android-35;google_apis;x86_64' -d pixel_2
+```
+
+Build with `npm run tauri -- android build --debug --apk --target x86_64`, then one
+command starts the headless emulator, installs and launches the APK, checks the
+onboarding text through CDP, captures evidence, and stops the emulator:
+
+```sh
+bash scripts/android-journey.sh /absolute/path/to/app-x86_64-debug.apk /tmp/daneo-android-evidence daneo-qa-api35
+```
+
+Use only disposable test emulators: **the runner clears the package's app data**.
+It refuses physical-device serials. Local runs reserve emulator ports 5580/5581
+(override with `ANDROID_EMULATOR_PORT`); they refuse an existing listener/device.
+The adb CDP forward uses a dynamically allocated host port rather than claiming
+9222. Boot and CDP waits are bounded; EXIT/INT/TERM clean up the forward, logcat,
+and any emulator started by this script. Do not kill the shared adb server.
+
+For an emulator owned by a CI harness, omit the AVD argument and explicitly set
+`ANDROID_SERIAL=emulator-5554`; that harness owns emulator shutdown. The workflow
+uses `reactivecircus/android-emulator-runner`, which stops its emulator on exit.
+`ANDROID_PACKAGE` overrides `app.daneo.desktop`; `ANDROID_EXPECT_TEXT` overrides
+the first-screen assertion. `ANDROID_JOURNEY_MODULE=/absolute/path/journey.mjs`
+loads an optional `export default async ({send, evaluate, output})` function after
+the first-screen check. Use CDP `Input.dispatchTouchEvent` for real taps and
+`evaluate` for DOM assertions; do not seed application progress as feature proof.
+Attach evidence to the task before temporary files are swept. Release APKs without
+WebView debugging cannot use this CDP lane; do not enable debugging in releases
+merely to make this script pass.

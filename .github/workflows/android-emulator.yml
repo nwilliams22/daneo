@@ -1,0 +1,74 @@
+name: Android emulator journey
+on:
+  push:
+    branches: [android]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-emulator-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  journey:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-linux-android
+      - name: Install Android build tools
+        run: |
+          sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.2.12479018'
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - run: npm ci
+      - name: Build debug APK
+        id: apk
+        run: |
+          mkdir -p android-evidence
+          if [[ ! -f src-tauri/gen/android/gradlew ]]; then
+            bash tests/android/build-lane-fixture.sh "$RUNNER_TEMP/android-fixture"
+            cp "$RUNNER_TEMP/android-fixture/lane-fixture.apk" android-evidence/daneo-debug.apk
+            echo 'ANDROID_PACKAGE=app.daneo.lanefixture' >> "$GITHUB_ENV"
+            echo 'ANDROID_EXPECT_TEXT=Android lane fixture' >> "$GITHUB_ENV"
+            echo 'Fixture only: Daneo scaffold not present; not Daneo acceptance.' | tee android-evidence/build-kind.txt
+            exit 0
+          fi
+          echo 'Daneo debug APK' > android-evidence/build-kind.txt
+          npm run tauri -- android build --debug --apk --target x86_64
+          mapfile -t apks < <(find src-tauri/gen/android/app/build/outputs/apk -name '*debug*.apk' -type f)
+          test "${#apks[@]}" = 1
+          cp "${apks[0]}" android-evidence/daneo-debug.apk
+      - name: Enable KVM on the disposable CI runner
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run first-screen journey
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-port: 5554
+          emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -camera-back none
+          disable-animations: true
+          script: ANDROID_SERIAL=emulator-5554 bash scripts/android-journey.sh android-evidence/daneo-debug.apk android-evidence
+      - name: Upload APK, screen and logs (including failures)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-journey-${{ github.sha }}
+          path: android-evidence/
+          if-no-files-found: warn
+          retention-days: 30
