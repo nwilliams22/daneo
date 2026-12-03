@@ -2004,5 +2004,5 @@ The final journey also asserts 100% accuracy and an empty next-round composer.
 - Added Android Korean TextToSpeech discovery/playback/cancellation and a visible missing-voice retry state. Desktop speech remains on speechSynthesis.
 - Android backup export uses the system create-document picker and ContentResolver; completion follows the UTF-8 write, and cancellation is distinct from success. Desktop JSON schema is unchanged.
 - Request persistent IndexedDB storage without treating denial or an absent API as a fatal error.
-- Native emulator journey records WebView speech support, restart/reinstall retention and SAF export/cancellation. Actual Korean playback and desktop-backup import remain required before this feature is verified.
-- Checks: existing `npm test` 452/452; focused speech/persistence/backup transport tests 8/8; `npx tsc -b` passed. APK/Actions verification in progress.
+- Native emulator journey records WebView speech support, restart/reinstall retention and SAF export/cancellation. The verification gate requires real Korean playback and unchanged desktop-backup import as well as restart/reinstall retention; screenshots and logs are retained with the task evidence.
+- Checks: existing `npm test` 452/452; focused speech/persistence/backup transport tests 8/8; `npx tsc -b` passed. Debug x86_64 APK built successfully. Runtime verification uses `.github/workflows/android-native.yml`.

@@ -142,14 +142,20 @@ export default async function (client) {
     await sleep(1200);
     await writeFile(path.join(output,'native-save-picker.png'),adb('exec-out','screencap','-p'));
     await systemTap('SAVE');
-    await until(()=>evaluate(`document.body.innerText.includes('Saved content://')`),'SAF write completion');
+    await until(()=>evaluate(`document.body.innerText.includes('Saved daneo-backup-')`),'SAF write completion');
     await capture('native-exported');
+    if (await evaluate('document.documentElement.scrollWidth>innerWidth')) throw new Error('Export status caused horizontal overflow');
     const files=adb('shell','ls','/sdcard/Download').toString().trim().split(/\r?\n/).filter(n=>n.endsWith('.json'));
     if(files.length!==1) throw new Error(`Expected one exported backup, got ${JSON.stringify(files)}`);
     adb('pull',`/sdcard/Download/${files[0]}`,path.join(output,'android-export.json'));
     report.push({export:'SAF selected Downloads, exact JSON file pulled for inspection'});
     // Cancellation must settle the export button without claiming a saved file.
-    await tap(button('Export file')); await sleep(1000); adb('shell','input','keyevent','4');
+    await tap(button('Export file'));
+    const pickerOpen = () => /mResumedActivity:.*documentsui/.test(adb('shell','dumpsys','activity','activities').toString());
+    await until(pickerOpen,'second save picker');
+    for (let back=0;back<3 && pickerOpen();back++) {
+      adb('shell','input','keyevent','4'); await sleep(900);
+    }
     await until(()=>evaluate(`document.body.innerText.includes('Export cancelled')`),'picker cancellation');
     await capture('native-export-cancelled');
     await tap(nav('/dashboard')); await capture('native-stats-before-import');

@@ -3,6 +3,7 @@ package app.daneo.desktop
 import android.app.Activity
 import android.content.Intent
 import android.os.Handler
+import android.provider.OpenableColumns
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
@@ -132,7 +133,12 @@ class NativePlugin(private val activity: Activity) : Plugin(activity) {
                 val args = invoke.parseArgs(BackupArgs::class.java)
                 val stream = activity.contentResolver.openOutputStream(uri, "wt") ?: error("Destination is not writable")
                 stream.use { it.write(args.text.toByteArray(Charsets.UTF_8)); it.flush() }
-                invoke.resolve(JSObject().put("path", uri.toString()) as JSObject)
+                val displayName = runCatching {
+                    activity.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                        if (it.moveToFirst()) it.getString(0) else null
+                    }
+                }.getOrNull() ?: args.filename
+                invoke.resolve(JSObject().put("path", displayName) as JSObject)
             } catch (e: Exception) { invoke.reject("Could not save backup: ${e.message}") }
         }.start()
     }
