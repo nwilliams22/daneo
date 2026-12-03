@@ -1,4 +1,6 @@
-import { lazy, Suspense } from "react";
+import { startReminders } from "./features/reminders/service";
+import ReminderOnboarding from "./features/reminders/ReminderOnboarding";
+import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router";
 import { useApplyTheme } from "./theme/useTheme";
 import { useSettings } from "./state/settings";
@@ -27,12 +29,13 @@ const TutorPage = import.meta.env.DEV
 
 export default function App() {
   useApplyTheme();
+  useEffect(startReminders, []);
   const onboardingDone = useSettings((s) => s.onboardingDone);
 
   if (!onboardingDone) return <Onboarding />;
 
   return (
-    <AppShell>
+    <ReminderOnboarding><AppShell>
       <Routes>
         {/* Today is the landing page (BAD-281): "/" used to drop the learner
             straight into the 164-module list. */}
@@ -67,6 +70,6 @@ export default function App() {
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/today" replace />} />
       </Routes>
-    </AppShell>
+    </AppShell></ReminderOnboarding>
   );
 }

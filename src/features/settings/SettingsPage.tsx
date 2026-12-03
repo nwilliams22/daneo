@@ -1,3 +1,4 @@
+import ReminderSettings from "./ReminderSettings";
 import { lazy, Suspense } from "react";
 import PageHeader from "../../components/PageHeader";
 import { useSettings } from "../../state/settings";
@@ -98,6 +99,7 @@ export default function SettingsPage() {
     <div>
       <a href="#/explore" className="phone-explore text-teal underline">Explore saved discoveries</a>
       <PageHeader eyebrow="단어 · Settings" title="Settings" />
+      <ReminderSettings />
 
       {/* Two columns on a wide window (BAD-281): how the app behaves on the
           left, what happens to your data on the right. */}

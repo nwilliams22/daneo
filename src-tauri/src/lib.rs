@@ -1,3 +1,5 @@
+#[cfg(target_os = "android")]
+mod reminders;
 mod backup;
 #[cfg(not(target_os = "android"))]
 pub mod local_translation;
@@ -12,7 +14,9 @@ use std::sync::Arc;
 pub fn run() {
     let builder = tauri::Builder::default().plugin(tauri_plugin_dialog::init());
     #[cfg(target_os = "android")]
-    let builder = builder.invoke_handler(tauri::generate_handler![backup::export_backup]);
+    let builder = builder.plugin(reminders::init()).invoke_handler(tauri::generate_handler![
+        backup::export_backup, reminders::reminder_status, reminders::reminder_configure, reminders::reminder_sync
+    ]);
     #[cfg(not(target_os = "android"))]
     let builder = builder.invoke_handler(tauri::generate_handler![
         backup::export_backup,

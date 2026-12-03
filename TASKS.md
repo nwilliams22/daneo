@@ -1976,3 +1976,18 @@ The Android CI journey now exercises onboarding, Learn, two learned words typed
 with real taps, Review, Stats, Settings and hardware Back at 360dp. Local tests:
 438/438 passed before the focused Android regression test; TypeScript passed.
 Emulator evidence and screenshot review remain the completion gate.
+
+### 2026-12-03 — Android daily practice reminders (implementation)
+
+Added an opt-in reminder prompt after placement and a separate Settings control,
+with a local time picker. An Android-only Kotlin scheduler stores seven one-shot
+alarms, skips any day with a drill answer, refreshes from FSRS due dates, and
+restores pending alarms on reboot or APK replacement. It uses inexact
+`setAndAllowWhileIdle`, with no exact-alarm permission. Notification taps open
+Today, including a cold launch. Permission denial leaves the switch off and
+explains Android's notification settings. No dependency or backup schema change;
+the native preference is per-device. Desktop scheduling is not enabled.
+Validation: `npm test` 40 files / 445 tests passed, including seven schedule tests;
+`npx tsc -b` passed. Real APK cases (delivery/tap, answer cancellation, reboot,
+denial) are exercised by `scripts/android-reminders-journey.mjs` in the dedicated
+Android practice reminders workflow; emulator evidence is required before closure.
