@@ -20,10 +20,11 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-.phone-nav, .phone-explore { display: none; }
+.phone-nav, .phone-explore, .keyboard-space { display: none; }
 
 @media (max-width: 639px) {
   .desktop-header { display: none; }
+  .keyboard-space { display: flex; }
   .app-main {
     padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) calc(88px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   }
@@ -43,7 +44,7 @@ body {
   button, a, input, select, summary { min-height: 44px; }
   button, a, select { min-width: 44px; }
   button { touch-action: manipulation; }
-  a:not([class*="flex"]):not([class*="block"]) { display: inline-block; }
+  .app-main a:not([class*="flex"]):not([class*="block"]) { display: inline-block; }
   .typing-session h1 { font-size: 22px; }
   .typing-session h1 + p { display: none; }
   .typing-session .border-y { padding-block: 12px; }

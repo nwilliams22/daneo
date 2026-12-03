@@ -35,6 +35,18 @@ export default async function ({ send, evaluate, output }) {
   await capture('phone-today');
   await tap(nav('/learn'));
   await capture('phone-learn');
+  await tap("document.querySelector('input')");
+  await send('Input.imeSetComposition', { text: '한글', selectionStart: 2, selectionEnd: 2 });
+  await send('Input.insertText', { text: '한글' });
+  if (!await evaluate("document.querySelector('input').value==='한글'")) throw new Error('Korean composition did not reach Learn search');
+  await send('Input.dispatchKeyEvent', {type:'keyDown',key:'a',code:'KeyA',windowsVirtualKeyCode:65,modifiers:2});
+  await send('Input.dispatchKeyEvent', {type:'keyUp',key:'a',code:'KeyA',windowsVirtualKeyCode:65,modifiers:2});
+  await send('Input.dispatchKeyEvent', {type:'keyDown',key:'Backspace',code:'Backspace',windowsVirtualKeyCode:8});
+  await send('Input.dispatchKeyEvent', {type:'keyUp',key:'Backspace',code:'Backspace',windowsVirtualKeyCode:8});
+  await pause();
+  if (!await evaluate("document.querySelector('input').value===''") ) throw new Error('Search did not clear');
+  // Dismiss the system keyboard before continuing to the non-editable drill.
+  adb('shell','input','keyevent','4'); await pause();
   await tap(`document.querySelector('a[href="#/learn/m1"]')`);
   for (const ko of ['나', '저']) {
     await tap(`[...document.querySelectorAll('button')].find(e=>[...e.children].some(s=>s.textContent.trim()===${JSON.stringify(ko)}))`);
@@ -64,5 +76,14 @@ export default async function ({ send, evaluate, output }) {
   if (!await evaluate(`location.hash==='#/dashboard'`)) throw new Error('Android back did not return to Stats');
   report.push({name:'android-back',result:'Settings → Stats'});
   await writeFile(path.join(output, 'phone-journey.json'), JSON.stringify(report,null,2));
+  for (let i=0;i<12;i++) {
+    if (await evaluate("location.hash==='#/today'")) break;
+    adb('shell','input','keyevent','4'); await pause();
+  }
+  if (!await evaluate("location.hash==='#/today'")) throw new Error('Back did not reach home');
+  adb('shell','input','keyevent','4'); await pause();
+  const activities=adb('shell','dumpsys','activity','activities').toString();
+  await writeFile(path.join(output,'back-exit.txt'),activities);
+  if (activities.split('\n').some(line=>/mResumedActivity|topResumedActivity/.test(line) && line.includes('app.daneo.desktop'))) throw new Error('Back at home did not exit');
   console.log('Phone journey passed: six screens, two-word typing round, IME closed, Android back');
 }

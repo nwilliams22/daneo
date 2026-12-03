@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { NavLink } from "react-router";
+import { useEffect, type ReactNode } from "react";
+import { NavLink, useLocation } from "react-router";
 
 const NAV = [
   { to: "/today", label: "Today" },
@@ -13,6 +13,10 @@ const NAV = [
 ];
 
 export default function AppShell({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 639px)").matches) window.scrollTo(0, 0);
+  }, [pathname]);
   return (
     <div className="min-h-screen bg-paper text-ink">
       {/* Dancheong's masthead is a rule under a wordmark, not a toolbar: no

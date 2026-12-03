@@ -72,7 +72,7 @@ export default function KoreanKeyboard({
           )}
         </div>
       ))}
-      <button disabled={disabled} onClick={onSpace} className={keyCls} aria-label="Space">Space</button>
+      <button disabled={disabled} onClick={onSpace} className={`${keyCls} keyboard-space`} aria-label="Space">Space</button>
     </div>
   );
 }
