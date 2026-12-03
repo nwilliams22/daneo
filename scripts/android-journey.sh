@@ -19,6 +19,7 @@ package=${ANDROID_PACKAGE:-app.daneo.desktop}
 emulator_pid=''
 forward_port=''
 logcat_pid=''
+device_ready=0
 serial=${ANDROID_SERIAL:-}
 if [[ $# == 3 ]]; then
   port=${ANDROID_EMULATOR_PORT:-5580}
@@ -31,7 +32,7 @@ cleanup() {
   result=$?
   trap - EXIT
   set +e
-  if (( result != 0 )); then adb_test exec-out screencap -p > "$out/failure-screen.png"; fi
+  if (( result != 0 && device_ready == 1 )); then adb_test exec-out screencap -p > "$out/failure-screen.png"; fi
   if [[ -n "$logcat_pid" ]]; then kill "$logcat_pid"; wait "$logcat_pid"; fi
   if [[ -n "$forward_port" ]]; then adb_test forward --remove "tcp:$forward_port"; fi
   if [[ -n "$emulator_pid" ]]; then
@@ -69,6 +70,7 @@ until [[ "$(adb_test shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
   if [[ -n "$emulator_pid" ]]; then kill -0 "$emulator_pid" || exit 1; fi
   sleep 2
 done
+device_ready=1
 adb_test shell getprop > "$out/device.txt"
 sha256sum "$apk" > "$out/apk-sha256.txt"
 adb_test logcat -c

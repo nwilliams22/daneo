@@ -24,8 +24,8 @@ Work on `android`; `.github/workflows/android-emulator.yml` builds a debug x86_6
 APK and runs the first-screen journey on an API 35 Google APIs emulator. Download
 `android-journey-<commit>` from that run for the APK, SHA-256, `first-screen.png`,
 CDP text/viewport snapshot, install/launch output and `logcat.txt`. Failure artifacts
-are uploaded too. Until the Android scaffold lands, CI explicitly identifies its
-minimal WebView fixture in `build-kind.txt`; this is lane proof, not Daneo acceptance.
+are uploaded too. `build-kind.txt` identifies the Daneo build; a missing native
+scaffold fails the build rather than substituting a fixture.
 
 Local prerequisites: Node from `.nvmrc`, JDK 21, Android command-line tools and
 `ANDROID_HOME`, plus read/write access to `/dev/kvm` (a new login after the host

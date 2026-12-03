@@ -1946,3 +1946,17 @@ Local frontend gates: `npm test` passes 39 files / 438 tests; `npx tsc -b` passe
 The Linux packaging attempt reaches native compilation but this environment lacks
 `gobject-2.0` and WebKitGTK development packages, so local packaging is unverified.
 APK and CI evidence is recorded with the build task after verification.
+
+### Android lane verification follow-up
+
+Lane verification follow-up: `npm test -- --maxWorkers=2` passed 39 files / 438
+tests; `npm run validate:content` passed 16 tests. The real API 35 emulator fixture
+journey passed in CI run 47172591584 (8b5eb27), with native screenshot, CDP DOM
+snapshot and logcat downloaded and inspected. The first SDK setup attempt exposed
+an obsolete `tools` package default; setting `packages: platform-tools` fixed it.
+Two Python failure-path checks also pass (reject physical devices, preserve install
+failure evidence without stopping a CI-owned emulator). Daneo acceptance still
+requires the scaffold APK; the fixture is not a substitute.
+
+The scaffold has now landed; removed the temporary fixture and its automatic
+fallback so the workflow requires the real Daneo APK on every subsequent run.
