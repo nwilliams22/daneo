@@ -25,6 +25,8 @@ export default async function (client) {
     throw new Error(`Timed out: ${label}`);
   }
   async function tap(selector) {
+    await until(()=>evaluate(`(() => { const e=${selector}; return !!e && !e.disabled && e.getBoundingClientRect().width>0; })()`),`visible control ${selector}`);
+    await evaluate(`(async () => { (${selector}).scrollIntoView({block:'center',behavior:'instant'}); await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))); return true; })()`);
     const point = await evaluate(`(() => { const e=${selector}; if(!e || e.disabled || !e.getBoundingClientRect().width) throw new Error('Missing, hidden or disabled control'); e.scrollIntoView({block:'center'}); const r=e.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`);
     await send('Input.dispatchTouchEvent', {type:'touchStart',touchPoints:[point]});
     await send('Input.dispatchTouchEvent', {type:'touchEnd',touchPoints:[]});
@@ -35,7 +37,10 @@ export default async function (client) {
       adb('shell','uiautomator','dump','/sdcard/daneo-ui.xml');
       const xml = adb('shell','cat','/sdcard/daneo-ui.xml').toString();
       const nodes = [...xml.matchAll(/<node\b[^>]*>/g)].map(m=>m[0]);
-      const node = nodes.find(node=>node.replaceAll("’", "'").includes(`text="${text.replaceAll("’", "'")}"`));
+      const node = nodes.find(node => ['text','content-desc'].some(attribute => {
+        const value = node.match(new RegExp(`${attribute}="([^"]*)"`))?.[1];
+        return value?.replaceAll("’", "'").toLowerCase() === text.replaceAll("’", "'").toLowerCase();
+      }));
       if (!node) return false;
       const match = node.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
       if (!match) return false;
@@ -152,6 +157,12 @@ export default async function (client) {
     await tap(nav('/settings'));
     await tap(button('Import…')); await sleep(1200);
     await writeFile(path.join(output,'native-import-picker.png'),adb('exec-out','screencap','-p'));
+    adb('shell','uiautomator','dump','/sdcard/daneo-ui.xml');
+    let picker = adb('shell','cat','/sdcard/daneo-ui.xml').toString();
+    if (!picker.includes('text="desktop-backup.json"')) {
+      if (!picker.includes('text="Downloads"')) await systemTap('Show roots');
+      await systemTap('Downloads');
+    }
     await systemTap('desktop-backup.json');
     await sleep(700);
     // WebView's real JavaScript confirmation dialog is an Android system dialog.
