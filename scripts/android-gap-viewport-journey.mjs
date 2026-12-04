@@ -8,8 +8,8 @@ export default async function ({ send, evaluate, output }) {
   const report = [];
   const button = text => `[...document.querySelectorAll('button')].find(e=>e.textContent.trim()===${JSON.stringify(text)})`;
   const nav = route => `document.querySelector('.phone-nav a[href="#${route}"]')`;
-  async function tap(selector) {
-    const point = await evaluate(`(async()=>{const e=${selector};if(!e)throw Error('Missing control: '+${JSON.stringify(selector)});e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const b=e.getBoundingClientRect();const v=visualViewport;const p={x:b.x+b.width/2,y:b.y+b.height/2};if(p.x<0||p.x>v.width||p.y<0||p.y>v.height)throw Error('Tap outside visual viewport: '+JSON.stringify({p,width:v.width,height:v.height}));return p})()`);
+  async function tap(selector, leftEdge = false) {
+    const point = await evaluate(`(async()=>{const e=${selector};if(!e)throw Error('Missing control: '+${JSON.stringify(selector)});e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const b=e.getBoundingClientRect();const v=visualViewport;const p={x:b.x+(${leftEdge}?16:b.width/2),y:b.y+b.height/2};if(p.x<0||p.x>v.width||p.y<0||p.y>v.height)throw Error('Tap outside visual viewport: '+JSON.stringify({p,width:v.width,height:v.height}));return p})()`);
     await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
     await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await pause();
@@ -41,7 +41,8 @@ export default async function ({ send, evaluate, output }) {
     }
     // Return to the reported category and expand its longest first-screen card.
     await tap(button('Grammar mismatches'));
-    await tap(`[...document.querySelectorAll('main button')].find(e=>e.textContent.includes('우리 엄마 / 우리 집'))`);
+    await tap(`[...document.querySelectorAll('main button')].find(e=>e.textContent.includes('우리 엄마 / 우리 집'))`, true);
+    if (!await evaluate(`!![...document.querySelectorAll('main button')].find(e=>e.textContent.includes('우리 엄마 / 우리 집'))?.querySelector('.line-through')`)) throw Error('Browse card did not expand');
     await capture(`${theme.toLowerCase()}-browse-expanded`);
     for (const route of ['/settings', '/today', '/learn', '/drill', '/review', '/dashboard']) {
       await tap(nav(route));
