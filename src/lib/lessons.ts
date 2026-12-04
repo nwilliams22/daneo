@@ -1,11 +1,16 @@
-import type { Module, Sentence, SrsCard, Word } from "../types";
+import type { ConfusableItem, Module, Sentence, SrsCard, Word } from "../types";
 import { unlockedSentences } from "./gating";
 import { labelable } from "./roleLabel";
 import { generateWordOptions } from "./distractors";
+import confusablesJson from "../content/confusables.json";
+import { decomposeSyllable } from "./hangul/jamo";
+import { generateConfusableOptions } from "./distractors";
 import { mulberry32 } from "./rng";
 
 import type { Lesson, LessonPhase, LessonStep, LessonRun } from "../types";
 export type { Lesson, LessonPhase, LessonStep, LessonRun, LessonProgress, XpEvent } from "../types";
+
+const confusables = confusablesJson as ConfusableItem[];
 
 /** Balanced contiguous slices: 37 → 7/6/6/6/6/6, 46 → 6/6/6/6/6/6/5/5. */
 export function splitLessons(module: Module): Lesson[] {
@@ -50,10 +55,33 @@ export function buildLessonSteps(
         ? generateWordOptions(word, distinctPool, rng).map(w => w.id) : [] });
   };
   newWords.forEach(w => add("Meet", "meet", w.id));
-  own.slice(0, 4).forEach((w, i) => add("Recognise", i === 0 ? "listenMeaning" : "meaning", w.id));
-  own.slice(0, 4).forEach((w, i) => add("Recall", i === 1 ? "listenPick" : "pick", w.id));
-  // Tile spelling arrives in the next slice; both build slots use real typing meanwhile.
-  own.slice(0, 2).forEach(w => add("Build", "typing", w.id));
+  own.slice(0, 3).forEach((w, i) => {
+    add("Recognise", i === 0 ? "listenMeaning" : "meaning", w.id);
+    if (i > 0) steps.at(-1)!.face = i === 1 ? "myeongjo" : "hand";
+  });
+  const contrast = own.flatMap(word => [...word.ko].flatMap(char => {
+    const parts = decomposeSyllable(char);
+    const glyph = confusables.find(c => parts && Object.values(parts).includes(c.c));
+    return glyph ? [{ word, glyph }] : [];
+  }))[0];
+  if (contrast) {
+    add("Recognise", "confusable", contrast.word.id);
+    Object.assign(steps.at(-1)!, { optionIds: [], glyphId: contrast.glyph.id,
+      glyphOptionIds: generateConfusableOptions(contrast.glyph, confusables, rng).map(c => c.id) });
+  }
+  own.slice(0, 3).forEach((w, i) => add("Recall", i === 1 ? "listenPick" : "pick", w.id));
+  const pairWords = own.filter((w, i) => own.findIndex(x => x.ko === w.ko || x.en === w.en) === i).slice(0, 5);
+  if (pairWords.length) {
+    add("Recall", "pairs", pairWords[0]!.id);
+    steps.at(-1)!.optionIds = pairWords.map(w => w.id);
+  }
+  if (own[0]) {
+    add("Build", "tiles", own[0].id);
+    steps.at(-1)!.optionIds = [];
+    steps.at(-1)!.tileDistractors = [...new Set([...own.map(w => w.ko).join(""), "가", "나", "다"])]
+      .filter(c => /[가-힣]/.test(c) && !own[0]!.ko.includes(c)).slice(0, 2);
+    add("Build", "typing", own[0].id);
+  }
   unlockedSentences(sentences.filter(s => module.sentenceIds.includes(s.id)), after)
     .filter(labelable).slice(0, 2).forEach(s => add("Use it", "role", s.id));
   const earlier = module.wordIds.slice(0, module.wordIds.indexOf(lesson.wordIds[0]!))
@@ -80,7 +108,7 @@ export function advanceLesson(run: LessonRun, correct: boolean): LessonRun {
 /** All taught words are learned; unproven or missed words need early review. */
 export function learnedWordOutcomes(run: LessonRun) {
   return run.wordIds.map(wordId => {
-    const steps = run.steps.filter(s => s.itemId === wordId);
+    const steps = run.steps.filter(s => s.itemId === wordId || (s.kind === "pairs" && s.optionIds.includes(wordId)));
     const correctIn = (predicate: (s: LessonStep) => boolean) => steps.some(s =>
       predicate(s) && run.answers.some(a => a.stepId === s.id && a.correct));
     const missed = steps.some(s => run.answers.some(a => a.stepId === s.id && !a.correct));

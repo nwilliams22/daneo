@@ -1945,3 +1945,15 @@ two stars and 140 XP persisted (evidence on BAD-589). A subsequent Android CI
 retry exposed a test timing race: the lesson journey assumed IndexedDB and React
 updates completed within 20 ms. The journey now waits for navigation to settle
 and for answers to persist before reloading. Product code is unchanged.
+
+### 2026-12-04 — Lesson exercise variety
+
+Lessons now include five-pair matching, syllable tiles with distractors, conditional
+letter contrasts from the confusables data, and both Myeongjo and handwriting
+recognition prompts. Matching rejects wrong pairs without consuming them; a round
+with a miss returns at the end. Tile spelling supports repeated syllables,
+removal, keyboard selection and answer locking. Existing typing/paste, listening,
+role-label sentence gating and retry persistence remain shared across platforms.
+Backup parsing preserves the new step fields. Pair rounds log practice for each
+word. Focused exercise and lesson tests, local typecheck, delivered-commit CI and
+real Linux/Android lesson acceptance are the verification gates for this slice.

@@ -7,7 +7,7 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, expect, it, vi } from "vitest";
 import { db } from "../src/db/db";
 import { clearAllProgress } from "../src/db/repo";
-import { wordById } from "../src/content";
+import { confusables, wordById } from "../src/content";
 import LessonPage from "../src/features/lessons/LessonPage";
 vi.mock("../src/audio/useKoreanTTS", () => ({
   useKoreanTTS: () => ({ status: "unsupported", enabled: false, speak: () => {}, stop: () => {} }),
@@ -53,6 +53,20 @@ it("plays the shared screen through a miss, reload, typing and persisted complet
       Object.defineProperty(e, "clipboardData", { value: { getData: () => wordById.get(step.itemId)!.ko } });
       await act(async () => { window.dispatchEvent(e); });
       await click("Check");
+    } else if (step.kind === "pairs") {
+      for (const id of step.optionIds) {
+        const word = wordById.get(id)!;
+        await click(word.ko); await click(word.en);
+      }
+    } else if (step.kind === "tiles") {
+      for (const char of wordById.get(step.itemId)!.ko) {
+        const button = [...host.querySelectorAll<HTMLButtonElement>('[aria-label="Available tiles"] button')]
+          .find(b => !b.disabled && b.textContent === char)!;
+        await act(async () => button.click());
+      }
+      await click("Check");
+    } else if (step.kind === "confusable") {
+      await click(confusables.find(c => c.id === step.glyphId)!.r);
     } else {
       const id = missed ? step.itemId : step.optionIds.find(id => id !== step.itemId)!;
       missed = true;
@@ -76,6 +90,6 @@ it("plays the shared screen through a miss, reload, typing and persisted complet
   expect(host.textContent).toContain("Lesson complete");
   expect(host.textContent).toContain("110 XP earned");
   expect(await db.knownWords.count()).toBe(7);
-  expect(await db.drillResults.count()).toBe(11);
+  expect(await db.drillResults.count()).toBe(15);
   expect((await db.lessonProgress.toArray())[0]!.stars).toBe(1);
 });

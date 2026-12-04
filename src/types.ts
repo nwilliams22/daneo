@@ -199,9 +199,13 @@ export type LessonPhase = "Meet" | "Recognise" | "Recall" | "Build" | "Use it" |
 export interface LessonStep {
   id: string;
   phase: LessonPhase;
-  kind: "meet" | "meaning" | "listenMeaning" | "pick" | "listenPick" | "typing" | "role";
+  kind: "meet" | "meaning" | "listenMeaning" | "pick" | "listenPick" | "typing" | "role" | "pairs" | "tiles" | "confusable";
   itemId: string;
   optionIds: string[];
+  glyphId?: string;
+  glyphOptionIds?: string[];
+  tileDistractors?: string[];
+  face?: FontFace;
 }
 export interface LessonAnswer { stepId: string; correct: boolean }
 export interface LessonRun {

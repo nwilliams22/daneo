@@ -24,7 +24,9 @@ export function answerLesson(runId: string, cursor: number, correct: boolean) {
     if (!step) return run;
     const next = advanceLesson(run, correct);
     if (step.kind !== "meet") {
-      await logDrillResult({ kind: step.kind === "typing" ? "typing" : step.kind === "role" ? "role" : "word", itemId: step.itemId, correct });
+      const kind = step.kind === "typing" ? "typing" : step.kind === "role" ? "role" : step.kind === "confusable" ? "confusable" : "word";
+      const itemIds = step.kind === "pairs" ? step.optionIds : [step.glyphId ?? step.itemId];
+      for (const itemId of itemIds) await logDrillResult({ kind, itemId, correct });
       if (next.xp > run.xp) await db.xpEvents.add({ id: `${run.id}:answer:${step.id}`, amount: 10, at: Date.now() });
     }
     await db.lessonRuns.put(next);

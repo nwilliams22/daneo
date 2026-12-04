@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router";
 import { useLiveQuery } from "dexie-react-hooks";
-import { allSentences, moduleById, sentenceById, wordById } from "../../content";
+import { confusables, allSentences, moduleById, sentenceById, wordById } from "../../content";
 import { db } from "../../db/db";
 import { answerLesson, finishLesson, startLesson } from "../../db/lessons";
 import { buildLessonSteps, splitLessons, type Lesson, type LessonRun, type LessonStep } from "../../lib/lessons";
@@ -9,10 +9,13 @@ import type { Module, Word } from "../../types";
 import { useKoreanTTS } from "../../audio/useKoreanTTS";
 import AudioButton from "../../components/AudioButton";
 import Rom from "../../components/Rom";
-import { ChoiceQuestion, NextButton, TypingQuestion } from "../drills/engine/questions";
+import { ChoiceQuestion, glyphExplainWrong, NextButton, TypingQuestion } from "../drills/engine/questions";
 import { useDrillKeys } from "../drills/engine/useDrillKeys";
 import WhyWrong from "../drills/engine/WhyWrong";
 import RoleLabelQuestion from "../drills/anatomy/RoleLabelQuestion";
+
+import { FACE_FONT } from "../drills/engine/faceFont";
+import { MatchPairsQuestion, SyllableTilesQuestion } from "./ExerciseQuestions";
 
 function WordStep({ step, onAnswer, onNext }: {
   step: LessonStep; onAnswer: (correct: boolean) => void; onNext: () => void;
@@ -33,12 +36,23 @@ function WordStep({ step, onAnswer, onNext }: {
     <NextButton label="Ready to practise" onClick={onNext} />
   </div>;
   if (step.kind === "typing") return <TypingQuestion word={word} onAnswer={onAnswer} onNext={onNext} />;
+  if (step.kind === "pairs") return <MatchPairsQuestion words={step.optionIds.map(id => wordById.get(id)!)} onAnswer={onAnswer} onNext={onNext} />;
+  if (step.kind === "tiles") return <SyllableTilesQuestion word={word} distractors={step.tileDistractors ?? []} onAnswer={onAnswer} onNext={onNext} />;
+  if (step.kind === "confusable") {
+    const glyph = confusables.find(c => c.id === step.glyphId)!;
+    const choices = confusables.filter(c => step.glyphOptionIds?.includes(c.id));
+    const ordered = step.glyphOptionIds!.map(id => choices.find(c => c.id === id)!);
+    return <ChoiceQuestion prompt={<div className="mb-5 text-center"><p className="font-korean text-[34px]">{word.ko}</p>
+      <p className="my-3">Look closely at <span className="font-korean text-[34px]">{glyph.c}</span>. Which sound is it?</p></div>}
+      options={ordered.map(c => ({ id: c.id, label: c.r }))} answerId={glyph.id}
+      explain={glyph.note} explainWrong={glyphExplainWrong(ordered, glyph)} onAnswer={onAnswer} onNext={onNext} />;
+  }
   const pickKorean = step.kind === "pick" || step.kind === "listenPick";
   const options = step.optionIds.map(id => wordById.get(id)).filter((w): w is Word => !!w);
   return <ChoiceQuestion
     prompt={<div className="mb-5 text-center">
       {listening && audio ? <div className="flex items-center justify-center gap-3">Listen to the word <AudioButton text={word.ko} /></div>
-        : <div className={pickKorean ? "text-xl" : "font-myeongjo text-[34px]"}>{pickKorean ? word.en : word.ko}</div>}
+        : <div className={pickKorean ? "text-xl" : `${FACE_FONT[step.face ?? "myeongjo"]} text-[34px]`}>{pickKorean ? word.en : word.ko}</div>}
       {listening && !audio && <p className="mt-2 text-xs text-muted">Audio is unavailable. Practise by reading.</p>}
       <p className="mt-3 text-sm text-muted">{pickKorean ? "Choose the Korean word." : "Choose the meaning."}</p>
     </div>}
