@@ -1,3 +1,4 @@
+import { learnFirstLesson } from "./android-lesson-setup.mjs";
 import { execFileSync } from 'node:child_process';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -36,6 +37,8 @@ export default async function ({ send, evaluate, output }) {
     await pause();
   }
   await tap(link('/learn')); await tap(`document.querySelector('a[href="#/learn/m1"]')`);
+  await learnFirstLesson({ tap, evaluate });
+  await tap(button("Word list"));
   await tap(`document.querySelector('button[aria-label^="Play "],button[aria-label^="Retry Korean audio"]')`);
   if (process.env.ANDROID_TTS_EXPECT === 'ready') {
     for (let i=0;i<30;i++) {
@@ -44,7 +47,6 @@ export default async function ({ send, evaluate, output }) {
     }
   }
   await capture('tts-learn');
-  for(const ko of ['나','저']) await tap(`[...document.querySelectorAll('button')].find(e=>[...e.children].some(c=>c.textContent.trim()===${JSON.stringify(ko)}))`);
   await tap(link('/drill')); await tap(`document.querySelector('a[href="#/drill/typing"]')`); await capture('tts-typing');
   await tap(link('/drill')); await tap(`document.querySelector('a[href="#/drill/gap/browse"]')`); await capture('tts-gap');
   await tap(link('/drill'));

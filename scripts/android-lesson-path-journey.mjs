@@ -1,0 +1,45 @@
+import {execFileSync} from 'node:child_process';
+import {writeFile,readFile} from 'node:fs/promises';
+import path from 'node:path';
+export default async function({send,evaluate,output}) {
+ const pause=()=>new Promise(r=>setTimeout(r,450));
+ const button=t=>`[...document.querySelectorAll('button')].find(e=>e.textContent.trim().startsWith(${JSON.stringify(t)}))`;
+ async function tap(s) {
+  for(let n=0;n<30;n++){if(await evaluate(`!!(${s})`))break;await pause();}
+  const p=await evaluate(`(async()=>{const e=${s};if(!e)throw Error('Missing control '+location.hash);e.scrollIntoView({block:'center',behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const b=e.getBoundingClientRect();return {x:b.x+b.width/2-(visualViewport?.offsetLeft||0),y:b.y+b.height/2-(visualViewport?.offsetTop||0)};})()`);
+  await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[p]});await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await pause();
+ }
+ async function shot(name){await writeFile(path.join(output,name+'.png'),execFileSync('adb',['-s',process.env.ANDROID_SERIAL,'exec-out','screencap','-p']));}
+ await tap(button("I'm brand new"));
+ for(let n=0;n<20;n++){if(await evaluate("!!document.querySelector('.phone-nav')"))break;if(await evaluate(`!!(${button('Not now')})`))await tap(button('Not now'));await pause();}
+ await tap(`document.querySelector('.phone-nav a[href="#/learn"]')`);
+ await tap(`document.querySelector('a[href="#/learn/m1"]')`);
+ await shot('lesson-path');
+ if(!await evaluate(`document.body.innerText.includes('Locked') && !!document.querySelector('a[href="#/learn/m1/lessons/1"]') && !document.querySelector('a[href="#/learn/m1/test"]')`))throw Error('Initial path gate mismatch');
+ await tap(button('Guide'));await shot('guide');
+ await tap(button('Word list'));await shot('word-list');
+ if(await evaluate(`!!document.querySelector('.vocab-word[onclick],button.vocab-word,input[type=checkbox]')`))throw Error('Editable word list');
+ await tap(button('Lessons'));
+ const words=JSON.parse(await readFile(new URL('../src/content/words.json', import.meta.url),'utf8'));
+ // Answer the real rendered questions using the shipped vocabulary as the oracle.
+ for(let lesson=0;lesson<6;lesson++) {
+  await tap(`[...document.querySelectorAll('ol[aria-label="Lesson path"] li button')][${lesson}]`);
+  for(let i=0;i<6;i++) {
+   const prompt=await evaluate(`document.querySelector('fieldset .text-center > div').textContent`);
+   const w=words.find(w=>i%2 ? w.en===prompt : w.ko===prompt);
+   if(!w)throw Error('Unknown prompt '+prompt);
+   const answer=i%2?w.ko:w.en;
+   await tap(`[...document.querySelectorAll('fieldset .grid button')].find(e=>e.textContent.endsWith(${JSON.stringify(answer)}))`);
+   await tap(button('Next'));
+  }
+  if(!await evaluate(`document.body.innerText.includes('6/6') && document.body.innerText.includes('Lesson complete')`))throw Error('Check did not pass');
+  if(lesson===0)await shot('test-me-pass');
+  await tap(button('Back to lessons'));
+  if(lesson===0)await shot('lesson-one-done');
+ }
+ await tap(`document.querySelector('a[href="#/learn/m1/test"]')`);
+ await shot('checkpoint-unlocked');
+ const data=await evaluate(`new Promise((resolve,reject)=>{const r=indexedDB.open('daneo');r.onerror=()=>reject(r.error);r.onsuccess=async()=>{const db=r.result;const names=['knownWords','xpEvents','lessonProgress','srsCards','drillResults'];const out={};try{for(const n of names)out[n]=await new Promise((ok,no)=>{const q=db.transaction(n).objectStore(n).getAll();q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});db.close();resolve(out)}catch(e){reject(String(e))}}})`);
+ if(data.knownWords.length!==37||data.lessonProgress.length!==6)throw Error('DB readback mismatch');
+ await writeFile(path.join(output,'path-readback.json'),JSON.stringify({text:await evaluate('document.body.innerText'),...data},null,2));
+}

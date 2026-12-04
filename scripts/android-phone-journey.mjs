@@ -1,3 +1,4 @@
+import { learnFirstLesson } from "./android-lesson-setup.mjs";
 import { execFileSync } from 'node:child_process';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -44,16 +45,19 @@ export default async function ({ send, evaluate, output }) {
     await tap(`document.querySelector('a[href="#/learn/m1"]')`);
   }
   if (!await evaluate("location.hash==='#/learn/m1'")) throw new Error('Module link did not navigate after three taps');
-  for (const ko of ['나', '저']) {
-    await tap(`[...document.querySelectorAll('button')].find(e=>[...e.children].some(s=>s.textContent.trim()===${JSON.stringify(ko)}))`);
-  }
+  await learnFirstLesson({ tap, evaluate });
   await tap(nav('/drill'));
   await capture('phone-drill');
   await tap(`document.querySelector('a[href="#/drill/typing"]')`);
-  // The complete unlocked pool has two words. Answer both through the keyboard.
-  for (let i=0;i<2;i++) {
-    const casual = await evaluate(`document.body.innerText.includes('I / me (casual)')`);
-    for (const [j,key] of (casual ? ['ㄴ','ㅏ'] : ['ㅈ','ㅓ']).entries()) {
+  // The first lesson unlocks seven words. Answer all through the keyboard.
+  for (let i=0;i<7;i++) {
+    const keysByMeaning = {'I / me (casual)': ['ㄴ','ㅏ'], 'I / me (polite)': ['ㅈ','ㅓ'],
+      'friend': ['ㅊ','ㅣ','ㄴ','ㄱ','ㅜ'], 'person': ['ㅅ','ㅏ','ㄹ','ㅏ','ㅁ'],
+      'name': ['ㅇ','ㅣ','ㄹ','ㅡ','ㅁ'], 'water': ['ㅁ','ㅜ','ㄹ'], 'rice / food / a meal': ['ㅂ','ㅏ','ㅂ']};
+    const meaning = await evaluate(`[...document.querySelector('.typing-session .text-xl').childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()`);
+    const keys = keysByMeaning[meaning];
+    if (!keys) throw new Error('Unknown typing prompt: '+meaning);
+    for (const [j,key] of keys.entries()) {
       await tap(textButton(key));
       const ime = adb('shell','dumpsys','input_method').toString();
       await writeFile(path.join(output,`typing-ime-${i}-${j}.txt`),ime);
@@ -63,7 +67,7 @@ export default async function ({ send, evaluate, output }) {
     await tap(`[...document.querySelectorAll('button')].find(e=>e.textContent.trim().startsWith('Check'))`);
     await new Promise(resolve=>setTimeout(resolve,800));
   }
-  if (!await evaluate(`document.body.innerText.includes('of 2 correct · 100%')`)) throw new Error('Two-word typing round did not finish');
+  if (!await evaluate(`document.body.innerText.includes('of 7 correct · 100%')`)) throw new Error('Seven-word typing round did not finish');
   if (await evaluate(`document.body.innerText.includes('system Korean keyboard seems active')`)) throw new Error('Android IME warning visible');
   if (!await evaluate("[...document.querySelectorAll('button')].find(e=>e.textContent.trim().startsWith('Check'))?.disabled===true")) throw new Error('Next typing round retained the previous answer');
   await capture('phone-typing-complete');
@@ -110,5 +114,5 @@ export default async function ({ send, evaluate, output }) {
   const activities=adb('shell','dumpsys','activity','activities').toString();
   await writeFile(path.join(output,'back-exit.txt'),activities);
   if (activities.split('\n').some(line=>/mResumedActivity|topResumedActivity/.test(line) && line.includes('app.daneo.desktop'))) throw new Error('Back at home did not exit');
-  console.log('Phone journey passed: six screens, two-word typing round, IME closed, Android back');
+  console.log('Phone journey passed: six screens, seven-word typing round, IME closed, Android back');
 }

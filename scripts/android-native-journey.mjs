@@ -1,3 +1,4 @@
+import { learnFirstLesson } from "./android-lesson-setup.mjs";
 import { execFileSync } from 'node:child_process';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -94,14 +95,13 @@ export default async function (client) {
     await tap(button('Not now'));
     await tap(nav('/learn'));
     await tap(`document.querySelector('a[href="#/learn/m1"]')`);
-    for (const ko of ['나','저']) {
-      await tap(`[...document.querySelectorAll('button')].find(e=>[...e.children].some(s=>s.textContent.trim()===${JSON.stringify(ko)}))`);
-    }
+    await learnFirstLesson({ tap, evaluate });
     await tap(nav('/settings'));
     const audioSwitch = `document.querySelector('[role="switch"][aria-label="Enable audio"]')`;
     if (await evaluate(`${audioSwitch}.getAttribute('aria-checked')!=='true'`)) await tap(audioSwitch);
     await tap(nav('/learn'));
     await tap(`document.querySelector('a[href="#/learn/m1"]')`);
+    await tap(button("Word list"));
     await until(()=>evaluate(`!!document.querySelector('button[aria-label^="Play "]') || [...document.querySelectorAll('button[aria-label^="Retry Korean audio"]')].some(e=>!e.title.includes('Preparing Korean audio'))`),'speech status');
     if (await evaluate(`!!document.querySelector('button[aria-label^="Play "]')`)) {
       await tap(`document.querySelector('button[aria-label^="Play "]')`);
@@ -120,6 +120,7 @@ export default async function (client) {
       await reconnect();
       await tap(nav('/learn'));
       await tap(`document.querySelector('a[href="#/learn/m1"]')`);
+    await tap(button("Word list"));
     }
     await until(()=>evaluate(`!!document.querySelector('button[aria-label="Play 나"]')`),'Korean audio button');
     await tap(`document.querySelector('button[aria-label="Play 나"]')`);
