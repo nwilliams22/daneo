@@ -2072,3 +2072,13 @@ screenshots and verification results are recorded with the task.
 - Cold-start emulator reproduction found Google TTS can complete its init callback
   before the Korean catalog is usable. Added a bounded five-second catalog recheck
   before resolving initial status; unavailable engines remain retryable.
+
+Verification: committed snapshot `55997f9` passed `npm test -- --maxWorkers=1`
+(43 files / 456 tests), content validation (16/16), and TypeScript/Vite build.
+The exact CI APK passed the real API 35 phone journey: light/dark theme changes,
+scrolled Today/Settings/Learn, quiz hints hidden and an earned-miss Review CTA
+centred. The CI AppImage was exercised through onboarding and a quiz in Xvfb;
+number-key and Enter hints remain visible. This host required its Wayland client
+library for Mesa compatibility when launching the AppImage. Screenshots, hashes
+and journey logs are attached to the task. The phone-polish journey now runs in
+the Android workflow as a regression gate.

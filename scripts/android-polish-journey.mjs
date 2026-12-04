@@ -34,7 +34,7 @@ export default async function ({ send, evaluate, output }) {
   await tap(nav('/drill'));
   await tap(`document.querySelector('a[href="#/drill/confusables/quiz"]')`);
   for(let i=0;i<12;i++) {
-    await tap(`document.querySelector('main .grid button')`);
+    await tap(`document.querySelector('main .grid.grid-cols-2 > button')`);
     if(await evaluate("[...document.querySelectorAll('button')].some(e=>e.textContent.trim().startsWith('Next'))"))break;
     await pause();
   }
@@ -59,5 +59,10 @@ export default async function ({ send, evaluate, output }) {
     await capture(`${theme.toLowerCase()}-review`);
     await tap(cta); await capture(`${theme.toLowerCase()}-quiz`);
   }
+  await tap(nav('/drill'));
+  await tap(`document.querySelector('a[href="#/drill/gap/browse"]')`);
+  await tap(`[...document.querySelectorAll('button')].find(e=>e.textContent.includes('우리 엄마 / 우리 집'))`);
+  if (!await evaluate(`document.body.innerText.includes('My own family or home, referred to as ‘ours’.')`)) throw Error('Revised gap meaning absent');
+  await capture('gap-family-meaning');
   console.log('Phone polish passed: live theme changes, scrolled pages, hidden hints, real missed-answer Review CTA');
 }
