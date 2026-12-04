@@ -113,3 +113,41 @@ it("resumes, persists answers, finishes atomically, and survives duplicate submi
   await recordModuleTest(module.id, 80);
   expect((await db.xpEvents.toArray()).reduce((sum, e) => sum + e.amount, 0)).toBe(190);
 });
+
+it("a six-question check grants words only on a pass and preserves stronger stars and cards", async () => {
+  const { completeLessonCheck } = await import("../src/db/lessons");
+  const { buildLessonCheck } = await import("../src/lib/lessons");
+  const check = buildLessonCheck(lesson, wordById);
+  expect(check).toHaveLength(6);
+  expect(check.every(s => lesson.wordIds.includes(s.itemId) && s.optionIds.every(id => lesson.wordIds.includes(id)))).toBe(true);
+  expect(await completeLessonCheck(lesson, [true, true, true, true, false, false])).toBe(false);
+  expect(await db.knownWords.count()).toBe(0);
+  expect(await db.lessonProgress.count()).toBe(0);
+  expect(await completeLessonCheck(lesson, [true, true, true, true, true, false])).toBe(true);
+  expect(await db.knownWords.count()).toBe(lesson.wordIds.length);
+  const cards = await db.srsCards.toArray();
+  await db.lessonProgress.update(lesson.id, { stars: 3 });
+  await completeLessonCheck(lesson, Array(6).fill(true));
+  expect(await db.srsCards.toArray()).toEqual(cards);
+  expect((await db.lessonProgress.get(lesson.id))?.stars).toBe(3);
+});
+
+it("upgrades an existing profile to finished stars without changing learned words or the review queue", async () => {
+  const { default: Dexie } = await import("dexie");
+  await db.delete();
+  const old = new Dexie("daneo");
+  old.version(3).stores({ knownWords: "wordId, learnedAt", drillResults: "++id, kind, itemId, at, [kind+itemId], [kind+at]",
+    srsCards: "[kind+itemId], due, kind", savedTranslations: "++id, savedAt", moduleTests: "moduleId, at",
+    lessonRuns: "id, lessonId, startedAt", lessonProgress: "lessonId, moduleId, at", xpEvents: "id, at" });
+  const words = lesson.wordIds.map(wordId => ({ wordId, learnedAt: 123 }));
+  const card = { kind: "word", itemId: lesson.wordIds[0], due: 987654, interval: 20, ease: 2.5, lapses: 2 };
+  await old.table("knownWords").bulkPut(words);
+  await old.table("srsCards").put(card);
+  old.close();
+  await db.open();
+  expect((await db.lessonProgress.get(lesson.id))?.stars).toBe(1);
+  expect(await db.lessonProgress.count()).toBe(1);
+  expect(await db.knownWords.toArray()).toEqual([...words].sort((a,b) => a.wordId.localeCompare(b.wordId)));
+  expect(await db.srsCards.toArray()).toEqual([card]);
+  expect(await db.xpEvents.count()).toBe(0);
+});

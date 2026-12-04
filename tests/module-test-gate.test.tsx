@@ -1,3 +1,4 @@
+import { splitLessons } from "../src/lib/lessons";
 // @vitest-environment jsdom
 import "fake-indexeddb/auto";
 import { act } from "react";
@@ -57,14 +58,14 @@ async function settled() {
   });
 }
 
-const markAllKnown = () =>
-  db.knownWords.bulkPut(
-    module1.wordIds.map((wordId) => ({ wordId, learnedAt: 1 })),
-  );
+const markAllKnown = async () => {
+  await db.knownWords.bulkPut(module1.wordIds.map(wordId => ({ wordId, learnedAt: 1 })));
+  await db.lessonProgress.bulkPut(splitLessons(module1).map(l => ({ lessonId: l.id, moduleId: module1.id, stars: 1, attempts: 0, at: 1 })));
+};
 
 beforeEach(async () => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-  await Promise.all([db.knownWords.clear(), db.moduleTests.clear()]);
+  await Promise.all([db.knownWords.clear(), db.moduleTests.clear(), db.lessonProgress.clear()]);
   container = document.createElement("div");
   document.body.append(container);
 });
@@ -181,4 +182,45 @@ describe("answer options take two columns when they are short", () => {
     expect(counts[2]).toBeGreaterThan(counts[1]);
     expect(counts[1]).toBeGreaterThan(0);
   });
+});
+
+it("shows the lesson path by default, keeps words read-only, and completes a test-me pass", async () => {
+  await mount("/learn/m1");
+  await settled();
+  const click = async (text: string) => {
+    await vi.waitFor(async () => {
+      await act(async () => { await new Promise(resolve => setTimeout(resolve, 10)); });
+      expect([...container.querySelectorAll("button")].some(b => b.textContent?.trim().startsWith(text))).toBe(true);
+    });
+    const button = [...container.querySelectorAll("button")].find(b => b.textContent?.trim().startsWith(text))!;
+    await act(async () => button.click());
+  };
+  await click("Word list");
+  await vi.waitFor(async () => {
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 10)); });
+    expect(container.textContent).toContain("저");
+  });
+  expect(container.querySelector('input[type="checkbox"]')).toBeNull();
+  expect(await db.knownWords.count()).toBe(0);
+  await click("Lessons");
+  await click("I know these — test me");
+  for (let i = 0; i < 6; i++) {
+    await vi.waitFor(async () => {
+      await act(async () => { await new Promise(resolve => setTimeout(resolve, 10)); });
+      expect(container.textContent).toContain(`Question ${i + 1} of 6`);
+    });
+    const prompt = container.querySelector("fieldset .text-center > div")!.textContent;
+    const word = allWords.find(w => w.ko === prompt || w.en === prompt)!;
+    const answer = i % 2 ? word.ko : word.en;
+    const option = [...container.querySelectorAll<HTMLButtonElement>(".grid button")].find(b => b.textContent?.endsWith(answer))!;
+    expect(option).toBeTruthy();
+    await act(async () => option.click());
+    await click("Next");
+  }
+  await vi.waitFor(async () => {
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 10)); });
+    expect(container.textContent).toContain("Lesson complete ★");
+  });
+  expect(await db.knownWords.count()).toBe(7);
+  expect((await db.lessonProgress.get("m1:lesson:1"))?.stars).toBe(1);
 });

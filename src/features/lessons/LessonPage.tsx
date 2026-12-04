@@ -1,6 +1,6 @@
+import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router";
-import { useLiveQuery } from "dexie-react-hooks";
 import { confusables, allSentences, moduleById, sentenceById, wordById } from "../../content";
 import { db } from "../../db/db";
 import { answerLesson, finishLesson, startLesson } from "../../db/lessons";
@@ -17,7 +17,7 @@ import RoleLabelQuestion from "../drills/anatomy/RoleLabelQuestion";
 import { FACE_FONT } from "../drills/engine/faceFont";
 import { MatchPairsQuestion, SyllableTilesQuestion } from "./ExerciseQuestions";
 
-function WordStep({ step, onAnswer, onNext }: {
+export function WordStep({ step, onAnswer, onNext }: {
   step: LessonStep; onAnswer: (correct: boolean) => void; onNext: () => void;
 }) {
   const word = wordById.get(step.itemId)!;
@@ -115,7 +115,7 @@ function LessonPlayer({ lesson, module }: { lesson: Lesson; module: Module }) {
       <p className="font-korean text-2xl leading-loose">{lesson.wordIds.map(id => wordById.get(id)?.ko).join(" · ")}</p>
       <p className="my-4 text-muted">Meet the words, then practise. Missed steps return until you get them right.</p>
       <button disabled={busy} onClick={() => void start()} className="w-full rounded-xl bg-teal px-4 py-3 font-bold text-on-accent">Start or resume lesson</button>
-      <Link className="mt-4 inline-block py-3 text-sm underline" to={`/learn/${module.id}`}>Read the module guide</Link>
+      <Link className="mt-4 inline-block py-3 text-sm underline" to={`/learn/${module.id}?tab=guide`}>Read the module guide</Link>
     </> : run.finishedAt !== undefined ? <div role="status">
       <p className="text-3xl text-jade">{run.answers.every(a => a.correct) ? "★★" : "★"}</p>
       <h2 className="mt-4 text-xl">Lesson complete</h2>
@@ -133,22 +133,15 @@ function LessonPlayer({ lesson, module }: { lesson: Lesson; module: Module }) {
   </div>;
 }
 
-export function LessonLinks({ module }: { module: Module }) {
-  const progress = useLiveQuery(() => db.lessonProgress.where("moduleId").equals(module.id).toArray(), [module.id]);
-  return <section className="my-5 border-b border-line pb-5" aria-label="Lessons">
-    <h2 className="mb-2 font-serif text-xl">Learn in short lessons</h2>
-    {splitLessons(module).map((lesson, i) => <Link key={lesson.id} to={`/learn/${module.id}/lessons/${i + 1}`}
-      className="flex min-h-12 items-center justify-between gap-3 border-b border-line py-3 text-teal">
-      <span>{lesson.title} · {lesson.wordIds.length} words</span>
-      <span className="text-jade">{"★".repeat(progress?.find(p => p.lessonId === lesson.id)?.stars ?? 0)}</span>
-    </Link>)}
-  </section>;
-}
-
 export default function LessonPage() {
   const { moduleId, lessonNumber } = useParams();
+  const progress = useLiveQuery(() => db.lessonProgress.where("moduleId").equals(moduleId ?? "").toArray(), [moduleId]);
   const module = moduleById.get(moduleId ?? "");
   const lesson = module && splitLessons(module)[Number(lessonNumber) - 1];
   if (!module || !lesson) return <Navigate to="/learn" replace />;
+  if (!progress) return null;
+  const lessons = splitLessons(module);
+  const current = lessons.find(l => !progress.some(p => p.lessonId === l.id));
+  if (current?.id !== lesson.id && !progress.some(p => p.lessonId === lesson.id)) return <Navigate to={`/learn/${module.id}`} replace />;
   return <LessonPlayer key={lesson.id} lesson={lesson} module={module} />;
 }

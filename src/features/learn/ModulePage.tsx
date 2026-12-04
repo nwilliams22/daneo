@@ -1,6 +1,7 @@
-import { LessonLinks } from "../lessons/LessonPage";
+import { splitLessons } from "../../lib/lessons";
+import LessonPath from "../lessons/LessonPath";
 import { useState } from "react";
-import { Link, useParams, Navigate } from "react-router";
+import { Link, useParams, Navigate, useSearchParams } from "react-router";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "../../db/db";
 import { moduleById, moduleMarkdown } from "../../content";
@@ -11,7 +12,7 @@ import { moduleProgress } from "../../lib/gating";
 import { PASS_PCT } from "../../lib/moduleTest";
 import type { Module } from "../../types";
 import Markdown from "../../components/Markdown";
-import PageColumns, { RailBlock } from "../../components/PageColumns";
+import { RailBlock } from "../../components/PageColumns";
 import VocabChecklist from "./VocabChecklist";
 import SentenceList from "./SentenceList";
 import MissedBlock from "./MissedBlock";
@@ -72,9 +73,10 @@ function MissedOnLastTest({ module }: { module: Module }) {
 /** End-of-module test card (Nick, 2026-08-10) — vocab modules only. Stacked
  *  rather than side-by-side because it lives in the rail now (BAD-281): on a
  *  7,000px module page the test used to be a button at the very bottom. */
-function TestCta({ module }: { module: Module }) {
+export function TestCta({ module }: { module: Module }) {
   const result = useLiveQuery(() => db.moduleTests.get(module.id), [module.id]);
   const known = useKnownWords();
+  const lessons = useLiveQuery(() => db.lessonProgress.where("moduleId").equals(module.id).toArray(), [module.id]);
   const passed = !!result && result.bestPct >= PASS_PCT;
   // The test samples this module's sentences, so it unlocks with them — a
   // finished vocabulary checklist (PROJECT.md §"Known-word gating"). Until
@@ -83,15 +85,15 @@ function TestCta({ module }: { module: Module }) {
   // `known` is undefined until Dexie's first query lands. Offering the button
   // in that gap would flash a link the route then bounces, so the card waits.
   const progress = known ? moduleProgress(module, known) : null;
-  const locked = !!progress && progress.done < progress.total;
+  const locked = !!progress && (progress.done < progress.total || !lessons || splitLessons(module).some(l => !lessons.some(p => p.lessonId === l.id)));
   const unlocked = !!progress && !locked;
   return (
     <RailBlock title="Module test">
       <div className="text-[13px] leading-relaxed text-muted">
         {locked ? (
           <>
-            Unlocks with the vocabulary checklist — every sentence it tests is
-            built only from words you've marked as learned ({progress.done}/
+            Unlocks after the last lesson — every sentence it tests is
+            built only from words you have learned ({progress.done}/
             {progress.total} so far).
           </>
         ) : result ? (
@@ -131,48 +133,35 @@ function TestCta({ module }: { module: Module }) {
 
 export default function ModulePage() {
   const { moduleId } = useParams();
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") ?? "lessons";
   const module = moduleId ? moduleById.get(moduleId) : undefined;
   if (!module) return <Navigate to="/learn" replace />;
 
   const raw = moduleMarkdown[module.contentMd];
   const segments = raw ? splitModuleMarkdown(raw) : [];
 
-  const rail = (
-    <>
-      <RailBlock title="In this module">
-        <dl className="text-[13px]">
-          {module.wordIds.length > 0 && (
-            <div className="flex justify-between border-b border-line py-2">
-              <dt className="text-muted">Words</dt>
-              <dd className="tabular-nums">{module.wordIds.length}</dd>
-            </div>
-          )}
-          {module.sentenceIds.length > 0 && (
-            <div className="flex justify-between border-b border-line py-2">
-              <dt className="text-muted">Sentences</dt>
-              <dd className="tabular-nums">{module.sentenceIds.length}</dd>
-            </div>
-          )}
-          <div className="flex justify-between py-2">
-            <dt className="text-muted">Ring</dt>
-            <dd className="tabular-nums">{module.ring ?? 1}</dd>
-          </div>
-        </dl>
-      </RailBlock>
-      {module.wordIds.length > 0 && <TestCta module={module} />}
-    </>
-  );
 
   return (
-    <PageColumns rail={rail}>
+    <div className="mx-auto max-w-read">
       <Link
         to="/learn"
         className="mb-4 inline-block text-[13px] font-semibold text-muted transition-colors hover:text-ink"
       >
         ← Modules
       </Link>
-      {module.wordIds.length > 0 && <LessonLinks module={module} />}
-      {segments.map((seg, i) => {
+      <h1 className="mb-4 font-serif text-2xl">{module.title}</h1>
+      {module.wordIds.length > 0 && <>
+        <nav aria-label="Module sections" className="mb-6 flex border-b border-line">
+          {[["lessons", "Lessons"], ["guide", "Guide"], ["words", "Word list"]].map(([id, label]) =>
+            <button key={id} aria-current={tab === id ? "page" : undefined}
+              onClick={() => setParams({ tab: id! })}
+              className={`min-h-12 flex-1 border-b-2 px-2 font-semibold ${tab === id ? "border-teal text-teal" : "border-transparent text-muted"}`}>{label}</button>)}
+        </nav>
+        {tab === "lessons" && <><LessonPath key={module.id} module={module} /><TestCta module={module} /><MissedOnLastTest module={module} /></>}
+        {tab === "words" && <VocabChecklist module={module} />}
+      </>}
+      {(module.wordIds.length === 0 || tab === "guide") && segments.map((seg, i) => {
         switch (seg.kind) {
           // Body text stops at a readable measure even when the window does
           // not; the vocabulary and sentence layers below are lists and use
@@ -186,12 +175,11 @@ export default function ModulePage() {
           case "hangul":
             return <HangulSection key={i} md={seg.md} />;
           case "vocab":
-            return <VocabChecklist key={i} module={module} />;
+            return null;
           case "sentences":
             return <SentenceList key={i} module={module} />;
         }
       })}
-      {module.wordIds.length > 0 && <MissedOnLastTest module={module} />}
-    </PageColumns>
+    </div>
   );
 }

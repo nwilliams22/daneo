@@ -129,15 +129,15 @@ it("shows the misses on the module page and flags the word in the checklist", as
   expect(container.textContent).toContain("Practice these");
   // The word itself, not just a count.
   expect(container.textContent).toContain(missedWord.ko);
-  // Nick's option 1 answered: the tick stays, a "practice" flag appears.
-  expect(container.textContent).toContain("practice");
-  expect(container.textContent).toContain(
-    "came back wrong on your last module test",
-  );
+
   const practice = [...container.querySelectorAll("a")].find(
     (a) => a.getAttribute("href") === "/learn/m1/practice",
   );
   expect(practice).toBeDefined();
+  const words = [...container.querySelectorAll("button")].find(b => b.textContent === "Word list")!;
+  await act(async () => words.click());
+  await waitForText("came back wrong on your last module test");
+  expect(container.textContent).toContain("practice");
 });
 
 // Nick, 2026-10-25: he found the misses in Review only once told to look.
