@@ -20,7 +20,7 @@ export default async function ({ send, evaluate, output }) {
     throw new Error(`Timed out: ${label}`);
   }
   async function tap(selector) {
-    const point = await evaluate(`(() => { const e=${selector}; if(!e || e.disabled || !e.getBoundingClientRect().width) throw new Error('Missing, hidden or disabled control'); e.scrollIntoView({block:'center'}); const r=e.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`);
+    const point = await evaluate(`(() => { const e=${selector}; if(!e || e.disabled || !e.getBoundingClientRect().width) throw new Error('Missing, hidden or disabled control'); e.scrollIntoView({block:'center',behavior:'instant'}); const r=e.getBoundingClientRect(); return {x:r.x+r.width/2-visualViewport.offsetLeft,y:r.y+r.height/2-visualViewport.offsetTop}; })()`);
     await send('Input.dispatchTouchEvent', {type:'touchStart',touchPoints:[point]});
     await send('Input.dispatchTouchEvent', {type:'touchEnd',touchPoints:[]});
     await sleep(400);
@@ -56,6 +56,7 @@ export default async function ({ send, evaluate, output }) {
   await systemTap('Allow');
   await until(()=>evaluate(`document.querySelector('[role="switch"]').getAttribute('aria-checked')==='true'`),'reminders enabled');
   await tap(button('Continue'));
+  await until(()=>evaluate(`!!document.querySelector('a[href="#/settings"]')`),'finished onboarding');
   await tap(`[...document.querySelectorAll('a[href="#/settings"]')].find(e=>e.getBoundingClientRect().width>0)`);
   await until(()=>evaluate(`!!document.querySelector('input[aria-label="Reminder time"]')`),'settings');
   await tap(`document.querySelector('input[aria-label="Reminder time"]')`);
