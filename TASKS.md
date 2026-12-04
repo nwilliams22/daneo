@@ -2124,3 +2124,25 @@ BAD-584 before closure.
 - Verification: release APK build, matching-certificate check, emulator upgrade
   with retained learner data, and notification shade/status-bar inspection are
   recorded with the replacement artifact on BAD-583 and BAD-569.
+### 2026-12-04 — Lesson engine and first playable lesson screen
+
+Added deterministic, authored-order lesson splitting (37 words → 6 lessons;
+46 → 8), a shared Meet/Recognise/Recall/Build/Use-it/Mix-in sequence, and
+retry-until-correct practice. Sentence steps use the existing known-word gate;
+missing eligible sentences or prior review words do not introduce unknown
+content. Both Build slots use the existing typing question until tile spelling
+lands. Module pages now link to the minimal lesson player. Lesson attempts
+resume from local storage; answers, review scheduling and first-try XP commit
+atomically. Completion stores learned words, early review for shaky words,
+stars and finish bonuses. Passing a module test awards 50 XP. Backup/restore
+and reset include the new tables. Focused engine/persistence, reset, module-gate
+and backup tests passed 32/32; the screen journey passed 1/1 (miss, reload,
+typing, completion); content validation passed 16/16. Real Linux and Android
+app verification and commit CI remain outstanding. Android currently lives on
+a separate branch; its integration path needs a recorded decision.
+
+### 2026-12-04 — Lessons Android integration
+
+Merged the shared lesson engine into the Android line, retaining persistent
+storage and the platform-specific app shell. TypeScript passed; the full suite
+passed 45 files / 468 tests. APK lesson acceptance is recorded with the task.

@@ -187,6 +187,22 @@ export const exportSnapshotSchema = z.object({
         result: translationResultSchema,
       }),
     ),
+    lessonRuns: z.array(z.object({
+      id: z.string(), lessonId: z.string(), moduleId: z.string(), wordIds: z.array(z.string()),
+      steps: z.array(z.object({
+        id: z.string(), phase: z.enum(["Meet", "Recognise", "Recall", "Build", "Use it", "Mix-in"]),
+        kind: z.enum(["meet", "meaning", "listenMeaning", "pick", "listenPick", "typing", "role"]),
+        itemId: z.string(), optionIds: z.array(z.string()),
+      })),
+      cursor: z.number().int().nonnegative(),
+      answers: z.array(z.object({ stepId: z.string(), correct: z.boolean() })),
+      xp: z.number().nonnegative(), startedAt: z.number(), finishedAt: z.number().optional(),
+    })).optional(),
+    lessonProgress: z.array(z.object({
+      lessonId: z.string(), moduleId: z.string(), stars: z.number().int().min(1).max(3),
+      attempts: z.number().int().positive(), at: z.number(),
+    })).optional(),
+    xpEvents: z.array(z.object({ id: z.string(), amount: z.number().nonnegative(), at: z.number() })).optional(),
     // Module-test results — optional so pre-test backups still import
     moduleTests: z
       .array(

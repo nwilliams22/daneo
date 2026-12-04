@@ -2,6 +2,7 @@ import { requestPersistentStorage } from "./persistence";
 
 void requestPersistentStorage();
 
+import type { LessonRun, LessonProgress, XpEvent } from "../lib/lessons";
 import Dexie, { type EntityTable, type Table } from "dexie";
 import type {
   KnownWord,
@@ -15,6 +16,9 @@ import type {
 // srsCards and savedTranslations are reserved for Phases A.2 / A.3 — the
 // schema exists now so those features arrive without a migration.
 export const db = new Dexie("daneo") as Dexie & {
+  lessonRuns: EntityTable<LessonRun, "id">;
+  lessonProgress: EntityTable<LessonProgress, "lessonId">;
+  xpEvents: EntityTable<XpEvent, "id">;
   knownWords: EntityTable<KnownWord, "wordId">;
   drillResults: EntityTable<DrillResult, "id">;
   srsCards: Table<SrsCard, [string, string]>;
@@ -32,4 +36,11 @@ db.version(1).stores({
 // v2 — module-end tests (2026-08-10): one row per module, best score sticks.
 db.version(2).stores({
   moduleTests: "moduleId, at",
+});
+
+// v3 — resumable lessons and an append-only XP ledger.
+db.version(3).stores({
+  lessonRuns: "id, lessonId, startedAt",
+  lessonProgress: "lessonId, moduleId, at",
+  xpEvents: "id, at",
 });

@@ -1,0 +1,140 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, Navigate, useParams } from "react-router";
+import { useLiveQuery } from "dexie-react-hooks";
+import { allSentences, moduleById, sentenceById, wordById } from "../../content";
+import { db } from "../../db/db";
+import { answerLesson, finishLesson, startLesson } from "../../db/lessons";
+import { buildLessonSteps, splitLessons, type Lesson, type LessonRun, type LessonStep } from "../../lib/lessons";
+import type { Module, Word } from "../../types";
+import { useKoreanTTS } from "../../audio/useKoreanTTS";
+import AudioButton from "../../components/AudioButton";
+import Rom from "../../components/Rom";
+import { ChoiceQuestion, NextButton, TypingQuestion } from "../drills/engine/questions";
+import { useDrillKeys } from "../drills/engine/useDrillKeys";
+import WhyWrong from "../drills/engine/WhyWrong";
+import RoleLabelQuestion from "../drills/anatomy/RoleLabelQuestion";
+
+function WordStep({ step, onAnswer, onNext }: {
+  step: LessonStep; onAnswer: (correct: boolean) => void; onNext: () => void;
+}) {
+  const word = wordById.get(step.itemId)!;
+  const { enabled, status, speak, stop } = useKoreanTTS();
+  const listening = step.kind === "listenMeaning" || step.kind === "listenPick";
+  const audio = enabled && status === "ready";
+  useEffect(() => {
+    if (audio && (step.kind === "meet" || listening)) speak(word.ko);
+    return stop;
+  }, [audio, step.kind, listening, word.ko, speak, stop]);
+  useDrillKeys({ onEnter: step.kind === "meet" ? onNext : undefined });
+  if (step.kind === "meet") return <div className="text-center">
+    <div className="flex items-center justify-center gap-3 font-korean text-4xl">{word.ko}<AudioButton text={word.ko} /></div>
+    <Rom text={word.rom} className="mt-2 block" />
+    <p className="my-4 text-xl">{word.en}</p>
+    <NextButton label="Ready to practise" onClick={onNext} />
+  </div>;
+  if (step.kind === "typing") return <TypingQuestion word={word} onAnswer={onAnswer} onNext={onNext} />;
+  const pickKorean = step.kind === "pick" || step.kind === "listenPick";
+  const options = step.optionIds.map(id => wordById.get(id)).filter((w): w is Word => !!w);
+  return <ChoiceQuestion
+    prompt={<div className="mb-5 text-center">
+      {listening && audio ? <div className="flex items-center justify-center gap-3">Listen to the word <AudioButton text={word.ko} /></div>
+        : <div className={pickKorean ? "text-xl" : "font-myeongjo text-[34px]"}>{pickKorean ? word.en : word.ko}</div>}
+      {listening && !audio && <p className="mt-2 text-xs text-muted">Audio is unavailable. Practise by reading.</p>}
+      <p className="mt-3 text-sm text-muted">{pickKorean ? "Choose the Korean word." : "Choose the meaning."}</p>
+    </div>}
+    options={options.map(w => ({ id: w.id, label: pickKorean ? w.ko : w.en }))}
+    answerId={word.id}
+    explain={<>{word.ko} means {word.en}.</>}
+    explainWrong={id => {
+      const picked = wordById.get(id)!;
+      return <WhyWrong picked={{ title: `${picked.ko} means ${picked.en}`, body: <Rom text={picked.rom} /> }}
+        answer={{ title: `${word.ko} means ${word.en}`, body: "This step will return at the end. Take your time." }} />;
+    }}
+    onAnswer={onAnswer} onNext={onNext}
+  />;
+}
+
+function LessonPlayer({ lesson, module }: { lesson: Lesson; module: Module }) {
+  const [run, setRun] = useState<LessonRun>();
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const saving = useRef<Promise<LessonRun> | null>(null);
+  const moving = useRef(false);
+  const start = async () => {
+    if (moving.current) return;
+    moving.current = true; setBusy(true); setError("");
+    try {
+      const [rows, cards] = await Promise.all([db.knownWords.toArray(), db.srsCards.toArray()]);
+      const known = new Set(rows.map(r => r.wordId));
+      setRun(await startLesson({ id: crypto.randomUUID(), lessonId: lesson.id, moduleId: module.id,
+        wordIds: lesson.wordIds, steps: buildLessonSteps(lesson, module, wordById, allSentences, known, cards),
+        cursor: 0, answers: [], xp: 0, startedAt: Date.now() }));
+    } catch (e) { setError(String(e)); }
+    finally { moving.current = false; setBusy(false); }
+  };
+  const answer = (correct: boolean) => {
+    if (!run || saving.current) return;
+    saving.current = answerLesson(run.id, run.cursor, correct);
+    // Observe failures immediately even if the learner hasn't pressed Next yet.
+    void saving.current.catch(e => setError(String(e)));
+  };
+  const next = async () => {
+    if (!run || moving.current) return;
+    moving.current = true; setBusy(true); setError("");
+    try {
+      let nextRun = saving.current ? await saving.current : run.steps[run.cursor]?.kind === "meet"
+        ? await answerLesson(run.id, run.cursor, true) : run;
+      if (nextRun.cursor === nextRun.steps.length) nextRun = await finishLesson(run.id);
+      saving.current = null;
+      setRun(nextRun);
+    } catch (e) {
+      saving.current = null;
+      setError(`${String(e)} Return to the module and resume to retry safely.`);
+    } finally { moving.current = false; setBusy(false); }
+  };
+  const step = run?.steps[run.cursor];
+  return <div className="mx-auto max-w-read pb-6">
+    <Link className="inline-block py-3 text-sm text-muted" to={`/learn/${module.id}`}>← Back to module</Link>
+    <h1 className="my-3 font-serif text-2xl">{lesson.title}</h1>
+    {error && <p role="alert" className="my-3 text-clay">{error}</p>}
+    {!run ? <>
+      <p className="font-korean text-2xl leading-loose">{lesson.wordIds.map(id => wordById.get(id)?.ko).join(" · ")}</p>
+      <p className="my-4 text-muted">Meet the words, then practise. Missed steps return until you get them right.</p>
+      <button disabled={busy} onClick={() => void start()} className="w-full rounded-xl bg-teal px-4 py-3 font-bold text-on-accent">Start or resume lesson</button>
+      <Link className="mt-4 inline-block py-3 text-sm underline" to={`/learn/${module.id}`}>Read the module guide</Link>
+    </> : run.finishedAt !== undefined ? <div role="status">
+      <p className="text-3xl text-jade">{run.answers.every(a => a.correct) ? "★★" : "★"}</p>
+      <h2 className="mt-4 text-xl">Lesson complete</h2>
+      <p className="mt-3 text-lg">{run.xp} XP earned</p>
+      <p className="my-3 text-muted">{run.wordIds.length} words learned. Words that need more practice will return in review.</p>
+      <Link to={`/learn/${module.id}`} className="mt-4 block rounded-xl bg-teal py-3 text-center font-bold text-on-accent">Back to module</Link>
+    </div> : step ? <>
+      <div className="mb-2 flex justify-between text-sm text-muted"><span>{step.phase}</span><span>{run.cursor + 1} / {run.steps.length} · {run.xp} XP</span></div>
+      <progress aria-label="Lesson progress" className="mb-6 h-2 w-full accent-jade" value={run.cursor} max={run.steps.length} />
+      <div aria-busy={busy} key={`${run.id}:${run.cursor}`}>
+        {step.kind === "role" ? <RoleLabelQuestion sentence={sentenceById.get(step.itemId)!} onAnswer={answer} onNext={() => void next()} />
+          : <WordStep step={step} onAnswer={answer} onNext={() => void next()} />}
+      </div>
+    </> : <NextButton label="Finish lesson" onClick={() => void next()} />}
+  </div>;
+}
+
+export function LessonLinks({ module }: { module: Module }) {
+  const progress = useLiveQuery(() => db.lessonProgress.where("moduleId").equals(module.id).toArray(), [module.id]);
+  return <section className="my-5 border-b border-line pb-5" aria-label="Lessons">
+    <h2 className="mb-2 font-serif text-xl">Learn in short lessons</h2>
+    {splitLessons(module).map((lesson, i) => <Link key={lesson.id} to={`/learn/${module.id}/lessons/${i + 1}`}
+      className="flex min-h-12 items-center justify-between gap-3 border-b border-line py-3 text-teal">
+      <span>{lesson.title} · {lesson.wordIds.length} words</span>
+      <span className="text-jade">{"★".repeat(progress?.find(p => p.lessonId === lesson.id)?.stars ?? 0)}</span>
+    </Link>)}
+  </section>;
+}
+
+export default function LessonPage() {
+  const { moduleId, lessonNumber } = useParams();
+  const module = moduleById.get(moduleId ?? "");
+  const lesson = module && splitLessons(module)[Number(lessonNumber) - 1];
+  if (!module || !lesson) return <Navigate to="/learn" replace />;
+  return <LessonPlayer key={lesson.id} lesson={lesson} module={module} />;
+}

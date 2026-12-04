@@ -182,6 +182,45 @@ export interface ExportSnapshot {
     drillResults: DrillResult[];
     srsCards: SrsCard[];
     savedTranslations: SavedTranslation[];
+    lessonRuns?: LessonRun[];
+    lessonProgress?: LessonProgress[];
+    xpEvents?: XpEvent[];
     moduleTests?: ModuleTestResult[]; // optional — pre-test backups still import
   };
 }
+
+export interface Lesson {
+  id: string;
+  moduleId: string;
+  title: string;
+  wordIds: string[];
+}
+export type LessonPhase = "Meet" | "Recognise" | "Recall" | "Build" | "Use it" | "Mix-in";
+export interface LessonStep {
+  id: string;
+  phase: LessonPhase;
+  kind: "meet" | "meaning" | "listenMeaning" | "pick" | "listenPick" | "typing" | "role";
+  itemId: string;
+  optionIds: string[];
+}
+export interface LessonAnswer { stepId: string; correct: boolean }
+export interface LessonRun {
+  id: string;
+  lessonId: string;
+  moduleId: string;
+  wordIds: string[];
+  steps: LessonStep[];
+  cursor: number;
+  answers: LessonAnswer[];
+  xp: number;
+  startedAt: number;
+  finishedAt?: number;
+}
+export interface LessonProgress {
+  lessonId: string;
+  moduleId: string;
+  stars: number;
+  attempts: number;
+  at: number;
+}
+export interface XpEvent { id: string; amount: number; at: number }
