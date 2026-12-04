@@ -104,10 +104,14 @@ export default function SettingsPage() {
         <div>
           <div className="rounded-panel bg-card shadow-panel">
             <Row label="Daily XP goal" hint="Choose your daily lesson goal.">
-              <select aria-label="Daily XP goal" className="min-h-12 rounded-xl bg-fill px-3" value={s.dailyGoal ?? 50}
-                onChange={e => s.setDailyGoal(Number(e.target.value) as 20 | 50 | 100)}>
-                {[20, 50, 100].map(goal => <option key={goal} value={goal}>{goal} XP</option>)}
-              </select>
+              <div role="group" aria-label="Daily XP goal" className="flex shrink-0 gap-1">
+                {([20, 50, 100] as const).map(goal => <button key={goal}
+                  aria-label={`${goal} XP daily goal`} aria-pressed={(s.dailyGoal ?? 50) === goal}
+                  onClick={() => s.setDailyGoal(goal)}
+                  className={`min-h-12 min-w-12 rounded-xl px-2 text-sm font-semibold ${(s.dailyGoal ?? 50) === goal ? "bg-accent-wash text-teal" : "bg-fill text-muted"}`}>
+                  {goal}
+                </button>)}
+              </div>
             </Row>
             <Row
               label="Romanization"

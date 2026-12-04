@@ -1,6 +1,6 @@
 # PROJECT.md — 단어 (Daneo) · A Word-First Korean Learning App
 
-> **Lesson rewards (2026-12-04):** XP appears in module headers and animated finish screens. Today links directly to the next unfinished lesson and shows a daily goal (20/50/100 XP, default 50). Completed lessons replay with listening and typing for a third star; best stars and XP survive backups. Real-app acceptance is pending.
+> **Lesson rewards (2026-12-04):** XP appears in module headers and animated finish screens. Today links directly to the next unfinished lesson and shows a daily goal (20/50/100 XP, default 50). Completed lessons replay with listening and typing for a third star; best stars and XP survive backups.
 
 > **Lesson path (2026-12-04):** Modules open to Lessons, with Guide and read-only Word list sections. Six-question checks replace manual word ticks. Existing fully learned lessons migrate to one star; review history is preserved.
 
