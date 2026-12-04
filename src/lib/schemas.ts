@@ -141,6 +141,7 @@ export const exportSnapshotSchema = z.object({
     theme: z.enum(["system", "light", "dark"]),
     audioEnabled: z.boolean(),
     speechRate: z.number(),
+    dailyGoal: z.union([z.literal(20), z.literal(50), z.literal(100)]).default(50),
     onboardingDone: z.boolean(),
     hangulDone: z.boolean(),
   }),
@@ -201,6 +202,7 @@ export const exportSnapshotSchema = z.object({
       cursor: z.number().int().nonnegative(),
       answers: z.array(z.object({ stepId: z.string(), correct: z.boolean() })),
       xp: z.number().nonnegative(), startedAt: z.number(), finishedAt: z.number().optional(),
+      hardMode: z.boolean().optional(), stars: z.number().int().min(1).max(3).optional(),
     })).optional(),
     lessonProgress: z.array(z.object({
       lessonId: z.string(), moduleId: z.string(), stars: z.number().int().min(1).max(3),

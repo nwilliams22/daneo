@@ -151,3 +151,30 @@ it("upgrades an existing profile to finished stars without changing learned word
   expect(await db.srsCards.toArray()).toEqual([card]);
   expect(await db.xpEvents.count()).toBe(0);
 });
+
+it("a later hard replay earns three stars and XP once, with listening and typing for every word", async () => {
+  const { buildHardLessonSteps } = await import("../src/lib/lessons");
+  let first = await startLesson(newRun());
+  while (first.cursor < first.steps.length) first = await answerLesson(first.id, first.cursor, true);
+  await finishLesson(first.id);
+  const before = (await db.xpEvents.toArray()).reduce((n, e) => n + e.amount, 0);
+  let run = await startLesson({ ...newRun(), id: "replay", hardMode: true, steps: buildHardLessonSteps(lesson, wordById) });
+  expect(run.steps.filter(s => s.kind === "typing").map(s => s.itemId)).toEqual(lesson.wordIds);
+  expect(run.steps.filter(s => s.kind === "listenPick").map(s => s.itemId)).toEqual(lesson.wordIds);
+  run = await answerLesson(run.id, run.cursor, false);
+  while (run.cursor < run.steps.length) run = await answerLesson(run.id, run.cursor, true);
+  run = await finishLesson(run.id);
+  expect(run.stars).toBe(3);
+  expect((await db.lessonProgress.get(lesson.id))?.stars).toBe(3);
+  expect(run.xp).toBe(150); // 13 first-try answers + finish; no clean-run bonus
+  await finishLesson(run.id);
+  expect((await db.xpEvents.toArray()).reduce((n, e) => n + e.amount, 0) - before).toBe(150);
+  const saved = parseSnapshot(serializeSnapshot(await snapshot({ ...DEFAULT_SETTINGS, dailyGoal: 100 })));
+  expect(saved.ok).toBe(true);
+  if (!saved.ok) throw new Error(saved.error);
+  expect(saved.snapshot.settings.dailyGoal).toBe(100);
+  expect(saved.snapshot.tables.lessonRuns?.find(r => r.id === "replay")?.hardMode).toBe(true);
+  await clearAllProgress();
+  await restore(saved.snapshot);
+  expect((await db.lessonProgress.get(lesson.id))?.stars).toBe(3);
+});

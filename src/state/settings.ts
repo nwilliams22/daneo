@@ -7,6 +7,7 @@ interface SettingsState extends PersistedSettings {
   setTheme: (t: PersistedSettings["theme"]) => void;
   setAudioEnabled: (v: boolean) => void;
   setSpeechRate: (r: number) => void;
+  setDailyGoal: (goal: 20 | 50 | 100) => void;
   completeOnboarding: (o: {
     hangulDone: boolean;
     romanizationVisible: boolean;
@@ -27,6 +28,7 @@ export const DEFAULT_SETTINGS: PersistedSettings = {
   theme: "dark",
   audioEnabled: true,
   speechRate: 0.9,
+  dailyGoal: 50,
   onboardingDone: false,
   hangulDone: false,
 };
@@ -60,9 +62,10 @@ export const useSettings = create<SettingsState>()(
       setTheme: (t) => set({ theme: t }),
       setAudioEnabled: (v) => set({ audioEnabled: v }),
       setSpeechRate: (r) => set({ speechRate: r }),
+      setDailyGoal: (dailyGoal) => set({ dailyGoal }),
       completeOnboarding: (o) => set({ onboardingDone: true, ...o }),
       resetOnboarding: () => set({ onboardingDone: false }),
-      restoreSettings: (s) => set(s),
+      restoreSettings: (s) => set({ ...s, dailyGoal: s.dailyGoal ?? 50 }),
       // Back to a first run, onboardingDone included — the Dexie half of a
       // reset lives in db/repo.ts clearAllProgress().
       resetSettings: () => set(DEFAULT_SETTINGS),
@@ -82,6 +85,7 @@ export function getPersistedSettings(): PersistedSettings {
     theme: s.theme,
     audioEnabled: s.audioEnabled,
     speechRate: s.speechRate,
+    dailyGoal: s.dailyGoal ?? 50,
     onboardingDone: s.onboardingDone,
     hangulDone: s.hangulDone,
   };

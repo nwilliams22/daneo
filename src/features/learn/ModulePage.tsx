@@ -133,6 +133,7 @@ export function TestCta({ module }: { module: Module }) {
 
 export default function ModulePage() {
   const { moduleId } = useParams();
+  const xp = useLiveQuery(async () => (await db.xpEvents.toArray()).reduce((sum, e) => sum + e.amount, 0), []);
   const [params, setParams] = useSearchParams();
   const tab = params.get("tab") ?? "lessons";
   const module = moduleId ? moduleById.get(moduleId) : undefined;
@@ -151,6 +152,7 @@ export default function ModulePage() {
         ← Modules
       </Link>
       <h1 className="mb-4 font-serif text-2xl">{module.title}</h1>
+      <p className="mb-4 font-semibold text-jade">{xp ?? 0} XP total</p>
       {module.wordIds.length > 0 && <>
         <nav aria-label="Module sections" className="mb-6 flex border-b border-line">
           {[["lessons", "Lessons"], ["guide", "Guide"], ["words", "Word list"]].map(([id, label]) =>

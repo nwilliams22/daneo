@@ -159,6 +159,7 @@ export interface PersistedSettings {
   theme: "system" | "light" | "dark";
   audioEnabled: boolean;
   speechRate: number;
+  dailyGoal?: 20 | 50 | 100;
   onboardingDone: boolean;
   hangulDone: boolean;
 }
@@ -219,6 +220,8 @@ export interface LessonRun {
   xp: number;
   startedAt: number;
   finishedAt?: number;
+  hardMode?: boolean;
+  stars?: number;
 }
 export interface LessonProgress {
   lessonId: string;

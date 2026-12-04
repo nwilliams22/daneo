@@ -103,6 +103,12 @@ export default function SettingsPage() {
       <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-2">
         <div>
           <div className="rounded-panel bg-card shadow-panel">
+            <Row label="Daily XP goal" hint="Choose your daily lesson goal.">
+              <select aria-label="Daily XP goal" className="min-h-12 rounded-xl bg-fill px-3" value={s.dailyGoal ?? 50}
+                onChange={e => s.setDailyGoal(Number(e.target.value) as 20 | 50 | 100)}>
+                {[20, 50, 100].map(goal => <option key={goal} value={goal}>{goal} XP</option>)}
+              </select>
+            </Row>
             <Row
               label="Romanization"
               hint="Training wheels — hide it once the Hangul clicks."

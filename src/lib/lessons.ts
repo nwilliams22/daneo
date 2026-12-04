@@ -128,3 +128,13 @@ export function buildLessonCheck(lesson: Lesson, words: Map<string, Word>): Less
       itemId: word.id, optionIds: generateWordOptions(word, own.filter(w => w.id === word.id || w.ko !== word.ko), rng).map(w => w.id) };
   });
 }
+
+/** Later runs practise every word through listening and typing, never recognition cards. */
+export function buildHardLessonSteps(lesson: Lesson, words: Map<string, Word>): LessonStep[] {
+  const own = lesson.wordIds.map(id => words.get(id)!);
+  return own.flatMap(word => [
+    { id: `${lesson.id}:listen:${word.id}`, phase: "Recall" as const, kind: "listenPick" as const,
+      itemId: word.id, optionIds: generateWordOptions(word, own.filter(w => w.id === word.id || w.ko !== word.ko), Math.random).map(w => w.id) },
+    { id: `${lesson.id}:type:${word.id}`, phase: "Build" as const, kind: "typing" as const, itemId: word.id, optionIds: [] },
+  ]);
+}
