@@ -39,3 +39,17 @@ and commands at compile time. Desktop registration and startup stay intact.
 The Linux WebKit workaround in `main.rs` remains Linux-only. This scaffold does
 not establish Android feature acceptance: emulator journeys, mobile backup/TTS,
 phone layout and release signing have separate acceptance work.
+
+## Launcher artwork
+
+Android launcher assets use the desktop source, `src-tauri/icons/icon.png`.
+Run `npm run tauri -- icon src-tauri/icons/icon.png --output /tmp/daneo-icons`,
+then copy the generated `android/mipmap-*` directories and
+`android/values/ic_launcher_background.xml` into
+`src-tauri/gen/android/app/src/main/res/`. Copy the generated adaptive
+`mipmap-anydpi-v26/ic_launcher.xml` to `ic_launcher_round.xml` in that directory
+as well. The manifest selects both standard and round launcher resources.
+
+Keep `app.daneo.desktop` for compatibility with existing sideloads. Renaming
+the application ID installs a separate app with separate data; it does not update
+the installed Daneo app.
