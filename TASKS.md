@@ -2082,3 +2082,8 @@ number-key and Enter hints remain visible. This host required its Wayland client
 library for Mesa compatibility when launching the AppImage. Screenshots, hashes
 and journey logs are attached to the task. The phone-polish journey now runs in
 the Android workflow as a regression gate.
+- Real API35 emulator: fresh install with Google Korean pack played the first tap
+  (`init success=true` → `ko-KR available=true` → utterance start/finish). Captured
+  Learn, Typing, Literal-vs-Real and Settings; compact icons replace row warnings.
+  Engine-disabled run verifies Android help and the system voice-installer action.
+  The journey accounts for the WebView visual viewport offset when tapping.

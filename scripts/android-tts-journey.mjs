@@ -14,7 +14,7 @@ export default async function ({ send, evaluate, output }) {
     for (let i=0;i<30;i++) { if (await evaluate(`!!(${selector})`)) break; await pause(); }
     await evaluate(`(${selector}).scrollIntoView({block:'center',behavior:'instant'})`);
     await pause();
-    const point = await evaluate(`(async()=>{const e=${selector};if(!e)throw new Error('Missing control');e.scrollIntoView({block:'center',behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const b=e.getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2};})()`);
+    const point = await evaluate(`(async()=>{const e=${selector};if(!e)throw new Error('Missing control');e.scrollIntoView({block:'center',behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const b=e.getBoundingClientRect();return {x:b.x+b.width/2-visualViewport.offsetLeft,y:b.y+b.height/2-visualViewport.offsetTop};})()`);
     await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
     await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await pause();
@@ -47,6 +47,7 @@ export default async function ({ send, evaluate, output }) {
   for(const ko of ['나','저']) await tap(`[...document.querySelectorAll('button')].find(e=>[...e.children].some(c=>c.textContent.trim()===${JSON.stringify(ko)}))`);
   await tap(link('/drill')); await tap(`document.querySelector('a[href="#/drill/typing"]')`); await capture('tts-typing');
   await tap(link('/drill')); await tap(`document.querySelector('a[href="#/drill/gap/browse"]')`); await capture('tts-gap');
+  await tap(link('/drill'));
   await tap(link('/settings')); await capture('tts-settings');
   if (!await evaluate(`location.hash==='#/settings'`)) throw new Error('Settings navigation did not complete');
   const text = await evaluate('document.body.innerText');
@@ -56,7 +57,18 @@ export default async function ({ send, evaluate, output }) {
   if(process.env.ANDROID_TTS_EXPECT==='ready') {
     if(!logs.includes('init success=true') || !logs.includes('ko-KR available=true') || !logs.includes('Korean utterance started')) throw new Error('First-tap Korean speech not confirmed');
     if(text.includes('No Korean voice')) throw new Error('False missing-voice notice');
-  } else if(process.env.ANDROID_TTS_EXPECT==='no-voice') {
-    if(!text.includes('No Korean voice installed.') || !text.includes('Install voice data → Korean')) throw new Error('Missing Android voice help');
+  } else if(process.env.ANDROID_TTS_EXPECT==='unavailable') {
+    if(!(text.includes('No Korean voice installed.') || text.includes('Android speech is unavailable.')) || !text.includes('Install voice data → Korean')) throw new Error('Missing Android voice help');
+    if(logs.includes('Korean utterance started')) throw new Error('Unexpected speech with unavailable engine');
+    // Restore the real engine before exercising the installer button.
+    adb('shell','pm','enable','com.google.android.tts');
+    await tap(button('Install Korean voice data'));
+    await pause();
+    const activity = adb('shell','dumpsys','activity','activities').toString();
+    await writeFile(path.join(output,'voice-installer-activity.txt'),activity);
+    if(!/ResumedActivity.*com\.google\.android\.tts/.test(activity)) throw new Error('Google voice installer did not open');
+    adb('shell','uiautomator','dump','/sdcard/daneo-tts-installer.xml');
+    await writeFile(path.join(output,'voice-installer.xml'),adb('shell','cat','/sdcard/daneo-tts-installer.xml'));
+    await writeFile(path.join(output,'voice-installer.png'),adb('exec-out','screencap','-p'));
   }
 }
