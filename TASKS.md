@@ -2036,3 +2036,14 @@ passed. Release APK signature and clean emulator onboarding evidence belong to
 the Android delivery task before distribution; password storage awaits approval
 of the two company secret proposals. Next: verify the built APK and attach the
 APK, checksum, install instructions and emulator evidence to the Android plan.
+
+### 2026-12-04 — Android launcher branding
+
+Regenerated all five Android launcher densities from the desktop
+`src-tauri/icons/icon.png`, added adaptive launcher resources and selected the
+round icon in the manifest. The generation procedure is in
+`reference/android-build.md`. Retained `app.daneo.desktop` so existing signed
+sideloads update in place; a renamed ID would create a separate app and data store.
+Content validation passed 16/16 and TypeScript/Vite passed. Signed APK build,
+update-install verification, emulator launcher screenshot and checksum delivery
+are tracked on the Android delivery task; those checks must pass before closure.
