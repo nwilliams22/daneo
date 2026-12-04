@@ -38,13 +38,19 @@ function pickVoice() {
   update({ status: best ? "ready" : "no-voice", voice: best });
 }
 
-async function refreshAndroid() {
-  try {
-    const result = await androidTts.status();
+let androidSpeechRequest = 0;
+let androidRefresh: Promise<boolean> | null = null;
+function refreshAndroid(): Promise<boolean> {
+  if (androidRefresh) return androidRefresh;
+  androidRefresh = androidTts.status().then((result) => {
     update({ ...result, voice: null });
-  } catch {
-    update({ status: "no-voice", voice: null, error: "Android speech is unavailable. Check your text-to-speech settings." });
-  }
+    return result.status === "ready";
+  }).catch(() => {
+    // An init failure is not evidence that Korean voice data is missing.
+    update({ status: "unsupported", voice: null, error: "Android speech is unavailable. Tap to retry or check text-to-speech settings." });
+    return false;
+  }).finally(() => { androidRefresh = null; });
+  return androidRefresh;
 }
 
 function init() {
@@ -79,9 +85,16 @@ export const ttsStore = {
 
 export function speakKorean(text: string, rate: number) {
   if (isAndroidTTS()) {
-    if (snapshot.status !== "ready") { void refreshAndroid(); return; }
-    void androidTts.speak(text, rate).catch(() => {
-      update({ status: "no-voice", voice: null, error: "Korean speech failed. Check Android text-to-speech voice data, then try again." });
+    const request = ++androidSpeechRequest;
+    void refreshAndroid().then(async (ready) => {
+      if (!ready || request !== androidSpeechRequest) return;
+      try { await androidTts.speak(text, rate); }
+      catch {
+        if (request !== androidSpeechRequest) return;
+        await refreshAndroid();
+        if (request !== androidSpeechRequest) return;
+        update({ ...snapshot, error: "Korean speech failed. Check Android text-to-speech voice data, then try again." });
+      }
     });
     return;
   }
@@ -97,7 +110,7 @@ export function speakKorean(text: string, rate: number) {
 }
 
 export function stopSpeaking() {
-  if (isAndroidTTS()) { void androidTts.stop().catch(() => {}); return; }
+  if (isAndroidTTS()) { androidSpeechRequest++; void androidTts.stop().catch(() => {}); return; }
   if (snapshot.status === "unsupported") return;
   window.speechSynthesis.cancel();
 }

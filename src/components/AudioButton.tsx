@@ -1,7 +1,7 @@
 import { isAndroidTTS } from "../audio/androidTts";
 import { useKoreanTTS } from "../audio/useKoreanTTS";
 
-/** Read Korean aloud; Android exposes missing voice data with a retry action. */
+/** Read Korean aloud; Android keeps unavailable audio as a compact retry icon. */
 export default function AudioButton({
   text,
   className = "",
@@ -11,17 +11,15 @@ export default function AudioButton({
 }) {
   const { status, enabled, speak, error } = useKoreanTTS();
   if (!enabled) return null;
-  if (isAndroidTTS() && status === "no-voice") {
-    return <button type="button" title={error ?? "Install Korean voice data in Android text-to-speech settings."}
-      onClick={(event) => { event.stopPropagation(); speak(text); }}>
-      {error ?? "No Korean voice installed — tap to retry"}
-    </button>;
-  }
-  if (status !== "ready") return null;
+  const android = isAndroidTTS();
+  const muted = android && status !== "ready";
+  if (!android && status !== "ready") return null;
 
   return (
     <button
-      aria-label={`Play ${text}`}
+      type="button"
+      aria-label={muted ? `Retry Korean audio for ${text}` : `Play ${text}`}
+      title={error ?? (muted ? (status === "loading" ? "Preparing Korean audio" : "Korean audio unavailable. See Settings for voice help.") : undefined)}
       onClick={(e) => {
         e.stopPropagation();
         speak(text);
@@ -40,8 +38,10 @@ export default function AudioButton({
         aria-hidden
       >
         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+        {muted ? <path d="m16 9 6 6m0-6-6 6" /> : <>
         <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
         <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </>}
       </svg>
     </button>
   );

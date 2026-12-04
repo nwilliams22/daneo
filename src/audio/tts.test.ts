@@ -11,9 +11,9 @@ it("discovers Android Korean speech without WebView speechSynthesis and reports 
   const unsubscribe = ttsStore.subscribe(vi.fn());
   await vi.waitFor(() => expect(ttsStore.getSnapshot().status).toBe("ready"));
   speakKorean("물", 0.8);
-  expect(native.speak).toHaveBeenCalledWith("물", 0.8);
+  await vi.waitFor(() => expect(native.speak).toHaveBeenCalledWith("물", 0.8));
   await vi.waitFor(() => expect(ttsStore.getSnapshot().error).toContain("Korean speech failed"));
-  expect(ttsStore.getSnapshot().status).toBe("no-voice");
+  expect(ttsStore.getSnapshot().status).toBe("ready");
   unsubscribe();
 });
 
@@ -24,6 +24,47 @@ it("rechecks installed voice data when the unavailable control is retried", asyn
   const unsubscribe = ttsStore.subscribe(vi.fn());
   await vi.waitFor(() => expect(ttsStore.getSnapshot().status).toBe("no-voice"));
   speakKorean("물", 1);
+  await vi.waitFor(() => expect(ttsStore.getSnapshot().status).toBe("ready"));
+  expect(native.speak).toHaveBeenCalledWith("물", 1);
+  unsubscribe();
+});
+
+it("waits for engine initialization and plays the first tap", async () => {
+  let resolve!: (result: { status: string; voiceName: string }) => void;
+  native.status.mockReturnValue(new Promise((done) => { resolve = done; }));
+  native.speak.mockResolvedValue(undefined);
+  const { ttsStore, speakKorean } = await import("./tts");
+  const unsubscribe = ttsStore.subscribe(vi.fn());
+  speakKorean("물", 1);
+  expect(ttsStore.getSnapshot().status).toBe("loading");
+  expect(native.speak).not.toHaveBeenCalled();
+  resolve({ status: "ready", voiceName: "Korean" });
+  await vi.waitFor(() => expect(native.speak).toHaveBeenCalledWith("물", 1));
+  expect(native.status).toHaveBeenCalledTimes(1);
+  unsubscribe();
+});
+
+it("does not label an initialization failure as missing voice data", async () => {
+  native.status.mockRejectedValueOnce(new Error("Init timeout"))
+    .mockResolvedValueOnce({ status: "ready", voiceName: "Korean" });
+  native.speak.mockResolvedValue(undefined);
+  const { ttsStore, speakKorean } = await import("./tts");
+  const unsubscribe = ttsStore.subscribe(vi.fn());
+  await vi.waitFor(() => expect(ttsStore.getSnapshot().status).toBe("unsupported"));
+  speakKorean("물", 1);
+  await vi.waitFor(() => expect(native.speak).toHaveBeenCalledWith("물", 1));
+  unsubscribe();
+});
+
+it("cancels a play tap that is still waiting for initialization", async () => {
+  let resolve!: (result: { status: string; voiceName: string }) => void;
+  native.status.mockReturnValue(new Promise((done) => { resolve = done; }));
+  native.stop.mockResolvedValue(undefined);
+  const { ttsStore, speakKorean, stopSpeaking } = await import("./tts");
+  const unsubscribe = ttsStore.subscribe(vi.fn());
+  speakKorean("물", 1);
+  stopSpeaking();
+  resolve({ status: "ready", voiceName: "Korean" });
   await vi.waitFor(() => expect(ttsStore.getSnapshot().status).toBe("ready"));
   expect(native.speak).not.toHaveBeenCalled();
   unsubscribe();

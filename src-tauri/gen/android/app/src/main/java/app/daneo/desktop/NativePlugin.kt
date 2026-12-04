@@ -30,14 +30,21 @@ class NativePlugin(private val activity: Activity) : Plugin(activity) {
     private val main = Handler(Looper.getMainLooper())
     private var engine: TextToSpeech? = null
     private var initialized = false
+    private var initAttempt = 0L
     private val waiting = mutableListOf<Invoke>()
     private var speaking: Invoke? = null
     private var utterance = 0L
 
     private fun status(): JSObject {
-        val ready = initialized && (engine?.setLanguage(Locale.KOREA) ?: -1) >= 0
-            && engine?.voice?.locale?.language == "ko"
-            && engine?.voice?.features?.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) != true
+        check(initialized) { "Android speech is not initialized" }
+        // Prefer an installed Korean voice, rather than the engine's default
+        // Korean voice (which can still need a download).
+        val korean = engine?.voices?.filter {
+            it.locale.language == "ko" &&
+                !it.features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)
+        }?.sortedBy { it.isNetworkConnectionRequired }?.firstOrNull()
+        val ready = korean != null && engine?.setVoice(korean) == TextToSpeech.SUCCESS
+        Log.i("DaneoTTS", "ko-KR available=$ready")
         return JSObject().put("status", if (ready) "ready" else "no-voice")
             .put("voiceName", if (ready) engine?.voice?.name else JSONObject.NULL) as JSObject
     }
@@ -48,9 +55,12 @@ class NativePlugin(private val activity: Activity) : Plugin(activity) {
             if (engine != null && initialized) { invoke.resolve(status()); return@post }
             waiting.add(invoke)
             if (engine != null) return@post
+            val attempt = ++initAttempt
             engine = TextToSpeech(activity.applicationContext) { result ->
-                main.post {
+                main.post initResult@{
+                    if (attempt != initAttempt) return@initResult
                     initialized = result == TextToSpeech.SUCCESS
+                    Log.i("DaneoTTS", "init success=$initialized")
                     engine?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                         override fun onStart(id: String) { Log.i("DaneoTTS", "Korean utterance started id=$id") }
                         override fun onDone(id: String) { finish(id, null) }
@@ -59,13 +69,14 @@ class NativePlugin(private val activity: Activity) : Plugin(activity) {
                         override fun onError(id: String, code: Int) { finish(id, "Korean speech failed (code $code). Check Android voice data.") }
                         override fun onStop(id: String, interrupted: Boolean) { finish(id, null) }
                     })
-                    waiting.toList().forEach { it.resolve(status()) }
+                    waiting.toList().forEach { if (initialized) it.resolve(status()) else it.reject("Android speech initialization failed") }
                     waiting.clear()
                     if (!initialized) { engine?.shutdown(); engine = null }
                 }
             }
             main.postDelayed({
-                if (waiting.isNotEmpty()) {
+                if (attempt == initAttempt && waiting.isNotEmpty()) {
+                    initAttempt++
                     waiting.toList().forEach { it.reject("Android speech initialization timed out") }
                     waiting.clear()
                     engine?.shutdown(); engine = null; initialized = false
@@ -85,6 +96,7 @@ class NativePlugin(private val activity: Activity) : Plugin(activity) {
     @Command
     fun speak(invoke: Invoke) { main.post {
         val args = invoke.parseArgs(SpeechArgs::class.java)
+        if (!initialized) { invoke.reject("Android speech is not initialized"); return@post }
         if (status().getString("status") != "ready") { invoke.reject("No Korean voice installed"); return@post }
         if (args.text.isBlank() || args.text.length > TextToSpeech.getMaxSpeechInputLength() || !args.rate.isFinite()) {
             invoke.reject("Invalid speech text or rate"); return@post
@@ -105,6 +117,16 @@ class NativePlugin(private val activity: Activity) : Plugin(activity) {
     @Command
     fun stop(invoke: Invoke) { main.post {
         engine?.stop(); speaking?.resolve(); speaking = null; invoke.resolve()
+    } }
+
+    @Command
+    fun installVoice(invoke: Invoke) { main.post {
+        try {
+            activity.startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA).apply {
+                engine?.defaultEngine?.let { setPackage(it) }
+            })
+            invoke.resolve()
+        } catch (e: Exception) { invoke.reject("Could not open Android voice installer") }
     } }
 
     @Command
@@ -145,6 +167,7 @@ class NativePlugin(private val activity: Activity) : Plugin(activity) {
 
     override fun onStop(activity: AppCompatActivity) { engine?.stop(); speaking?.resolve(); speaking = null }
     override fun onDestroy(activity: AppCompatActivity) {
+        initAttempt++
         engine?.shutdown(); engine = null; initialized = false
         waiting.forEach { it.reject("App closed") }; waiting.clear()
         speaking?.resolve(); speaking = null

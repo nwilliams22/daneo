@@ -50,3 +50,8 @@ pub async fn korean_tts_stop(state: State<'_, AndroidNative<tauri::Wry>>) -> Res
         .await
         .map_err(|e| e.to_string())
 }
+
+#[tauri::command]
+pub async fn korean_tts_install_voice(state: State<'_, AndroidNative<tauri::Wry>>) -> Result<Value, String> {
+    state.0.run_mobile_plugin_async("installVoice", json!({})).await.map_err(|e| e.to_string())
+}

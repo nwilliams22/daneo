@@ -1,5 +1,6 @@
+import { androidTts, isAndroidTTS } from "../../audio/androidTts";
 import ReminderSettings from "./ReminderSettings";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 import PageHeader from "../../components/PageHeader";
 import { useSettings } from "../../state/settings";
 import { useKoreanTTS } from "../../audio/useKoreanTTS";
@@ -67,6 +68,7 @@ const THEMES: { value: PersistedSettings["theme"]; label: string }[] = [
 
 function AudioStatus() {
   const { status, voiceName, speak } = useKoreanTTS();
+  const [installError, setInstallError] = useState("");
 
   if (status === "ready") {
     return (
@@ -83,6 +85,18 @@ function AudioStatus() {
       </div>
     );
   }
+  if (status === "loading") return <span className="text-xs text-muted">Preparing Korean audio…</span>;
+  if (isAndroidTTS()) return (
+    <div className="max-w-64 text-xs leading-snug text-muted">
+      <p>{status === "no-voice" ? "No Korean voice installed." : "Android speech is unavailable."}</p>
+      <p>Settings → System → Languages → Text-to-speech output → Speech Services by Google → Install voice data → Korean</p>
+      <button type="button" className="mt-2 rounded-xl bg-fill px-3 py-2" onClick={() => {
+        setInstallError("");
+        void androidTts.installVoice().catch(() => setInstallError("Open Android Settings and follow the steps above."));
+      }}>Install Korean voice data</button>
+      {installError && <p role="status">{installError}</p>}
+    </div>
+  );
   return (
     <span className="max-w-52 text-right text-xs leading-snug text-clay">
       {status === "unsupported"

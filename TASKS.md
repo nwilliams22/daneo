@@ -2058,3 +2058,14 @@ family/home meaning and analogous grouped gap meanings so quiz options read as
 meanings rather than shorthand labels. The dedicated Android polish journey
 uses real taps, theme changes, scrolling and an earned review miss; runtime
 screenshots and verification results are recorded with the task.
+
+### 2026-12-04 — Android Korean speech discovery and voice help
+
+- Keep engine initialization failures distinct from missing Korean voice data;
+  select an installed Korean voice after initialization and recheck before playback.
+- Preserve the first play tap while discovery is pending, with cancellation on stop.
+- Use compact retry speaker icons and Android-specific voice installation help.
+- Added a real-interface Android TTS journey and five focused store regressions.
+- Validation: `npm test` passed 458 tests before the final cancellation regression;
+  the focused audio suite then passed all five tests. Real-emulator results are
+  recorded with the task evidence after APK verification.
