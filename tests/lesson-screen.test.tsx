@@ -1,0 +1,67 @@
+// @vitest-environment jsdom
+import "fake-indexeddb/auto";
+import "./support/dom-storage";
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { MemoryRouter, Route, Routes } from "react-router";
+import { afterEach, expect, it, vi } from "vitest";
+import { db } from "../src/db/db";
+import { clearAllProgress } from "../src/db/repo";
+import { wordById } from "../src/content";
+import LessonPage from "../src/features/lessons/LessonPage";
+vi.mock("../src/audio/useKoreanTTS", () => ({
+  useKoreanTTS: () => ({ status: "unsupported", enabled: false, speak: () => {}, stop: () => {} }),
+}));
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+const host = document.createElement("div");
+document.body.append(host);
+const root = createRoot(host);
+afterEach(async () => { await act(async () => root.render(null)); await clearAllProgress(); });
+async function mount() {
+  await act(async () => root.render(<MemoryRouter initialEntries={["/learn/m1/lessons/1"]}>
+    <Routes><Route path="/learn/:moduleId/lessons/:lessonNumber" element={<LessonPage />} /></Routes>
+  </MemoryRouter>));
+}
+async function click(text: string) {
+  const button = [...host.querySelectorAll("button")].find(b => b.textContent?.trim().startsWith(text));
+  expect(button, `button ${text}`).toBeTruthy();
+  await act(async () => { button!.click(); await new Promise(resolve => setTimeout(resolve, 20)); });
+}
+it("plays the shared screen through a miss, reload, typing and persisted completion", async () => {
+  await mount();
+  await click("Start or resume");
+  expect(host.querySelector("[role=alert]")?.textContent).toBeUndefined();
+  await vi.waitFor(async () => expect(await db.lessonRuns.count()).toBe(1));
+  let missed = false;
+  let reloaded = false;
+  for (let guard = 0; guard < 30 && !host.textContent?.includes("Lesson complete"); guard++) {
+    const run = (await db.lessonRuns.toArray())[0]!;
+    const step = run.steps[run.cursor]!;
+    if (step.kind === "meet") { await click("Ready to practise"); continue; }
+    if (step.kind === "typing") {
+      const e = new Event("paste", { bubbles: true, cancelable: true });
+      Object.defineProperty(e, "clipboardData", { value: { getData: () => wordById.get(step.itemId)!.ko } });
+      await act(async () => { window.dispatchEvent(e); });
+      await click("Check");
+    } else {
+      const id = missed ? step.itemId : step.optionIds.find(id => id !== step.itemId)!;
+      missed = true;
+      const word = wordById.get(id)!;
+      const text = step.kind === "pick" || step.kind === "listenPick" ? word.ko : word.en;
+      const option = [...host.querySelectorAll("button")].find(b => b.textContent?.includes(text));
+      expect(option).toBeTruthy();
+      await act(async () => { option!.click(); await new Promise(resolve => setTimeout(resolve, 20)); });
+    }
+    if (!reloaded) {
+      await act(async () => root.render(null));
+      await mount();
+      await click("Start or resume");
+      reloaded = true;
+    } else await click("Next");
+  }
+  expect(host.textContent).toContain("Lesson complete");
+  expect(host.textContent).toContain("110 XP earned");
+  expect(await db.knownWords.count()).toBe(7);
+  expect(await db.drillResults.count()).toBe(11);
+  expect((await db.lessonProgress.toArray())[0]!.stars).toBe(1);
+});

@@ -1,3 +1,4 @@
+import { PASS_PCT } from "../lib/moduleTest";
 import { db } from "./db";
 import { applyAnswer } from "../lib/srs";
 import { dedupeMisses, withoutMiss } from "../lib/testMisses";
@@ -76,8 +77,11 @@ export function recordModuleTest(
   pct: number,
   misses: TestMiss[] = [],
 ) {
-  return db.transaction("rw", db.moduleTests, async () => {
+  return db.transaction("rw", [db.moduleTests, db.xpEvents], async () => {
     const prior = await db.moduleTests.get(moduleId);
+    if (pct >= PASS_PCT) await db.xpEvents.add({
+      id: `module-test:${moduleId}:${(prior?.attempts ?? 0) + 1}`, amount: 50, at: Date.now(),
+    });
     await db.moduleTests.put({
       moduleId,
       bestPct: Math.max(pct, prior?.bestPct ?? 0),
@@ -130,19 +134,20 @@ export function clearAllProgress() {
 export async function snapshot(
   settings: PersistedSettings,
 ): Promise<ExportSnapshot> {
-  const [knownWords, drillResults, srsCards, savedTranslations, moduleTests] =
+  const [knownWords, drillResults, srsCards, savedTranslations, moduleTests, lessonRuns, lessonProgress, xpEvents] =
     await Promise.all([
       db.knownWords.toArray(),
       db.drillResults.toArray(),
       db.srsCards.toArray(),
       db.savedTranslations.toArray(),
       db.moduleTests.toArray(),
+      db.lessonRuns.toArray(), db.lessonProgress.toArray(), db.xpEvents.toArray(),
     ]);
   return {
     version: 1,
     exportedAt: Date.now(),
     settings,
-    tables: { knownWords, drillResults, srsCards, savedTranslations, moduleTests },
+    tables: { knownWords, drillResults, srsCards, savedTranslations, moduleTests, lessonRuns, lessonProgress, xpEvents },
   };
 }
 
@@ -156,7 +161,7 @@ export async function restore(snap: ExportSnapshot) {
       db.drillResults,
       db.srsCards,
       db.savedTranslations,
-      db.moduleTests,
+      db.moduleTests, db.lessonRuns, db.lessonProgress, db.xpEvents,
     ],
     async () => {
       await Promise.all([
@@ -165,6 +170,7 @@ export async function restore(snap: ExportSnapshot) {
         db.srsCards.clear(),
         db.savedTranslations.clear(),
         db.moduleTests.clear(),
+        db.lessonRuns.clear(), db.lessonProgress.clear(), db.xpEvents.clear(),
       ]);
       await Promise.all([
         db.knownWords.bulkAdd(snap.tables.knownWords),
@@ -172,6 +178,9 @@ export async function restore(snap: ExportSnapshot) {
         db.srsCards.bulkAdd(snap.tables.srsCards),
         db.savedTranslations.bulkAdd(snap.tables.savedTranslations),
         db.moduleTests.bulkAdd(snap.tables.moduleTests ?? []),
+        db.lessonRuns.bulkAdd(snap.tables.lessonRuns ?? []),
+        db.lessonProgress.bulkAdd(snap.tables.lessonProgress ?? []),
+        db.xpEvents.bulkAdd(snap.tables.xpEvents ?? []),
       ]);
     },
   );

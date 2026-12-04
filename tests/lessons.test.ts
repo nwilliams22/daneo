@@ -1,0 +1,111 @@
+import "fake-indexeddb/auto";
+import { beforeEach, expect, it } from "vitest";
+import { allSentences, moduleById, modulesOrdered, wordById } from "../src/content";
+import { advanceLesson, buildLessonSteps, learnedWordOutcomes, splitLessons, type LessonRun } from "../src/lib/lessons";
+import { db } from "../src/db/db";
+import { answerLesson, finishLesson, startLesson } from "../src/db/lessons";
+import { clearAllProgress, recordModuleTest, restore, snapshot } from "../src/db/repo";
+import { parseSnapshot, serializeSnapshot } from "../src/lib/exportImport";
+import { DEFAULT_SETTINGS } from "../src/state/settings";
+
+const module = moduleById.get("m1")!;
+const lesson = splitLessons(module)[0]!;
+function newRun(): LessonRun {
+  return { id: "test-run", lessonId: lesson.id, moduleId: module.id, wordIds: lesson.wordIds,
+    steps: buildLessonSteps(lesson, module, wordById, allSentences, new Set(), []),
+    cursor: 0, answers: [], xp: 0, startedAt: Date.now() };
+}
+beforeEach(clearAllProgress);
+it("splits 37 and 46 words as specified, preserving all authored IDs exactly once", () => {
+  expect(splitLessons(module)).toHaveLength(6);
+  expect(splitLessons({ ...module, wordIds: Array.from({ length: 46 }, (_, i) => String(i)) })).toHaveLength(8);
+  for (const m of modulesOrdered) {
+    const lessons = splitLessons(m);
+    expect(lessons.flatMap(l => l.wordIds)).toEqual(m.wordIds);
+    expect(lessons).toEqual(splitLessons(m));
+    expect(lessons.every(l => l.title && l.wordIds.length <= 7)).toBe(true);
+  }
+});
+it("orders phases and gates every sentence and distractor, including feedback", () => {
+  const steps = newRun().steps;
+  expect(steps.filter(s => s.phase === "Meet")).toHaveLength(7);
+  expect(steps.filter(s => s.phase === "Recognise")).toHaveLength(4);
+  expect(steps.filter(s => s.phase === "Recall")).toHaveLength(4);
+  expect(steps.filter(s => s.phase === "Build")).toHaveLength(2);
+  expect(steps.filter(s => s.phase === "Use it")).toHaveLength(0);
+  expect(steps.filter(s => s.phase === "Mix-in")).toHaveLength(0);
+  for (const m of modulesOrdered) {
+    const known = new Set<string>();
+    for (const l of splitLessons(m)) {
+      const after = new Set([...known, ...l.wordIds]);
+      const sequence = buildLessonSteps(l, m, wordById, allSentences, known, []);
+      const phases = ["Meet", "Recognise", "Recall", "Build", "Use it", "Mix-in"];
+      const order = sequence.map(s => phases.indexOf(s.phase));
+      expect(order).toEqual([...order].sort((a, b) => a - b));
+      for (const s of sequence) {
+        expect(new Set(s.optionIds.map(id => wordById.get(id)!.ko)).size).toBe(s.optionIds.length);
+        expect(s.optionIds.every(id => after.has(id))).toBe(true);
+        if (s.kind === "role") expect(allSentences.find(x => x.id === s.itemId)!.wordIds.every(id => after.has(id))).toBe(true);
+      }
+      l.wordIds.forEach(id => known.add(id));
+    }
+  }
+});
+it("mixes earlier and due known words without introducing unlearned review words", () => {
+  const second = splitLessons(module)[1]!;
+  const known = new Set(lesson.wordIds);
+  const dueId = lesson.wordIds[2]!;
+  const card = { itemId: dueId, kind: "word" as const, due: 0, interval: 0, ease: 0, lapses: 0 };
+  const steps = buildLessonSteps(second, module, wordById, allSentences, known, [card]);
+  expect(steps.filter(s => s.phase === "Mix-in").map(s => s.itemId)).toEqual([lesson.wordIds[0], dueId]);
+});
+it("requeues every miss until correct, awarding first-try XP only once", () => {
+  let run = newRun();
+  while (run.steps[run.cursor]!.kind === "meet") run = advanceLesson(run, true);
+  const first = run.steps[run.cursor]!;
+  run = advanceLesson(run, false);
+  expect(run.steps.at(-1)).toEqual(first);
+  while (run.cursor < run.steps.length - 1) run = advanceLesson(run, true);
+  const xp = run.xp;
+  run = advanceLesson(run, false);
+  run = advanceLesson(run, true);
+  expect(run.cursor).toBe(run.steps.length);
+  expect(run.xp).toBe(xp);
+});
+it("requires recall AND typing proof; missed or untested words are shaky", () => {
+  let run = newRun();
+  while (run.cursor < run.steps.length) run = advanceLesson(run, true);
+  const outcomes = learnedWordOutcomes(run);
+  expect(outcomes.filter(o => !o.shaky).map(o => o.wordId)).toEqual(lesson.wordIds.slice(0, 2));
+  const typing = run.steps.find(s => s.kind === "typing")!;
+  expect(learnedWordOutcomes({ ...run, answers: [...run.answers, { stepId: typing.id, correct: false }] })[0]!.shaky).toBe(true);
+});
+it("resumes, persists answers, finishes atomically, and survives duplicate submissions and backup", async () => {
+  let run = await startLesson(newRun());
+  expect((await startLesson({ ...newRun(), id: "duplicate" })).id).toBe(run.id);
+  await expect(finishLesson(run.id)).rejects.toThrow("Finish every step");
+  while (run.cursor < run.steps.length) {
+    const cursor = run.cursor;
+    run = await answerLesson(run.id, cursor, true);
+    expect((await answerLesson(run.id, cursor, true)).cursor).toBe(run.cursor);
+  }
+  run = await finishLesson(run.id);
+  await finishLesson(run.id);
+  expect(await db.knownWords.count()).toBe(7);
+  expect(await db.drillResults.count()).toBe(10);
+  expect((await db.xpEvents.toArray()).reduce((sum, e) => sum + e.amount, 0)).toBe(140);
+  expect(run.xp).toBe(140);
+  expect((await db.lessonProgress.get(lesson.id))?.stars).toBe(2);
+  expect((await db.srsCards.get(["word", lesson.wordIds[6]!]))!.due).toBeLessThanOrEqual(Date.now() + 60_000);
+  const saved = parseSnapshot(serializeSnapshot(await snapshot(DEFAULT_SETTINGS)));
+  expect(saved.ok).toBe(true);
+  await clearAllProgress();
+  if (!saved.ok) throw new Error(saved.error);
+  await restore(saved.snapshot);
+  expect((await db.lessonRuns.get(run.id))?.finishedAt).toBe(run.finishedAt);
+  expect(await db.xpEvents.count()).toBe(11);
+  await recordModuleTest(module.id, 79);
+  expect(await db.xpEvents.count()).toBe(11);
+  await recordModuleTest(module.id, 80);
+  expect((await db.xpEvents.toArray()).reduce((sum, e) => sum + e.amount, 0)).toBe(190);
+});

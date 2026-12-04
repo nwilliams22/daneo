@@ -1,0 +1,90 @@
+import type { Module, Sentence, SrsCard, Word } from "../types";
+import { unlockedSentences } from "./gating";
+import { labelable } from "./roleLabel";
+import { generateWordOptions } from "./distractors";
+import { mulberry32 } from "./rng";
+
+import type { Lesson, LessonPhase, LessonStep, LessonRun } from "../types";
+export type { Lesson, LessonPhase, LessonStep, LessonRun, LessonProgress, XpEvent } from "../types";
+
+/** Balanced contiguous slices: 37 → 7/6/6/6/6/6, 46 → 6/6/6/6/6/6/5/5. */
+export function splitLessons(module: Module): Lesson[] {
+  const count = Math.max(1, Math.round(module.wordIds.length / 6));
+  const size = Math.floor(module.wordIds.length / count);
+  const extra = module.wordIds.length % count;
+  let offset = 0;
+  return Array.from({ length: module.wordIds.length ? count : 0 }, (_, i) => {
+    const wordIds = module.wordIds.slice(offset, offset + size + (i < extra ? 1 : 0));
+    offset += wordIds.length;
+    return { id: `${module.id}:lesson:${i + 1}`, moduleId: module.id, title: `Lesson ${i + 1}`, wordIds };
+  });
+}
+
+export function buildLessonSteps(
+  lesson: Lesson,
+  module: Module,
+  words: Map<string, Word>,
+  sentences: Sentence[],
+  known: Set<string>,
+  cards: SrsCard[],
+  now = Date.now(),
+): LessonStep[] {
+  const own = lesson.wordIds.map(id => words.get(id)).filter((w): w is Word => !!w);
+  const newWords = own.filter(w => !known.has(w.id));
+  const after = new Set([...known, ...lesson.wordIds]);
+  // Distractors cannot introduce later lessons' vocabulary, even in feedback.
+  const pool = [...words.values()].filter(w => after.has(w.id));
+  const rng = mulberry32(lesson.id.split("").reduce((n, c) => n * 31 + c.charCodeAt(0), 0));
+  const steps: LessonStep[] = [];
+  const add = (phase: LessonPhase, kind: LessonStep["kind"], itemId: string) => {
+    const word = words.get(itemId);
+    const seenKo = new Set([word?.ko]);
+    const distinctPool = pool.filter(candidate => {
+      if (candidate.id === itemId) return true;
+      if (seenKo.has(candidate.ko)) return false;
+      seenKo.add(candidate.ko);
+      return true;
+    });
+    steps.push({ id: `${lesson.id}:${steps.length}`, phase, kind, itemId,
+      optionIds: word && kind !== "meet" && kind !== "typing"
+        ? generateWordOptions(word, distinctPool, rng).map(w => w.id) : [] });
+  };
+  newWords.forEach(w => add("Meet", "meet", w.id));
+  own.slice(0, 4).forEach((w, i) => add("Recognise", i === 0 ? "listenMeaning" : "meaning", w.id));
+  own.slice(0, 4).forEach((w, i) => add("Recall", i === 1 ? "listenPick" : "pick", w.id));
+  // Tile spelling arrives in the next slice; both build slots use real typing meanwhile.
+  own.slice(0, 2).forEach(w => add("Build", "typing", w.id));
+  unlockedSentences(sentences.filter(s => module.sentenceIds.includes(s.id)), after)
+    .filter(labelable).slice(0, 2).forEach(s => add("Use it", "role", s.id));
+  const earlier = module.wordIds.slice(0, module.wordIds.indexOf(lesson.wordIds[0]!))
+    .filter(id => known.has(id));
+  const due = cards.filter(c => c.due <= now && known.has(c.itemId) && words.has(c.itemId)
+    && !lesson.wordIds.includes(c.itemId)).sort((a, b) => a.due - b.due).map(c => c.itemId);
+  const mixed = [...new Set([earlier[0], due[0], ...earlier, ...due].filter((id): id is string => !!id))];
+  mixed.slice(0, 2).forEach(id => add("Mix-in", "pick", id));
+  return steps;
+}
+
+/** A miss appends the same step; there is no failing terminal state. */
+export function advanceLesson(run: LessonRun, correct: boolean): LessonRun {
+  const step = run.steps[run.cursor];
+  if (!step || run.finishedAt) return run;
+  if (step.kind === "meet") return { ...run, cursor: run.cursor + 1 };
+  const firstTry = !run.answers.some(a => a.stepId === step.id);
+  return { ...run, cursor: run.cursor + 1,
+    steps: correct ? run.steps : [...run.steps, step],
+    answers: [...run.answers, { stepId: step.id, correct }],
+    xp: run.xp + (correct && firstTry ? 10 : 0) };
+}
+
+/** All taught words are learned; unproven or missed words need early review. */
+export function learnedWordOutcomes(run: LessonRun) {
+  return run.wordIds.map(wordId => {
+    const steps = run.steps.filter(s => s.itemId === wordId);
+    const correctIn = (predicate: (s: LessonStep) => boolean) => steps.some(s =>
+      predicate(s) && run.answers.some(a => a.stepId === s.id && a.correct));
+    const missed = steps.some(s => run.answers.some(a => a.stepId === s.id && !a.correct));
+    return { wordId, shaky: missed || !correctIn(s => s.phase === "Recall")
+      || !correctIn(s => s.kind === "typing") };
+  });
+}

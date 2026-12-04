@@ -1920,3 +1920,20 @@ a replacement `Daneo-Windows-X64` artifact. This preserves the original installe
 bytes so runtime verification can keep using the same build. The first source
 run is 43585688628. Acceptance is a fresh replacement-artifact download passing
 `sha256sum --check SHA256SUMS.txt` and byte comparison with the source installer.
+
+### 2026-12-04 — Lesson engine and first playable lesson screen
+
+Added deterministic, authored-order lesson splitting (37 words → 6 lessons;
+46 → 8), a shared Meet/Recognise/Recall/Build/Use-it/Mix-in sequence, and
+retry-until-correct practice. Sentence steps use the existing known-word gate;
+missing eligible sentences or prior review words do not introduce unknown
+content. Both Build slots use the existing typing question until tile spelling
+lands. Module pages now link to the minimal lesson player. Lesson attempts
+resume from local storage; answers, review scheduling and first-try XP commit
+atomically. Completion stores learned words, early review for shaky words,
+stars and finish bonuses. Passing a module test awards 50 XP. Backup/restore
+and reset include the new tables. Focused engine/persistence, reset, module-gate
+and backup tests passed 32/32; the screen journey passed 1/1 (miss, reload,
+typing, completion); content validation passed 16/16. Real Linux and Android
+app verification and commit CI remain outstanding. Android currently lives on
+a separate branch; its integration path needs a recorded decision.

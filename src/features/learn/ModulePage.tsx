@@ -1,3 +1,4 @@
+import { LessonLinks } from "../lessons/LessonPage";
 import { useState } from "react";
 import { Link, useParams, Navigate } from "react-router";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -170,6 +171,7 @@ export default function ModulePage() {
       >
         ← Modules
       </Link>
+      {module.wordIds.length > 0 && <LessonLinks module={module} />}
       {segments.map((seg, i) => {
         switch (seg.kind) {
           // Body text stops at a readable measure even when the window does
