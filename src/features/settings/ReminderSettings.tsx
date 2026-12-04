@@ -12,7 +12,7 @@ export default function ReminderSettings({ onboarding = false }: { onboarding?: 
   return (
     <section className="rounded-panel bg-card shadow-panel px-4 py-5" aria-label="Daily practice reminders">
       <h2 className="text-base font-semibold">{onboarding ? "Remind me to practise daily?" : "Daily practice reminder"}</h2>
-      <p className="mt-2 text-sm text-muted">A local reminder with your reviews due. Answer anything today and we skip today's reminder. Delivery may be a few minutes late.</p>
+      <p className="mt-2 text-sm text-muted">A local reminder with your reviews due. Answer anything today and we skip today's reminder. Delivery may be up to an hour late, or longer when Android restricts background activity.</p>
       <div className="mt-4 flex flex-wrap items-center gap-4">
         <label className="text-sm">Remind me at
           <input aria-label="Reminder time" type="time" value={status?.time ?? "19:00"} disabled={busy || !status}

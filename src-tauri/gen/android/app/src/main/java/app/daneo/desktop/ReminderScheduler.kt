@@ -8,6 +8,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import org.json.JSONArray
@@ -82,6 +83,11 @@ object ReminderScheduler {
 
     @Synchronized
     fun deliver(context: Context, id: Int) {
+        // Read current native state on every broadcast, including stale alarms.
+        if (!prefs(context).getBoolean("enabled", false)) {
+            Log.i("DaneoReminders", "Skipped practice reminder: reminders disabled")
+            return
+        }
         val rows = rows(context)
         var delivery: JSONObject? = null
         val remaining = JSONArray()

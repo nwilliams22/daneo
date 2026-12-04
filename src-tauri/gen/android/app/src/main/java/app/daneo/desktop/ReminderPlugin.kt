@@ -81,11 +81,11 @@ class ReminderPlugin(private val activity: Activity) : Plugin(activity) {
             return
         }
         val prefs = ReminderScheduler.prefs(activity)
-        // A changed time must not leave the old alarm armed while JS refreshes.
-        ReminderScheduler.replace(activity, JSONArray())
         prefs.edit().putString("time", args.time)
-            .putBoolean("asked", prefs.getBoolean("asked", false) || args.asked)
+            .putBoolean("asked", args.asked)
             .putBoolean("enabled", args.enabled && ReminderScheduler.allowed(activity)).commit()
+        // Persist opt-out before cancelling alarms and any visible notification.
+        ReminderScheduler.replace(activity, JSONArray())
         if (args.enabled && Build.VERSION.SDK_INT >= 33 &&
             activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             requestPermissionForAlias("notifications", invoke, "permissionResult")

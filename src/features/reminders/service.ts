@@ -50,6 +50,16 @@ export function configureReminders(enabled: boolean, time: string, asked = true)
     useReminders.setState({ error: "Could not save the reminder. Please try again." });
   });
 }
+/** Reset uses the same queue as refreshes so an old snapshot cannot re-arm alarms. */
+export function resetReminders() {
+  if (!isAndroid()) return Promise.resolve();
+  return enqueue(async () => {
+    const status = await invoke<ReminderStatus>("reminder_configure", {
+      enabled: false, time: "19:00", asked: false,
+    });
+    useReminders.setState({ status, error: null });
+  });
+}
 export function startReminders() {
   if (!isAndroid()) return () => {};
   const subscription = liveQuery(async () => {

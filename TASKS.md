@@ -2087,3 +2087,12 @@ the Android workflow as a regression gate.
   Learn, Typing, Literal-vs-Real and Settings; compact icons replace row warnings.
   Engine-disabled run verifies Android help and the system voice-installer action.
   The journey accounts for the WebView visual viewport offset when tapping.
+
+### Android reminder reset (2026-12-04)
+- Reset all progress disables native reminders through the serialized reminder
+  queue before clearing learner data. Cancellation errors leave progress intact.
+- Reset also clears the native onboarding choice; stale receiver deliveries read
+  current opt-in state and log when reminders are disabled.
+- Settings explains hour-or-longer inexact delivery under Android restrictions.
+- Focused reset/reminder tests: 13 passed; `npx tsc -b` passed. The Android reset
+  journey records alarms before/after reset, Not now, and a stale receiver event.
