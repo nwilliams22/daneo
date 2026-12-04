@@ -35,7 +35,7 @@ export default async function({send,evaluate,output}) {
    const w=words.find(w=>i%2 ? w.en===prompt : w.ko===prompt);
    if(!w)throw Error('Unknown prompt '+prompt);
    const answer=i%2?w.ko:w.en;
-   await tap(`[...document.querySelectorAll('fieldset .grid button')].find(e=>e.textContent.endsWith(${JSON.stringify(answer)}))`);
+   await tap(`[...document.querySelectorAll('fieldset .grid button')].find(e=>e.textContent.trim()===${JSON.stringify(answer)})`);
    await tap(button('Next'));
   }
   if(!await evaluate(`document.body.innerText.includes('6/6') && document.body.innerText.includes('Lesson complete')`))throw Error('Check did not pass');
