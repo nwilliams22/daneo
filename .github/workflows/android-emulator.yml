@@ -66,6 +66,7 @@ jobs:
             adb shell wm density 320
             ANDROID_SERIAL=emulator-5554 ANDROID_JOURNEY_MODULE=scripts/android-phone-journey.mjs bash scripts/android-journey.sh android-evidence/daneo-debug.apk android-evidence
             ANDROID_SERIAL=emulator-5554 ANDROID_JOURNEY_MODULE=scripts/android-polish-journey.mjs bash scripts/android-journey.sh android-evidence/daneo-debug.apk android-evidence/polish
+            ANDROID_SERIAL=emulator-5554 ANDROID_JOURNEY_MODULE=scripts/android-gap-viewport-journey.mjs bash scripts/android-journey.sh android-evidence/daneo-debug.apk android-evidence/gap-viewport
       - name: Upload APK, screen and logs (including failures)
         if: always()
         uses: actions/upload-artifact@v7

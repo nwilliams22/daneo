@@ -34,12 +34,12 @@ function BrowseCard({ item }: { item: GapItem }) {
       onClick={() => setOpen(!open)}
       className={`w-full rounded-panel border-l-[3px] bg-card px-4 py-3.5 text-left shadow-panel transition-shadow hover:shadow-lift ${cat.border}`}
     >
-      <div className="flex items-baseline justify-between gap-2.5">
-        <span className="flex items-center gap-1 font-korean text-[20px] font-semibold">
+      <div className="flex flex-wrap items-baseline justify-between gap-2.5">
+        <span className="flex min-w-0 max-w-full items-center gap-1 font-korean text-[20px] font-semibold">
           {item.ko}
           <AudioButton text={item.ko} />
         </span>
-        <Rom text={item.rom} className="shrink-0" />
+        <Rom text={item.rom} className="min-w-0 wrap-anywhere" />
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px]">
         <span

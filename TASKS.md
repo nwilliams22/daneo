@@ -2096,3 +2096,16 @@ the Android workflow as a regression gate.
 - Settings explains hour-or-longer inexact delivery under Android restrictions.
 - Focused reset/reminder tests: 13 passed; `npx tsc -b` passed. The Android reset
   journey records alarms before/after reset, Not now, and a stale receiver event.
+
+### 2026-12-04 — Literal-vs-Real phone viewport
+
+Browse card headings now wrap Korean/audio and romanization onto separate lines
+when needed; romanization can shrink and break instead of expanding the page.
+The Android viewport journey checks all three categories and an expanded card,
+then taps each of the six bottom destinations from browse in light and dark.
+It compares document/inner widths and navigation bounds with visualViewport,
+so Android layout-viewport expansion cannot masquerade as a passing width check.
+The emulator workflow runs this regression at 360px. Frontend build (including
+16 content checks and TypeScript), 16 gap lookup tests, and lint pass (existing
+lint warnings remain). Real APK measurements and independent QA are tracked on
+BAD-584 before closure.
