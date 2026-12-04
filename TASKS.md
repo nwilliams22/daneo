@@ -2146,3 +2146,11 @@ a separate branch; its integration path needs a recorded decision.
 Merged the shared lesson engine into the Android line, retaining persistent
 storage and the platform-specific app shell. TypeScript passed; the full suite
 passed 45 files / 468 tests. APK lesson acceptance is recorded with the task.
+
+### 2026-12-04 — lesson journey CI synchronization
+
+Linux and Android built-app lesson acceptance passed with seven learned words,
+two stars and 140 XP persisted (evidence on BAD-589). A subsequent Android CI
+retry exposed a test timing race: the lesson journey assumed IndexedDB and React
+updates completed within 20 ms. The journey now waits for navigation to settle
+and for answers to persist before reloading. Product code is unchanged.
