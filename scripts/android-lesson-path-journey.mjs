@@ -10,10 +10,10 @@ export default async function({send,evaluate,output}) {
   await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[p]});await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await pause();
  }
  async function until(expression){for(let i=0;i<60;i++){if(await evaluate(expression))return;await pause();}throw Error('Timed out: '+expression);}
- async function shot(name){
+ async function shot(name, nativePaintMs=450){
   // DOM readiness precedes WebView composition; let the native surface paint.
   await evaluate(`document.fonts.ready.then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))`);
-  await pause();
+  await new Promise(r=>setTimeout(r,nativePaintMs));
   await writeFile(path.join(output,name+'.png'),execFileSync('adb',['-s',process.env.ANDROID_SERIAL,'exec-out','screencap','-p']));}
  await tap(button("I'm brand new"));
  for(let n=0;n<20;n++){if(await evaluate("!!document.querySelector('.phone-nav')"))break;if(await evaluate(`!!(${button('Not now')})`))await tap(button('Not now'));await pause();}
@@ -23,7 +23,7 @@ export default async function({send,evaluate,output}) {
  await shot('lesson-path');
  if(!await evaluate(`document.body.innerText.includes('Locked') && !!document.querySelector('a[href="#/learn/m1/lessons/1"]') && !document.querySelector('a[href="#/learn/m1/test"]')`))throw Error('Initial path gate mismatch');
  await tap(button('Guide'));await shot('guide');
- await tap(button('Word list'));await until(`(()=>{const e=document.querySelector('.vocab-word');if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<innerHeight&&r.bottom>0})()`);await shot('word-list');
+ await tap(button('Word list'));await until(`(()=>{const e=document.querySelector('.vocab-word');if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<innerHeight&&r.bottom>0})()`);await shot('word-list',5000);
  if(await evaluate(`!!document.querySelector('.vocab-word[onclick],button.vocab-word,input[type=checkbox]')`))throw Error('Editable word list');
  await tap(button('Lessons'));
  const words=JSON.parse(await readFile(new URL('../src/content/words.json', import.meta.url),'utf8'));
