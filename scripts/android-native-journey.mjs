@@ -102,12 +102,12 @@ export default async function (client) {
     if (await evaluate(`${audioSwitch}.getAttribute('aria-checked')!=='true'`)) await tap(audioSwitch);
     await tap(nav('/learn'));
     await tap(`document.querySelector('a[href="#/learn/m1"]')`);
-    await until(()=>evaluate(`!!document.querySelector('button[aria-label^="Play "]') || document.body.innerText.includes('No Korean voice')`),'speech status');
+    await until(()=>evaluate(`!!document.querySelector('button[aria-label^="Play "]') || [...document.querySelectorAll('button[aria-label^="Retry Korean audio"]')].some(e=>!e.title.includes('Preparing Korean audio'))`),'speech status');
     if (await evaluate(`!!document.querySelector('button[aria-label^="Play "]')`)) {
       await tap(`document.querySelector('button[aria-label^="Play "]')`);
       await until(()=>adb('logcat','-d','-s','DaneoTTS:I').toString().includes('Korean utterance finished'),'speech completion');
       report.push({speech:'native playback completed'});
-    } else report.push({speech:'Before engine installation: unavailable message shown'});
+    } else report.push({speech:'Before engine installation: compact unavailable speaker shown'});
     await capture('native-speech-before-engine-install');
     // Install an actual offline Korean-capable system engine in the disposable
     // emulator. This is environment setup, not a fake TTS service or app hook.
