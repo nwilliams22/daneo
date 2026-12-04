@@ -4,7 +4,7 @@ import { Link, Navigate, useParams } from "react-router";
 import { confusables, allSentences, moduleById, sentenceById, wordById } from "../../content";
 import { db } from "../../db/db";
 import { answerLesson, finishLesson, startLesson } from "../../db/lessons";
-import { buildLessonSteps, splitLessons, type Lesson, type LessonRun, type LessonStep } from "../../lib/lessons";
+import { buildHardLessonSteps, buildLessonSteps, splitLessons, type Lesson, type LessonRun, type LessonStep } from "../../lib/lessons";
 import type { Module, Word } from "../../types";
 import { useKoreanTTS } from "../../audio/useKoreanTTS";
 import AudioButton from "../../components/AudioButton";
@@ -15,9 +15,11 @@ import WhyWrong from "../drills/engine/WhyWrong";
 import RoleLabelQuestion from "../drills/anatomy/RoleLabelQuestion";
 
 import { FACE_FONT } from "../drills/engine/faceFont";
+import LessonReward from "./LessonReward";
 import { MatchPairsQuestion, SyllableTilesQuestion } from "./ExerciseQuestions";
 
-export function WordStep({ step, onAnswer, onNext, retryMistakes = true }: {
+export function WordStep({ step, onAnswer, onNext, retryMistakes = true, hardMode = false }: {
+  hardMode?: boolean;
   retryMistakes?: boolean; step: LessonStep; onAnswer: (correct: boolean) => void; onNext: () => void;
 }) {
   const word = wordById.get(step.itemId)!;
@@ -35,6 +37,7 @@ export function WordStep({ step, onAnswer, onNext, retryMistakes = true }: {
     <p className="my-4 text-xl">{word.en}</p>
     <NextButton label="Ready to practise" onClick={onNext} />
   </div>;
+  if (hardMode && listening && !audio) return <><p className="mb-4 text-sm text-muted">Audio is unavailable. Type this word instead.</p><TypingQuestion word={word} onAnswer={onAnswer} onNext={onNext} /></>;
   if (step.kind === "typing") return <TypingQuestion word={word} onAnswer={onAnswer} onNext={onNext} />;
   if (step.kind === "pairs") return <MatchPairsQuestion words={step.optionIds.map(id => wordById.get(id)!)} onAnswer={onAnswer} onNext={onNext} />;
   if (step.kind === "tiles") return <SyllableTilesQuestion word={word} distractors={step.tileDistractors ?? []} onAnswer={onAnswer} onNext={onNext} />;
@@ -78,10 +81,10 @@ function LessonPlayer({ lesson, module }: { lesson: Lesson; module: Module }) {
     if (moving.current) return;
     moving.current = true; setBusy(true); setError("");
     try {
-      const [rows, cards] = await Promise.all([db.knownWords.toArray(), db.srsCards.toArray()]);
+      const [rows, cards, prior] = await Promise.all([db.knownWords.toArray(), db.srsCards.toArray(), db.lessonProgress.get(lesson.id)]);
       const known = new Set(rows.map(r => r.wordId));
       setRun(await startLesson({ id: crypto.randomUUID(), lessonId: lesson.id, moduleId: module.id,
-        wordIds: lesson.wordIds, steps: buildLessonSteps(lesson, module, wordById, allSentences, known, cards),
+        wordIds: lesson.wordIds, hardMode: !!prior, steps: prior ? buildHardLessonSteps(lesson, wordById) : buildLessonSteps(lesson, module, wordById, allSentences, known, cards),
         cursor: 0, answers: [], xp: 0, startedAt: Date.now() }));
     } catch (e) { setError(String(e)); }
     finally { moving.current = false; setBusy(false); }
@@ -113,21 +116,15 @@ function LessonPlayer({ lesson, module }: { lesson: Lesson; module: Module }) {
     {error && <p role="alert" className="my-3 text-clay">{error}</p>}
     {!run ? <>
       <p className="font-korean text-2xl leading-loose">{lesson.wordIds.map(id => wordById.get(id)?.ko).join(" · ")}</p>
-      <p className="my-4 text-muted">Meet the words, then practise. Missed steps return until you get them right.</p>
+      <p className="my-4 text-muted">Meet the words, then practise. Finished lessons use listening and typing for a third star. Missed steps return until you get them right.</p>
       <button disabled={busy} onClick={() => void start()} className="w-full rounded-xl bg-teal px-4 py-3 font-bold text-on-accent">Start or resume lesson</button>
       <Link className="mt-4 inline-block py-3 text-sm underline" to={`/learn/${module.id}?tab=guide`}>Read the module guide</Link>
-    </> : run.finishedAt !== undefined ? <div role="status">
-      <p className="text-3xl text-jade">{run.answers.every(a => a.correct) ? "★★" : "★"}</p>
-      <h2 className="mt-4 text-xl">Lesson complete</h2>
-      <p className="mt-3 text-lg">{run.xp} XP earned</p>
-      <p className="my-3 text-muted">{run.wordIds.length} words learned. Words that need more practice will return in review.</p>
-      <Link to={`/learn/${module.id}`} className="mt-4 block rounded-xl bg-teal py-3 text-center font-bold text-on-accent">Back to module</Link>
-    </div> : step ? <>
+    </> : run.finishedAt !== undefined ? <LessonReward run={run} /> : step ? <>
       <div className="mb-2 flex justify-between text-sm text-muted"><span>{step.phase}</span><span>{run.cursor + 1} / {run.steps.length} · {run.xp} XP</span></div>
       <progress aria-label="Lesson progress" className="mb-6 h-2 w-full accent-jade" value={run.cursor} max={run.steps.length} />
       <div aria-busy={busy} key={`${run.id}:${run.cursor}`}>
         {step.kind === "role" ? <RoleLabelQuestion sentence={sentenceById.get(step.itemId)!} onAnswer={answer} onNext={() => void next()} />
-          : <WordStep step={step} onAnswer={answer} onNext={() => void next()} />}
+          : <WordStep step={step} hardMode={run.hardMode} onAnswer={answer} onNext={() => void next()} />}
       </div>
     </> : <NextButton label="Finish lesson" onClick={() => void next()} />}
   </div>;

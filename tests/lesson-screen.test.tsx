@@ -92,7 +92,7 @@ it("plays the shared screen through a miss, reload, typing and persisted complet
     } else await click("Next");
   }
   expect(host.textContent).toContain("Lesson complete");
-  expect(host.textContent).toContain("110 XP earned");
+  await vi.waitFor(() => expect(host.textContent).toContain("110 XP earned"), { timeout: 2000 });
   expect(await db.knownWords.count()).toBe(7);
   expect(await db.drillResults.count()).toBe(15);
   expect((await db.lessonProgress.toArray())[0]!.stars).toBe(1);

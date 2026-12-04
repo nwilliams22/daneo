@@ -80,3 +80,11 @@ body {
 @media (pointer: coarse) {
   .keyboard-hint { display: none; }
 }
+
+@keyframes reward-stars {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reward-stars { animation: reward-stars 600ms ease-out; }
+}

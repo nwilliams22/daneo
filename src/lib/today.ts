@@ -34,7 +34,7 @@ export function startOfDay(ms: number): number {
 /** Whole days each of the last `days` calendar days (oldest first) saw at least
  *  one drill answer. Index `days - 1` is today. */
 export function studyWeek(
-  results: DrillResult[],
+  results: Pick<DrillResult, "at">[],
   days = 7,
   now: number = Date.now(),
 ): boolean[] {
@@ -48,7 +48,7 @@ export function studyWeek(
 /** Consecutive days ending today (or yesterday — a streak is not broken until
  *  today is over) with at least one drill answer. */
 export function studyStreak(
-  results: DrillResult[],
+  results: Pick<DrillResult, "at">[],
   now: number = Date.now(),
 ): number {
   const active = new Set(results.map((r) => startOfDay(r.at)));

@@ -1,5 +1,7 @@
 # TASKS.md — Daneo build checklist
 
+> **Lesson rewards (2026-12-04):** XP appears in module headers and animated finish screens. Today links directly to the next unfinished lesson and shows a daily goal (20/50/100 XP, default 50). Completed lessons replay with listening and typing for a third star; best stars and XP survive backups. Real-app acceptance is pending.
+
 > **Lesson path (2026-12-04):** Modules open to Lessons, with Guide and read-only Word list sections. Six-question checks replace manual word ticks. Existing fully learned lessons migrate to one star; review history is preserved.
 
 > Companion to PROJECT.md. Check items off as completed; add discovered work under the matching phase with a date stamp. Append a session log entry at the bottom after each Claude Code session.
@@ -2183,3 +2185,7 @@ and CI results are tracked with the implementation task before closure.
 
 - Wait for WebView font/frame painting and a visible vocabulary row before native screenshots; DOM insertion alone could capture a blank Word list.
 - `node --check scripts/android-lesson-path-journey.mjs`, `npx tsc -b`, and `git diff --check` pass. Real emulator capture verification remains in CI.
+
+## 2026-12-04 — Lesson rewards and daily goal
+
+Added Today continuation and the local-day XP ring, a saved daily-goal choice, header XP, reduced-motion-aware finish celebration, and hard replay of every lesson word. Unavailable speech falls back to typing, not a reading-choice question. Replay completion preserves the highest stars and records an idempotent XP bonus. Lesson finishes join study-day activity. Focused persistence and shared-screen checks cover replay, duplicate completion, backup round-trip and count-up; real Linux/Android acceptance remains pending. No dependencies added.

@@ -1,3 +1,5 @@
+import DailyGoal from "./DailyGoal";
+import { splitLessons } from "../../lib/lessons";
 import { Link } from "react-router";
 import { useLiveQuery } from "dexie-react-hooks";
 import PageHeader from "../../components/PageHeader";
@@ -141,7 +143,11 @@ export default function TodayPage() {
   const cards = useLiveQuery(() => db.srsCards.toArray(), []);
   const results = useLiveQuery(() => db.drillResults.toArray(), []);
   const tests = useLiveQuery(() => db.moduleTests.toArray(), []);
-  if (!known || !cards || !results || !tests) return null;
+  const lessons = useLiveQuery(() => db.lessonProgress.toArray(), []);
+  const runs = useLiveQuery(() => db.lessonRuns.toArray(), []);
+  if (!known || !cards || !results || !tests || !lessons || !runs) return null;
+  const nextLesson = modulesOrdered.flatMap(splitLessons).find(l => !lessons.some(p => p.lessonId === l.id));
+  const activity = [...results, ...runs.flatMap(r => r.finishedAt === undefined ? [] : [{ at: r.finishedAt }])];
 
   const due = dueNow(cards);
   const waited = oldestDueDays(cards);
@@ -150,8 +156,8 @@ export default function TodayPage() {
   const owed = testOwed(modulesOrdered, known, new Map(tests.map((t) => [t.moduleId, t])));
   const caught = lastCaught(tests);
   const caughtModule = caught ? modulesOrdered.find((m) => m.id === caught.moduleId) : undefined;
-  const week = studyWeek(results);
-  const streak = studyStreak(results);
+  const week = studyWeek(activity);
+  const streak = studyStreak(activity);
   const overall = accuracy(results);
 
   const waiting =
@@ -257,6 +263,13 @@ export default function TodayPage() {
             : `${waiting === 1 ? "One thing" : `${waiting} things`} waiting — about ${minutes} minute${minutes === 1 ? "" : "s"} if you do all of them.`
         }
       />
+
+      <section aria-label="Lesson progress" className="mb-7 border-y border-line py-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-4"><DailyGoal /><p><strong className="font-serif text-2xl">{streak}</strong> day streak</p></div>
+        {nextLesson ? <Link className="block min-h-14 rounded-xl bg-teal px-5 py-4 text-center text-lg font-bold text-on-accent"
+          to={`/learn/${nextLesson.moduleId}/lessons/${nextLesson.id.split(":").at(-1)}`}>Continue</Link>
+          : <Link className="block min-h-12 py-3 text-center text-teal underline" to="/learn">All lessons finished · Practise again</Link>}
+      </section>
 
       {/* The one accent moment on the page: the review queue, when it has
           anything in it. Dancheong never fills a block to say "this one

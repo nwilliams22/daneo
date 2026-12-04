@@ -52,10 +52,11 @@ export function finishLesson(runId: string): Promise<LessonRun> {
     const clean = run.answers.every(a => a.correct);
     const bonus = 20 + (clean ? 20 : 0);
     const prior = await db.lessonProgress.get(run.lessonId);
+    const stars = run.hardMode && prior ? 3 : clean ? 2 : 1;
     await db.lessonProgress.put({ lessonId: run.lessonId, moduleId: run.moduleId,
-      stars: Math.max(prior?.stars ?? 0, clean ? 2 : 1), attempts: (prior?.attempts ?? 0) + 1, at: now });
+      stars: Math.max(prior?.stars ?? 0, stars), attempts: (prior?.attempts ?? 0) + 1, at: now });
     await db.xpEvents.add({ id: `${run.id}:finish`, amount: bonus, at: now });
-    const finished = { ...run, finishedAt: now, xp: run.xp + bonus };
+    const finished = { ...run, finishedAt: now, xp: run.xp + bonus, stars };
     await db.lessonRuns.put(finished);
     return finished;
   });
