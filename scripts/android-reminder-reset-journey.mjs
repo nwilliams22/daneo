@@ -68,9 +68,12 @@ export default async function ({ send, evaluate, output }) {
   await tap(button('Reset all progress'));
   await tap(button('Erase everything'));
   await until(()=>evaluate(`document.body.innerText.includes("I'm brand new")`),'onboarding after reset');
-  const noAlarms = () => !adb('shell','dumpsys','alarm').toString().includes('app.daneo.PRACTICE');
-  if(!noAlarms()) throw new Error('PRACTICE alarm survived reset');
+  // dumpsys retains cancelled-alarm snapshots containing the same action.
+  // Active entries have a standalone tag line; history has type=... tag=... .
+  const activeAlarms = () => adb('shell','dumpsys','alarm').toString().match(/^\s*tag=\*walarm\*:app\.daneo\.PRACTICE\s*$/gm) || [];
+  const noAlarms = () => activeAlarms().length === 0;
   await evidence('after-reset');
+  if(!noAlarms()) throw new Error('Active PRACTICE alarm survived reset');
   await tap(button("I'm brand new"));
   await until(()=>evaluate(`!!document.querySelector('[role="switch"]:not(:disabled)')`),'fresh reminder choice');
   if(!await evaluate(`document.querySelector('[role="switch"]').getAttribute('aria-checked')==='false'`)) throw new Error('Reset kept reminders enabled');

@@ -2109,3 +2109,8 @@ The emulator workflow runs this regression at 360px. Frontend build (including
 16 content checks and TypeScript), 16 gap lookup tests, and lint pass (existing
 lint warnings remain). Real APK measurements and independent QA are tracked on
 BAD-584 before closure.
+- Real API 35 emulator acceptance passed using the CI APK for `50fe683`:
+  7 active alarms before reset, 0 after reset, 0 after Not now, 0 after a stale
+  broadcast; receiver logged reminders disabled and no notification appeared.
+  Android retains cancelled-alarm history in dumpsys, so the journey checks
+  standalone active tag lines and preserves complete raw dumps for review.
