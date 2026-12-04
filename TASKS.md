@@ -2178,3 +2178,8 @@ lessons without changing learned words or review cards. Checkpoint passes retain
 the existing +50 XP award. Focused tests cover upgrade preservation, pass/fail
 checks, path gating and the rendered check flow. Real Linux/Android verification
 and CI results are tracked with the implementation task before closure.
+
+### 2026-12-04 — Android lesson evidence capture
+
+- Wait for WebView font/frame painting and a visible vocabulary row before native screenshots; DOM insertion alone could capture a blank Word list.
+- `node --check scripts/android-lesson-path-journey.mjs`, `npx tsc -b`, and `git diff --check` pass. Real emulator capture verification remains in CI.
