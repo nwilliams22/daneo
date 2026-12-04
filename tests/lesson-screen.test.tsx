@@ -32,6 +32,10 @@ async function settled() {
   });
 }
 async function click(text: string) {
+  await vi.waitFor(async () => {
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 10)); });
+    expect([...host.querySelectorAll("button")].some(b => b.textContent?.startsWith(text))).toBe(true);
+  });
   const button = [...host.querySelectorAll("button")].find(b => b.textContent?.trim().startsWith(text));
   expect(button, `button ${text}`).toBeTruthy();
   await act(async () => { button!.click(); });

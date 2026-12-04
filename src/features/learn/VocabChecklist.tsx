@@ -3,7 +3,6 @@ import { wordById } from "../../content";
 import { db } from "../../db/db";
 import type { Module, Word } from "../../types";
 import { useKnownWords } from "../../db/useKnownWords";
-import { markWordKnown, unmarkWordKnown } from "../../db/repo";
 import { missedWordIds } from "../../lib/testMisses";
 import AudioButton from "../../components/AudioButton";
 import Rom from "../../components/Rom";
@@ -41,7 +40,7 @@ export default function VocabChecklist({ module }: { module: Module }) {
     <div className="my-4 rounded-panel bg-card shadow-panel p-4">
       <div className="mb-3 flex items-baseline justify-between px-1">
         <div className="text-[11px] font-semibold tracking-[0.2em] text-muted uppercase">
-          Vocabulary checklist
+          Word list
         </div>
         <div
           className={`text-sm font-bold ${complete ? "text-jade" : "text-muted"}`}
@@ -53,7 +52,7 @@ export default function VocabChecklist({ module }: { module: Module }) {
       {needPractice > 0 && (
         <p className="mb-3 px-1 text-[12.5px] leading-relaxed text-muted">
           <b className="text-clay">{needPractice}</b> of these came back wrong
-          on your last module test. A tick means you have studied the word —
+          on your last module test. Learned means you have studied the word —
           the <span className="font-semibold text-clay">practice</span> flag is
           what the test caught.
         </p>
@@ -71,11 +70,8 @@ export default function VocabChecklist({ module }: { module: Module }) {
               {groupWords.map((w) => {
                 const isKnown = known.has(w.id);
                 return (
-                  <button
+                  <div
                     key={w.id}
-                    onClick={() =>
-                      isKnown ? unmarkWordKnown(w.id) : markWordKnown(w.id)
-                    }
                     className={`flex w-full items-center gap-3 border-b border-line px-3 py-2 text-left transition-colors last:border-b-0 ${
                       isKnown ? "bg-fill" : "bg-transparent hover:bg-fill"
                     }`}
@@ -103,7 +99,7 @@ export default function VocabChecklist({ module }: { module: Module }) {
                       {w.en}
                     </span>
                     <AudioButton text={w.ko} />
-                  </button>
+                  </div>
                 );
               })}
             </div>
@@ -113,7 +109,7 @@ export default function VocabChecklist({ module }: { module: Module }) {
 
       {complete && (
         <div className="mt-3 rounded-xl border-t border-jade/40 px-3 pt-2.5 text-center text-[13px] font-semibold text-jade">
-          All words checked — this module's sentences and drills are unlocked.
+          All words learned — this module's sentences and drills are unlocked.
         </div>
       )}
     </div>

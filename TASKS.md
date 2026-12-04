@@ -1,5 +1,7 @@
 # TASKS.md — Daneo build checklist
 
+> **Lesson path (2026-12-04):** Modules open to Lessons, with Guide and read-only Word list sections. Six-question checks replace manual word ticks. Existing fully learned lessons migrate to one star; review history is preserved.
+
 > Companion to PROJECT.md. Check items off as completed; add discovered work under the matching phase with a date stamp. Append a session log entry at the bottom after each Claude Code session.
 
 > **Where state lives (clarified 2026-09-26).** The per-module content record is
@@ -1957,3 +1959,13 @@ role-label sentence gating and retry persistence remain shared across platforms.
 Backup parsing preserves the new step fields. Pair rounds log practice for each
 word. Focused exercise and lesson tests, local typecheck, delivered-commit CI and
 real Linux/Android lesson acceptance are the verification gates for this slice.
+
+### 2026-12-04 — Module lesson path and existing-learner migration
+
+Lessons is the default module section, with sequential start links, completion stars,
+a six-question test-me option, and the module checkpoint at the end. Guide retains
+module notes; Word list is read-only. Database v4 grants one star for fully learned
+lessons without changing learned words or review cards. Checkpoint passes retain
+the existing +50 XP award. Focused tests cover upgrade preservation, pass/fail
+checks, path gating and the rendered check flow. Real Linux/Android verification
+and CI results are tracked with the implementation task before closure.

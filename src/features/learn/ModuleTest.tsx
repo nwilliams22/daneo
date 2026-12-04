@@ -1,3 +1,6 @@
+import { useLiveQuery } from "dexie-react-hooks";
+import { db } from "../../db/db";
+import { splitLessons } from "../../lib/lessons";
 import { useMemo, useState } from "react";
 import { Link, Navigate, useParams } from "react-router";
 import {
@@ -327,6 +330,7 @@ function TestRun({ module }: { module: Module }) {
 export default function ModuleTestRoute() {
   const { moduleId } = useParams();
   const known = useKnownWords();
+  const lessons = useLiveQuery(() => db.lessonProgress.where("moduleId").equals(moduleId ?? "").toArray(), [moduleId]);
   const module = moduleId ? moduleById.get(moduleId) : undefined;
   if (!module || module.wordIds.length === 0)
     return <Navigate to="/learn" replace />;
@@ -337,8 +341,8 @@ export default function ModuleTestRoute() {
   // sentence made of words he had never marked as learned. The module page
   // locks the card, but the route is reachable directly and from history, so
   // the rule is enforced here too.
-  if (!known) return null; // first Dexie query in flight — do not bounce
-  if (!isModuleComplete(module, known))
+  if (!known || !lessons) return null; // first Dexie query in flight — do not bounce
+  if (!isModuleComplete(module, known) || splitLessons(module).some(l => !lessons.some(p => p.lessonId === l.id)))
     return <Navigate to={`/learn/${module.id}`} replace />;
   return <TestRun module={module} />;
 }

@@ -1,3 +1,6 @@
+import modulesJson from "../content/modules.json";
+import { splitLessons } from "../lib/lessons";
+import type { Module } from "../types";
 import type { LessonRun, LessonProgress, XpEvent } from "../lib/lessons";
 import Dexie, { type EntityTable, type Table } from "dexie";
 import type {
@@ -39,4 +42,18 @@ db.version(3).stores({
   lessonRuns: "id, lessonId, startedAt",
   lessonProgress: "lessonId, moduleId, at",
   xpEvents: "id, at",
+});
+
+// v4 — grant existing learners their finished lessons without touching words,
+// review cards, test history or XP. Runs once when an older profile opens.
+db.version(4).stores({}).upgrade(async tx => {
+  const known = new Set<string>((await tx.table("knownWords").toArray()).map(row => row.wordId));
+  for (const module of modulesJson as Module[]) {
+    for (const lesson of splitLessons(module)) {
+      if (lesson.wordIds.every(id => known.has(id)) && !await tx.table("lessonProgress").get(lesson.id)) {
+        await tx.table("lessonProgress").put({ lessonId: lesson.id, moduleId: module.id,
+          stars: 1, attempts: 0, at: Date.now() });
+      }
+    }
+  }
 });

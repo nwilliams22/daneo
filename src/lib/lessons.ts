@@ -5,7 +5,7 @@ import { generateWordOptions } from "./distractors";
 import confusablesJson from "../content/confusables.json";
 import { decomposeSyllable } from "./hangul/jamo";
 import { generateConfusableOptions } from "./distractors";
-import { mulberry32 } from "./rng";
+import { mulberry32, shuffle } from "./rng";
 
 import type { Lesson, LessonPhase, LessonStep, LessonRun } from "../types";
 export type { Lesson, LessonPhase, LessonStep, LessonRun, LessonProgress, XpEvent } from "../types";
@@ -114,5 +114,17 @@ export function learnedWordOutcomes(run: LessonRun) {
     const missed = steps.some(s => run.answers.some(a => a.stepId === s.id && !a.correct));
     return { wordId, shaky: missed || !correctIn(s => s.phase === "Recall")
       || !correctIn(s => s.kind === "typing") };
+  });
+}
+
+/** Six questions, confined to this lesson's vocabulary; no sentence exposure. */
+export function buildLessonCheck(lesson: Lesson, words: Map<string, Word>): LessonStep[] {
+  const own = lesson.wordIds.map(id => words.get(id)).filter((w): w is Word => !!w);
+  const rng = Math.random;
+  const shuffled = shuffle(own, rng);
+  return Array.from({ length: 6 }, (_, i) => {
+    const word = shuffled[i % shuffled.length]!;
+    return { id: `${lesson.id}:check:${i}`, phase: "Recall", kind: i % 2 ? "pick" : "meaning",
+      itemId: word.id, optionIds: generateWordOptions(word, own.filter(w => w.id === word.id || w.ko !== word.ko), rng).map(w => w.id) };
   });
 }

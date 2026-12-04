@@ -60,3 +60,21 @@ export function finishLesson(runId: string): Promise<LessonRun> {
     return finished;
   });
 }
+
+/** A failed check grants nothing. Repeated passes preserve the best stars and
+ * existing scheduler history; a check never removes learned words. */
+export async function completeLessonCheck(lesson: import("../types").Lesson, answers: boolean[]) {
+  if (answers.length !== 6 || answers.filter(Boolean).length < 5) return false;
+  await db.transaction("rw", [db.lessonProgress, db.knownWords, db.srsCards], async () => {
+    const now = Date.now();
+    for (const wordId of lesson.wordIds) {
+      if (!await db.knownWords.get(wordId)) await db.knownWords.put({ wordId, learnedAt: now });
+      if (!await db.srsCards.get(["word", wordId]))
+        await db.srsCards.put(applyAnswer(undefined, "word", wordId, true, new Date(now)));
+    }
+    const prior = await db.lessonProgress.get(lesson.id);
+    await db.lessonProgress.put({ lessonId: lesson.id, moduleId: lesson.moduleId,
+      stars: Math.max(prior?.stars ?? 0, 1), attempts: (prior?.attempts ?? 0) + 1, at: now });
+  });
+  return true;
+}
