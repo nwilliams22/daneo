@@ -22,10 +22,20 @@ async function mount() {
     <Routes><Route path="/learn/:moduleId/lessons/:lessonNumber" element={<LessonPage />} /></Routes>
   </MemoryRouter>));
 }
+async function settled() {
+  await vi.waitFor(async () => {
+    // Flush React updates while waiting for IndexedDB-backed navigation.
+    await act(async () => { await Promise.resolve(); });
+    expect(host.querySelector("[aria-busy=true]")).toBeNull();
+    const start = [...host.querySelectorAll("button")].find(b => b.textContent?.startsWith("Start or resume"));
+    expect(start?.disabled ?? false).toBe(false);
+  });
+}
 async function click(text: string) {
   const button = [...host.querySelectorAll("button")].find(b => b.textContent?.trim().startsWith(text));
   expect(button, `button ${text}`).toBeTruthy();
-  await act(async () => { button!.click(); await new Promise(resolve => setTimeout(resolve, 20)); });
+  await act(async () => { button!.click(); });
+  await settled();
 }
 it("plays the shared screen through a miss, reload, typing and persisted completion", async () => {
   await mount();
@@ -50,8 +60,12 @@ it("plays the shared screen through a miss, reload, typing and persisted complet
       const text = step.kind === "pick" || step.kind === "listenPick" ? word.ko : word.en;
       const option = [...host.querySelectorAll("button")].find(b => b.textContent?.includes(text));
       expect(option).toBeTruthy();
-      await act(async () => { option!.click(); await new Promise(resolve => setTimeout(resolve, 20)); });
+      await act(async () => { option!.click(); });
     }
+    // Answers save independently of the Next button. Wait before unmounting.
+    await vi.waitFor(async () => {
+      expect((await db.lessonRuns.get(run.id))!.cursor).toBe(run.cursor + 1);
+    });
     if (!reloaded) {
       await act(async () => root.render(null));
       await mount();

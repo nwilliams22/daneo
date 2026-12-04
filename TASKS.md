@@ -1937,3 +1937,11 @@ and backup tests passed 32/32; the screen journey passed 1/1 (miss, reload,
 typing, completion); content validation passed 16/16. Real Linux and Android
 app verification and commit CI remain outstanding. Android currently lives on
 a separate branch; its integration path needs a recorded decision.
+
+### 2026-12-04 — lesson journey CI synchronization
+
+Linux and Android built-app lesson acceptance passed with seven learned words,
+two stars and 140 XP persisted (evidence on BAD-589). A subsequent Android CI
+retry exposed a test timing race: the lesson journey assumed IndexedDB and React
+updates completed within 20 ms. The journey now waits for navigation to settle
+and for answers to persist before reloading. Product code is unchanged.
