@@ -17,8 +17,8 @@ import RoleLabelQuestion from "../drills/anatomy/RoleLabelQuestion";
 import { FACE_FONT } from "../drills/engine/faceFont";
 import { MatchPairsQuestion, SyllableTilesQuestion } from "./ExerciseQuestions";
 
-export function WordStep({ step, onAnswer, onNext }: {
-  step: LessonStep; onAnswer: (correct: boolean) => void; onNext: () => void;
+export function WordStep({ step, onAnswer, onNext, retryMistakes = true }: {
+  retryMistakes?: boolean; step: LessonStep; onAnswer: (correct: boolean) => void; onNext: () => void;
 }) {
   const word = wordById.get(step.itemId)!;
   const { enabled, status, speak, stop } = useKoreanTTS();
@@ -62,7 +62,7 @@ export function WordStep({ step, onAnswer, onNext }: {
     explainWrong={id => {
       const picked = wordById.get(id)!;
       return <WhyWrong picked={{ title: `${picked.ko} means ${picked.en}`, body: <Rom text={picked.rom} /> }}
-        answer={{ title: `${word.ko} means ${word.en}`, body: "This step will return at the end. Take your time." }} />;
+        answer={{ title: `${word.ko} means ${word.en}`, body: retryMistakes ? "This step will return at the end. Take your time." : "Review this word before trying the check again." }} />;
     }}
     onAnswer={onAnswer} onNext={onNext}
   />;

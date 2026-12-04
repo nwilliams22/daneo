@@ -34,11 +34,11 @@ function LessonCheck({ lesson, onClose }: { lesson: Lesson; onClose: () => void 
     {step ? <>
       <p className="mb-5 text-sm text-muted">Question {index + 1} of 6 · Get at least 5 right to pass.</p>
       <fieldset disabled={busy}>
-        <WordStep key={step.id} step={step} onAnswer={correct => setAnswers(prior => prior.length === index ? [...prior, correct] : prior)} onNext={() => void next()} />
+        <WordStep key={step.id} step={step} retryMistakes={false} onAnswer={correct => setAnswers(prior => prior.length === index ? [...prior, correct] : prior)} onNext={() => void next()} />
       </fieldset>
     </> : <div role="status">
       <p className="text-xl">{answers.filter(Boolean).length}/6 · {passed ? "Lesson complete ★" : "Keep practising"}</p>
-      <p className="my-3 text-muted">{passed ? "These words are learned. Your next lesson is ready." : "Take the lesson, then try the check again."}</p>
+      <p className="my-3 text-muted">{passed ? "These words are learned. Return to your lesson path." : "Take the lesson, then try the check again."}</p>
       <button className="min-h-12 rounded-xl bg-teal px-5 font-bold text-on-accent" onClick={onClose}>Back to lessons</button>
     </div>}
   </section>;
