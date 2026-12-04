@@ -2069,3 +2069,6 @@ screenshots and verification results are recorded with the task.
 - Validation: `npm test` passed 458 tests before the final cancellation regression;
   the focused audio suite then passed all five tests. Real-emulator results are
   recorded with the task evidence after APK verification.
+- Cold-start emulator reproduction found Google TTS can complete its init callback
+  before the Korean catalog is usable. Added a bounded five-second catalog recheck
+  before resolving initial status; unavailable engines remain retryable.

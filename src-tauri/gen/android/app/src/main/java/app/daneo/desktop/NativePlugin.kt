@@ -52,7 +52,7 @@ class NativePlugin(private val activity: Activity) : Plugin(activity) {
     @Command
     fun ttsStatus(invoke: Invoke) {
         main.post {
-            if (engine != null && initialized) { invoke.resolve(status()); return@post }
+            if (engine != null && initialized && waiting.isEmpty()) { invoke.resolve(status()); return@post }
             waiting.add(invoke)
             if (engine != null) return@post
             val attempt = ++initAttempt
@@ -69,13 +69,16 @@ class NativePlugin(private val activity: Activity) : Plugin(activity) {
                         override fun onError(id: String, code: Int) { finish(id, "Korean speech failed (code $code). Check Android voice data.") }
                         override fun onStop(id: String, interrupted: Boolean) { finish(id, null) }
                     })
-                    waiting.toList().forEach { if (initialized) it.resolve(status()) else it.reject("Android speech initialization failed") }
-                    waiting.clear()
-                    if (!initialized) { engine?.shutdown(); engine = null }
+                    if (initialized) resolveVoices(attempt, 20)
+                    else {
+                        waiting.toList().forEach { it.reject("Android speech initialization failed") }
+                        waiting.clear()
+                        engine?.shutdown(); engine = null
+                    }
                 }
             }
             main.postDelayed({
-                if (attempt == initAttempt && waiting.isNotEmpty()) {
+                if (attempt == initAttempt && !initialized && waiting.isNotEmpty()) {
                     initAttempt++
                     waiting.toList().forEach { it.reject("Android speech initialization timed out") }
                     waiting.clear()
@@ -83,6 +86,19 @@ class NativePlugin(private val activity: Activity) : Plugin(activity) {
                 }
             }, 10000)
         }
+    }
+
+    // Some engines finish binding before their installed voice catalog is ready.
+    // Keep callers pending briefly instead of caching that transient empty list.
+    private fun resolveVoices(attempt: Long, retries: Int) {
+        if (attempt != initAttempt) return
+        val result = status()
+        if (result.getString("status") != "ready" && retries > 0) {
+            main.postDelayed({ resolveVoices(attempt, retries - 1) }, 250)
+            return
+        }
+        waiting.toList().forEach { it.resolve(result) }
+        waiting.clear()
     }
 
     private fun finish(id: String, error: String?) { main.post {
