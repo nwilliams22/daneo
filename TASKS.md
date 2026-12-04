@@ -2114,3 +2114,13 @@ BAD-584 before closure.
   broadcast; receiver logged reminders disabled and no notification appeared.
   Android retains cancelled-alarm history in dumpsys, so the journey checks
   standalone active tag lines and preserves complete raw dumps for review.
+
+### 2026-12-04 — Android replacement APK notification branding
+
+- Replace the system bell with a white-on-transparent 단 vector for reminder
+  status icons. Expanded reminders reuse the full-colour launcher tile and jade
+  accent. The release keeps the existing application ID and signing key so the
+  phone-QA replacement can update installed copies without resetting progress.
+- Verification: release APK build, matching-certificate check, emulator upgrade
+  with retained learner data, and notification shade/status-bar inspection are
+  recorded with the replacement artifact on BAD-583 and BAD-569.

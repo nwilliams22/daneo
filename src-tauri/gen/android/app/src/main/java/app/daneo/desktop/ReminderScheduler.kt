@@ -7,6 +7,8 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -105,7 +107,9 @@ object ReminderScheduler {
             .putExtra("practiceReminder", true)
         val tap = PendingIntent.getActivity(context, 7600, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_popup_reminder)
+            .setSmallIcon(R.drawable.ic_stat_daneo)
+            .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher_foreground))
+            .setColor(Color.rgb(28, 91, 85))
             .setContentTitle("Time for Korean")
             .setContentText(row.getString("body"))
             .setStyle(NotificationCompat.BigTextStyle().bigText(row.getString("body")))
