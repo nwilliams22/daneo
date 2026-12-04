@@ -191,8 +191,12 @@ export const exportSnapshotSchema = z.object({
       id: z.string(), lessonId: z.string(), moduleId: z.string(), wordIds: z.array(z.string()),
       steps: z.array(z.object({
         id: z.string(), phase: z.enum(["Meet", "Recognise", "Recall", "Build", "Use it", "Mix-in"]),
-        kind: z.enum(["meet", "meaning", "listenMeaning", "pick", "listenPick", "typing", "role"]),
+        kind: z.enum(["meet", "meaning", "listenMeaning", "pick", "listenPick", "typing", "role", "pairs", "tiles", "confusable"]),
         itemId: z.string(), optionIds: z.array(z.string()),
+        glyphId: z.string().optional(),
+        glyphOptionIds: z.array(z.string()).optional(),
+        tileDistractors: z.array(z.string()).optional(),
+        face: z.enum(["gothic", "myeongjo", "hand"]).optional(),
       })),
       cursor: z.number().int().nonnegative(),
       answers: z.array(z.object({ stepId: z.string(), correct: z.boolean() })),
