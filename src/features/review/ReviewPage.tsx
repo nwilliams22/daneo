@@ -241,7 +241,7 @@ function MissedSections({ gapPool }: { gapPool: GapPool }) {
             </div>
             <Link
               to={s.drillTo}
-              className="rounded-full bg-teal px-3.5 py-1.5 text-xs font-bold text-on-accent transition-opacity hover:opacity-90"
+              className="inline-flex shrink-0 items-center justify-center rounded-full bg-teal px-3.5 py-1.5 text-xs font-bold text-on-accent transition-opacity hover:opacity-90"
             >
               {s.cta}
             </Link>

@@ -25,9 +25,9 @@ body {
 @media (max-width: 639px) {
   .desktop-header { display: none; }
   .keyboard-space { display: flex; }
-  /* Reserve bar clearance even when a WebView reports zero safe-area insets. */
+  /* Native Android content already excludes the status bar. */
   .app-main {
-    padding: max(32px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) calc(88px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) calc(88px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   }
   .phone-nav {
     display: grid;
@@ -74,4 +74,9 @@ body {
     padding-top: max(16px, env(safe-area-inset-top));
     padding-bottom: max(32px, env(safe-area-inset-bottom));
   }
+}
+
+/* A coarse primary pointer identifies touch-first devices, independent of width. */
+@media (pointer: coarse) {
+  .keyboard-hint { display: none; }
 }

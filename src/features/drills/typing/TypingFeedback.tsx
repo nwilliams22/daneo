@@ -162,7 +162,7 @@ export default function TypingFeedback({
         onClick={onNext}
         className="mt-3.5 w-full rounded-xl bg-teal py-3 text-sm font-bold text-on-accent"
       >
-        Next <span className="font-normal opacity-70">(Enter)</span>
+        Next <span className="keyboard-hint font-normal opacity-70">(Enter)</span>
       </button>
     </div>
   );

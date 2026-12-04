@@ -1,3 +1,4 @@
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { useEffect } from "react";
 import { useSettings } from "../state/settings";
 
@@ -11,6 +12,11 @@ export function useApplyTheme() {
     const apply = () => {
       const dark = theme === "dark" || (theme === "system" && mq.matches);
       document.documentElement.classList.toggle("dark", dark);
+      if (isTauri() && /Android/i.test(navigator.userAgent)) {
+        void invoke("set_system_theme", { dark }).catch((error: unknown) => {
+          console.error("Could not update Android system theme", error);
+        });
+      }
     };
     apply();
     mq.addEventListener("change", apply);

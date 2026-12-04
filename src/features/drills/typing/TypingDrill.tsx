@@ -208,7 +208,7 @@ function TypingSession({ pool, reviewIds }: { pool: Word[]; reviewIds?: Set<stri
             typed.length > 0 ? "bg-teal hover:opacity-90" : "bg-teal/35"
           }`}
         >
-          Check <span className="font-normal opacity-70">(Enter)</span>
+          Check <span className="keyboard-hint font-normal opacity-70">(Enter)</span>
         </button>
       ) : wrong ? (
         <TypingFeedback

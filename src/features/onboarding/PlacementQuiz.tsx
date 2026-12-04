@@ -143,7 +143,7 @@ export default function PlacementQuiz({
         )}
 
         <div className="mb-3 text-center text-[13px] text-muted">
-          {STAGE_PROMPT[q.stage]} <span className="text-xs">(keys 1–4)</span>
+          {STAGE_PROMPT[q.stage]} <span className="keyboard-hint text-xs">(keys 1–4)</span>
         </div>
 
         <QuizOptions

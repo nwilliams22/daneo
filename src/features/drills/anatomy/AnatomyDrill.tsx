@@ -319,7 +319,7 @@ function AnatomyDrill({
           </div>
           <div className="mt-0.5 mb-3.5 text-[12.5px] text-muted">
             Arrange the pieces in Korean order.{" "}
-            <span className="text-[11px]">(1–4 place · Backspace undo · Enter check)</span>
+            <span className="keyboard-hint text-[11px]">(1–4 place · Backspace undo · Enter check)</span>
           </div>
 
           {/* Answer slots */}
@@ -417,7 +417,7 @@ function AnatomyDrill({
                 onClick={() => goTo((si + 1) % pool.length)}
                 className="mt-3 block w-full rounded-xl bg-teal py-3 text-sm font-bold text-on-accent"
               >
-                Next sentence <span className="font-normal opacity-70">(Enter)</span>
+                Next sentence <span className="keyboard-hint font-normal opacity-70">(Enter)</span>
               </button>
             </div>
           )}

@@ -2047,3 +2047,14 @@ sideloads update in place; a renamed ID would create a separate app and data sto
 Content validation passed 16/16 and TypeScript/Vite passed. Signed APK build,
 update-install verification, emulator launcher screenshot and checksum delivery
 are tracked on the Android delivery task; those checks must pass before closure.
+
+### 2026-12-04 — Android system chrome and touch polish
+
+Reserve the native status-bar/cutout inset above the scrolling WebView and match
+system icon appearance and the inset background to the resolved app theme.
+Hide keyboard shortcut hints on coarse-pointer devices while preserving desktop
+hints. Centre Review recovery links in their touch targets. Clarify the paired
+family/home meaning and analogous grouped gap meanings so quiz options read as
+meanings rather than shorthand labels. The dedicated Android polish journey
+uses real taps, theme changes, scrolling and an earned review miss; runtime
+screenshots and verification results are recorded with the task.
