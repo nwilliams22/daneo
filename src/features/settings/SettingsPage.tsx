@@ -1,4 +1,5 @@
 import { androidTts, isAndroidTTS } from "../../audio/androidTts";
+import ReminderSettings from "./ReminderSettings";
 import { lazy, Suspense, useState } from "react";
 import PageHeader from "../../components/PageHeader";
 import { useSettings } from "../../state/settings";
@@ -21,7 +22,7 @@ function Row({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-3.5 last:border-b-0">
+    <div className="settings-row flex items-center justify-between gap-4 border-b border-line px-4 py-3.5 last:border-b-0">
       <div>
         <div className="text-sm font-semibold">{label}</div>
         {hint && <div className="mt-0.5 text-xs text-muted">{hint}</div>}
@@ -88,7 +89,7 @@ function AudioStatus() {
   if (isAndroidTTS()) return (
     <div className="max-w-64 text-xs leading-snug text-muted">
       <p>{status === "no-voice" ? "No Korean voice installed." : "Android speech is unavailable."}</p>
-      <p>Open Android text-to-speech settings, select your speech engine, and install its Korean voice data.</p>
+      <p>Settings → System → Languages → Text-to-speech output → Speech Services by Google → Install voice data → Korean</p>
       <button type="button" className="mt-2 rounded-xl bg-fill px-3 py-2" onClick={() => {
         setInstallError("");
         void androidTts.installVoice().catch(() => setInstallError("Open Android Settings and follow the steps above."));
@@ -110,7 +111,9 @@ export default function SettingsPage() {
 
   return (
     <div>
+      <a href="#/explore" className="phone-explore text-teal underline">Explore saved discoveries</a>
       <PageHeader eyebrow="단어 · Settings" title="Settings" />
+      <ReminderSettings />
 
       {/* Two columns on a wide window (BAD-281): how the app behaves on the
           left, what happens to your data on the right. */}

@@ -72,7 +72,7 @@ export default function VocabChecklist({ module }: { module: Module }) {
                 return (
                   <div
                     key={w.id}
-                    className={`flex w-full items-center gap-3 border-b border-line px-3 py-2 text-left transition-colors last:border-b-0 ${
+                    className={`vocab-word flex w-full items-center gap-3 border-b border-line px-3 py-2 text-left transition-colors last:border-b-0 ${
                       isKnown ? "bg-fill" : "bg-transparent hover:bg-fill"
                     }`}
                   >

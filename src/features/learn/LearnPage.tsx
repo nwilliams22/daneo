@@ -108,7 +108,7 @@ function ModuleRow({
   return (
     <Link
       to={`/learn/${module.id}`}
-      className={`flex items-center gap-3 border-b border-b-line border-l-2 py-2.5 pr-1 pl-3.5 transition-colors last:border-b-0 hover:bg-fill ${
+      className={`module-row flex items-center gap-3 border-b border-b-line border-l-2 py-2.5 pr-1 pl-3.5 transition-colors last:border-b-0 hover:bg-fill ${
         current ? "border-l-teal" : "border-l-transparent"
       }`}
     >

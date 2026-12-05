@@ -1925,6 +1925,209 @@ bytes so runtime verification can keep using the same build. The first source
 run is 43585688628. Acceptance is a fresh replacement-artifact download passing
 `sha256sum --check SHA256SUMS.txt` and byte comparison with the source installer.
 
+### 2026-12-03 — Android emulator verification lane
+
+Added a disposable-emulator runner, a dependency-free Node CDP driver, and an
+`android` push workflow using android-emulator-runner (new CI action supplies the
+hardware-accelerated Android test environment). The runner captures native
+screenshots, logcat, APK hash and DOM evidence with bounded waits and cleanup;
+AGENTS.md documents setup and custom journeys. A clearly labelled minimal Android
+WebView fixture proves infrastructure until the native scaffold lands; it does not
+count as Daneo feature acceptance. Shell/Node syntax, workflow YAML and fixture APK
+build passed locally. CI evidence and actual Daneo first-screen acceptance remain
+tracked on the Android emulator verification task.
+
+### 2026-12-03 — Android build scaffold
+
+Added the generated Tauri Android project and `npm run android:build` for debug
+APKs covering arm64 phones and x86_64 emulators. Setup and fresh-checkout commands
+are in `reference/android-build.md`. The Android target excludes the experimental
+local model runtime and its dependencies, command registration and startup;
+desktop registration remains unchanged. Build outputs and signing keys stay out
+of git. Mobile feature acceptance and release signing remain separate work.
+
+Local frontend gates: `npm test` passes 39 files / 438 tests; `npx tsc -b` passes.
+The Linux packaging attempt reaches native compilation but this environment lacks
+`gobject-2.0` and WebKitGTK development packages, so local packaging is unverified.
+APK and CI evidence is recorded with the build task after verification.
+
+### Android lane verification follow-up
+
+Lane verification follow-up: `npm test -- --maxWorkers=2` passed 39 files / 438
+tests; `npm run validate:content` passed 16 tests. The real API 35 emulator fixture
+journey passed in CI run 47172591584 (8b5eb27), with native screenshot, CDP DOM
+snapshot and logcat downloaded and inspected. The first SDK setup attempt exposed
+an obsolete `tools` package default; setting `packages: platform-tools` fixed it.
+Two Python failure-path checks also pass (reject physical devices, preserve install
+failure evidence without stopping a CI-owned emulator). Daneo acceptance still
+requires the scaffold APK; the fixture is not a substitute.
+
+The scaffold has now landed; removed the temporary fixture and its automatic
+fallback so the workflow requires the real Daneo APK on every subsequent run.
+
+The first Daneo emulator launch rendered onboarding correctly (run 47173137836).
+Its assertion was not verified because `innerText` includes the CSS uppercase
+transformation; corrected the expected heading to the observed uppercase text.
+The saved screenshot and DOM showed the app working, not a product failure.
+
+### 2026-12-03 — Android phone layout and input
+
+Added phone-only bottom navigation, safe-area spacing and 44px controls below
+640px, wrapping each 2-beolsik row to preserve key order on a 360px portrait
+screen. Added a Space tap control, kept typing displays non-editable, suppressed
+the Android system-IME warning, and left editable fields/composition alone.
+The Android CI journey now exercises onboarding, Learn, two learned words typed
+with real taps, Review, Stats, Settings and hardware Back at 360dp. Local tests:
+438/438 passed before the focused Android regression test; TypeScript passed.
+Emulator evidence and screenshot review remain the completion gate.
+
+### 2026-12-03 — Android daily practice reminders (implementation)
+
+Added an opt-in reminder prompt after placement and a separate Settings control,
+with a local time picker. An Android-only Kotlin scheduler stores seven one-shot
+alarms, skips any day with a drill answer, refreshes from FSRS due dates, and
+restores pending alarms on reboot or APK replacement. It uses inexact
+`setAndAllowWhileIdle`, with no exact-alarm permission. Notification taps open
+Today, including a cold launch. Permission denial leaves the switch off and
+explains Android's notification settings. No dependency or backup schema change;
+the native preference is per-device. Desktop scheduling is not enabled.
+Validation: `npm test` 40 files / 445 tests passed, including seven schedule tests;
+`npx tsc -b` passed. Real APK cases (delivery/tap, answer cancellation, reboot,
+denial) are exercised by `scripts/android-reminders-journey.mjs` in the dedicated
+Android practice reminders workflow; emulator evidence is required before closure.
+
+The phone APK journey passed all screen, input and Back checks. Its round-end
+snapshot also exposed an existing typing reset bug when the next round starts
+with the same word. The composer now clears on the answered-to-ready transition;
+a one-word-pool regression test proves the next Check button is disabled until a
+fresh answer is typed. Focused typing suites pass 10 tests and `npx tsc -b` passes.
+The final journey also asserts 100% accuracy and an empty next-round composer.
+
+## 2026-12-03 — Android speech, storage and backup transport
+
+- Added Android Korean TextToSpeech discovery/playback/cancellation and a visible missing-voice retry state. Desktop speech remains on speechSynthesis.
+- Android backup export uses the system create-document picker and ContentResolver; completion follows the UTF-8 write, and cancellation is distinct from success. Desktop JSON schema is unchanged.
+- Request persistent IndexedDB storage without treating denial or an absent API as a fatal error.
+- Native emulator journey records WebView speech support, restart/reinstall retention and SAF export/cancellation. The verification gate requires real Korean playback and unchanged desktop-backup import as well as restart/reinstall retention; screenshots and logs are retained with the task evidence.
+- Checks: existing `npm test` 452/452; focused speech/persistence/backup transport tests 8/8; `npx tsc -b` passed. Debug x86_64 APK built successfully. Runtime verification uses `.github/workflows/android-native.yml`.
+
+### 2026-12-03 — Local KVM Android emulator
+
+Installed Android Emulator 37.3.10 and `system-images;android-35;google_apis;x86_64`
+revision 9 in `/opt/android-sdk`; created `daneo-qa-api35` (Pixel 2). Documented
+`ANDROID_AVD_HOME` for the command-line tools' XDG AVD location and host device
+access. Enabled verbose emulator logs so the local journey records its actual
+CPU acceleration backend.
+
+`emulator -accel-check` reports KVM version 12 usable. A real debug APK built
+from Android source `b37c7d4` with `npm run tauri -- android build --debug --apk
+--target x86_64` passed `scripts/android-journey.sh`: boot 80.274 seconds, total
+journey 120 seconds, exit 0, onboarding text verified at 412×732 CSS pixels and
+screenshot visually checked. The emulator log records CPU acceleration working,
+KVM usable and QEMU `-enable-kvm`. `bash -n scripts/android-journey.sh` and both
+`python3 tests/android/test-journey-runner.py` tests pass. Emulator and the adb
+server started for this run were stopped. Next: use this local AVD for Android
+feature verification alongside CI.
+
+### 2026-12-03 — Android release signing
+
+Added Gradle release signing from an external properties file, documented key
+custody and the release build command, and added sideload/backup instructions in
+`reference/android/install.txt`. Signing material remains outside git; existing
+ignore rules cover keystores and properties. The release key is RSA 4096 with
+25-year validity. Content validation passed 16/16 and the frontend typecheck/build
+passed. Release APK signature and clean emulator onboarding evidence belong to
+the Android delivery task before distribution; password storage awaits approval
+of the two company secret proposals. Next: verify the built APK and attach the
+APK, checksum, install instructions and emulator evidence to the Android plan.
+
+### 2026-12-04 — Android launcher branding
+
+Regenerated all five Android launcher densities from the desktop
+`src-tauri/icons/icon.png`, added adaptive launcher resources and selected the
+round icon in the manifest. The generation procedure is in
+`reference/android-build.md`. Retained `app.daneo.desktop` so existing signed
+sideloads update in place; a renamed ID would create a separate app and data store.
+Content validation passed 16/16 and TypeScript/Vite passed. Signed APK build,
+update-install verification, emulator launcher screenshot and checksum delivery
+are tracked on the Android delivery task; those checks must pass before closure.
+
+### 2026-12-04 — Android system chrome and touch polish
+
+Reserve the native status-bar/cutout inset above the scrolling WebView and match
+system icon appearance and the inset background to the resolved app theme.
+Hide keyboard shortcut hints on coarse-pointer devices while preserving desktop
+hints. Centre Review recovery links in their touch targets. Clarify the paired
+family/home meaning and analogous grouped gap meanings so quiz options read as
+meanings rather than shorthand labels. The dedicated Android polish journey
+uses real taps, theme changes, scrolling and an earned review miss; runtime
+screenshots and verification results are recorded with the task.
+
+### 2026-12-04 — Android Korean speech discovery and voice help
+
+- Keep engine initialization failures distinct from missing Korean voice data;
+  select an installed Korean voice after initialization and recheck before playback.
+- Preserve the first play tap while discovery is pending, with cancellation on stop.
+- Use compact retry speaker icons and Android-specific voice installation help.
+- Added a real-interface Android TTS journey and five focused store regressions.
+- Validation: `npm test` passed 458 tests before the final cancellation regression;
+  the focused audio suite then passed all five tests. Real-emulator results are
+  recorded with the task evidence after APK verification.
+- Cold-start emulator reproduction found Google TTS can complete its init callback
+  before the Korean catalog is usable. Added a bounded five-second catalog recheck
+  before resolving initial status; unavailable engines remain retryable.
+
+Verification: committed snapshot `55997f9` passed `npm test -- --maxWorkers=1`
+(43 files / 456 tests), content validation (16/16), and TypeScript/Vite build.
+The exact CI APK passed the real API 35 phone journey: light/dark theme changes,
+scrolled Today/Settings/Learn, quiz hints hidden and an earned-miss Review CTA
+centred. The CI AppImage was exercised through onboarding and a quiz in Xvfb;
+number-key and Enter hints remain visible. This host required its Wayland client
+library for Mesa compatibility when launching the AppImage. Screenshots, hashes
+and journey logs are attached to the task. The phone-polish journey now runs in
+the Android workflow as a regression gate.
+- Real API35 emulator: fresh install with Google Korean pack played the first tap
+  (`init success=true` → `ko-KR available=true` → utterance start/finish). Captured
+  Learn, Typing, Literal-vs-Real and Settings; compact icons replace row warnings.
+  Engine-disabled run verifies Android help and the system voice-installer action.
+  The journey accounts for the WebView visual viewport offset when tapping.
+
+### Android reminder reset (2026-12-04)
+- Reset all progress disables native reminders through the serialized reminder
+  queue before clearing learner data. Cancellation errors leave progress intact.
+- Reset also clears the native onboarding choice; stale receiver deliveries read
+  current opt-in state and log when reminders are disabled.
+- Settings explains hour-or-longer inexact delivery under Android restrictions.
+- Focused reset/reminder tests: 13 passed; `npx tsc -b` passed. The Android reset
+  journey records alarms before/after reset, Not now, and a stale receiver event.
+
+### 2026-12-04 — Literal-vs-Real phone viewport
+
+Browse card headings now wrap Korean/audio and romanization onto separate lines
+when needed; romanization can shrink and break instead of expanding the page.
+The Android viewport journey checks all three categories and an expanded card,
+then taps each of the six bottom destinations from browse in light and dark.
+It compares document/inner widths and navigation bounds with visualViewport,
+so Android layout-viewport expansion cannot masquerade as a passing width check.
+The emulator workflow runs this regression at 360px. Frontend build (including
+16 content checks and TypeScript), 16 gap lookup tests, and lint pass (existing
+lint warnings remain). Real APK measurements and independent QA are tracked on
+BAD-584 before closure.
+- Real API 35 emulator acceptance passed using the CI APK for `50fe683`:
+  7 active alarms before reset, 0 after reset, 0 after Not now, 0 after a stale
+  broadcast; receiver logged reminders disabled and no notification appeared.
+  Android retains cancelled-alarm history in dumpsys, so the journey checks
+  standalone active tag lines and preserves complete raw dumps for review.
+
+### 2026-12-04 — Android replacement APK notification branding
+
+- Replace the system bell with a white-on-transparent 단 vector for reminder
+  status icons. Expanded reminders reuse the full-colour launcher tile and jade
+  accent. The release keeps the existing application ID and signing key so the
+  phone-QA replacement can update installed copies without resetting progress.
+- Verification: release APK build, matching-certificate check, emulator upgrade
+  with retained learner data, and notification shade/status-bar inspection are
+  recorded with the replacement artifact on BAD-583 and BAD-569.
 ### 2026-12-04 — Lesson engine and first playable lesson screen
 
 Added deterministic, authored-order lesson splitting (37 words → 6 lessons;
@@ -1941,6 +2144,12 @@ and backup tests passed 32/32; the screen journey passed 1/1 (miss, reload,
 typing, completion); content validation passed 16/16. Real Linux and Android
 app verification and commit CI remain outstanding. Android currently lives on
 a separate branch; its integration path needs a recorded decision.
+
+### 2026-12-04 — Lessons Android integration
+
+Merged the shared lesson engine into the Android line, retaining persistent
+storage and the platform-specific app shell. TypeScript passed; the full suite
+passed 45 files / 468 tests. APK lesson acceptance is recorded with the task.
 
 ### 2026-12-04 — lesson journey CI synchronization
 
@@ -1972,6 +2181,11 @@ the existing +50 XP award. Focused tests cover upgrade preservation, pass/fail
 checks, path gating and the rendered check flow. Real Linux/Android verification
 and CI results are tracked with the implementation task before closure.
 
+### 2026-12-04 — Android lesson evidence capture
+
+- Wait for WebView font/frame painting and a visible vocabulary row before native screenshots; DOM insertion alone could capture a blank Word list.
+- `node --check scripts/android-lesson-path-journey.mjs`, `npx tsc -b`, and `git diff --check` pass. Real emulator capture verification remains in CI.
+
 ## 2026-12-04 — Lesson rewards and daily goal
 
 Added Today continuation and the local-day XP ring, a saved daily-goal choice, header XP, reduced-motion-aware finish celebration, and hard replay of every lesson word. Unavailable speech falls back to typing, not a reading-choice question. Replay completion preserves the highest stars and records an idempotent XP bonus. Lesson finishes join study-day activity. Focused persistence and shared-screen checks cover replay, duplicate completion, backup round-trip and count-up. Real Linux and Android journeys earned 140 XP/two stars and then 180 XP/three stars, and confirmed Today advances to Lesson 2. Linux WebKit exposed a low-contrast native goal picker; replaced it with themed 48px buttons. Final build acceptance and CI are recorded on the implementation task. No dependencies added.
@@ -1993,3 +2207,12 @@ Backup validation accepts zero attempts for migrated completion. The unchanged
 legacy fixture, partial lessons, preservation and migrated export/import round-trip
 are covered by focused tests (16/16 passed). Content validation passed 16/16.
 Delivered-build Linux import evidence and CI are required before acceptance.
+
+### 2026-12-05 — Merge Android fixes with lessons
+
+Merged the Android branch into main while preserving transactional legacy backup
+lesson migration. Android uses only the app-native speech plugin, including voice
+catalog refresh and installer help; the duplicate speech crate is removed. Kept
+the desktop speech/cancellation and missing-Korean-voice regression tests from
+main. Local checks pass: 481 tests, 16 content checks, and TypeScript build.
+Signed APK and emulator smoke evidence are recorded with the delivery task.

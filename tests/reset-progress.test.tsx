@@ -4,6 +4,8 @@ import "./support/dom-storage";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { invoke, isTauri } from "@tauri-apps/api/core";
+import { refreshReminders, useReminders } from "../src/features/reminders/service";
 import type { Table } from "dexie";
 import { db } from "../src/db/db";
 import { clearAllProgress, progressCounts } from "../src/db/repo";
@@ -19,6 +21,8 @@ import {
 
 // BAD-280: Settings must be able to wipe this device's learner clean, with a
 // backup offered first and no single misclick doing it.
+
+vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => false) }));
 
 vi.mock("../src/audio/useKoreanTTS", () => ({
   useKoreanTTS: () => ({ status: "unsupported", speak: vi.fn(), stop: vi.fn() }),
@@ -79,6 +83,8 @@ async function click(label: string) {
 }
 
 beforeEach(async () => {
+  vi.resetAllMocks();
+  vi.unstubAllGlobals();
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   await clearAllProgress();
   useSettings.getState().resetSettings();
@@ -180,4 +186,43 @@ it("offers the reset from the Settings page, under Backup", async () => {
   expect(text).toContain("Backup");
   expect(text).toContain("Reset all progress");
   expect(text.indexOf("Backup")).toBeLessThan(text.indexOf("Reset all progress"));
+});
+
+function androidReminders() {
+  vi.mocked(isTauri).mockReturnValue(true);
+  vi.stubGlobal("navigator", { userAgent: "Android" });
+  let status = { enabled: true, asked: true, time: "20:00", allowed: true, tapped: false };
+  vi.mocked(invoke).mockImplementation(async (command, args) => {
+    if (command === "reminder_configure") {
+      expect(await db.knownWords.count()).toBe(1);
+      status = { ...status, ...args };
+    }
+    return status;
+  });
+}
+
+it("disables native reminders before wiping progress and serializes queued refreshes", async () => {
+  await db.knownWords.put({ wordId: "w_mul", learnedAt: 1 });
+  androidReminders();
+  const previousRefresh = refreshReminders();
+  const reset = resetAllProgress();
+  const nextRefresh = refreshReminders();
+  await Promise.all([previousRefresh, reset, nextRefresh]);
+  expect(invoke).toHaveBeenCalledWith("reminder_configure", {
+    enabled: false, time: "19:00", asked: false,
+  });
+  expect(useReminders.getState().status).toMatchObject({ enabled: false, asked: false });
+  const syncCalls = vi.mocked(invoke).mock.calls.filter(([command]) => command === "reminder_sync");
+  expect(syncCalls.at(-1)?.[1]).toMatchObject({ reminders: [] });
+  expect(await db.knownWords.count()).toBe(0);
+});
+
+it("does not wipe progress or onboarding if native cancellation fails", async () => {
+  await db.knownWords.put({ wordId: "w_mul", learnedAt: 1 });
+  useSettings.getState().completeOnboarding({ hangulDone: true, romanizationVisible: false });
+  androidReminders();
+  vi.mocked(invoke).mockRejectedValueOnce(new Error("native cancellation failed"));
+  await expect(resetAllProgress()).rejects.toThrow("native cancellation failed");
+  expect(await db.knownWords.count()).toBe(1);
+  expect(useSettings.getState().onboardingDone).toBe(true);
 });

@@ -104,7 +104,7 @@ export default function RoleLabelQuestion({
         <div className="mt-1.5 text-[12.5px] text-muted">
           Tap a piece, then its role. Leave time words, adverbs, and linking
           clauses alone.{" "}
-          <span className="text-[11px]">
+          <span className="keyboard-hint text-[11px]">
             (Space next piece · 1–4 role · Backspace clear · Enter check)
           </span>
         </div>
@@ -201,7 +201,7 @@ export default function RoleLabelQuestion({
             labels.size > 0 ? "bg-teal hover:opacity-90" : "bg-teal/35"
           }`}
         >
-          Check labels <span className="font-normal opacity-70">(Enter)</span>
+          Check labels <span className="keyboard-hint font-normal opacity-70">(Enter)</span>
         </button>
       ) : (
         <div className="mt-3.5 border-t border-line pt-3">

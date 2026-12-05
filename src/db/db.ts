@@ -1,3 +1,7 @@
+import { requestPersistentStorage } from "./persistence";
+
+void requestPersistentStorage();
+
 import { migrateLegacyLessonProgress } from "./migrateLegacyLessonProgress";
 import type { LessonRun, LessonProgress, XpEvent } from "../lib/lessons";
 import Dexie, { type EntityTable, type Table } from "dexie";

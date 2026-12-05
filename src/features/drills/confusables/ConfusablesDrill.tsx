@@ -216,7 +216,7 @@ function ConfusablesDrill({
           <div className="mb-3 text-center text-[13px] text-muted">
             This letter is{" "}
             <span className="text-base font-bold text-ink">{tf.sound}</span> —
-            true or false? <span className="text-xs">(keys 1–2)</span>
+            true or false? <span className="keyboard-hint text-xs">(keys 1–2)</span>
           </div>
           {said === null ? (
             <div className="flex gap-2.5">
@@ -262,7 +262,7 @@ function ConfusablesDrill({
                 onClick={nextCard}
                 className="mt-4 w-full rounded-xl bg-teal py-3 text-sm font-bold text-on-accent"
               >
-                Next <span className="font-normal opacity-70">(Enter)</span>
+                Next <span className="keyboard-hint font-normal opacity-70">(Enter)</span>
               </button>
             </div>
           )}
@@ -273,7 +273,7 @@ function ConfusablesDrill({
         <div>
           <div className="mb-3 text-center text-[13px] text-muted">
             Which sound is this?{" "}
-            <span className="text-xs">(keys 1–4)</span>
+            <span className="keyboard-hint text-xs">(keys 1–4)</span>
           </div>
           <QuizOptions
             options={options.map((o) => ({ id: o.id, label: o.r }))}
@@ -307,7 +307,7 @@ function ConfusablesDrill({
                 onClick={engine.advance}
                 className="mt-3.5 w-full rounded-xl bg-teal py-3 text-sm font-bold text-on-accent"
               >
-                Next <span className="font-normal opacity-70">(Enter)</span>
+                Next <span className="keyboard-hint font-normal opacity-70">(Enter)</span>
               </button>
             </div>
           )}

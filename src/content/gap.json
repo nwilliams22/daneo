@@ -23,7 +23,7 @@
     "ko": "우리 엄마 / 우리 집",
     "rom": "uri eomma / uri jip",
     "lit": "our mom / our house",
-    "real": "my mom / my house",
+    "real": "My own family or home, referred to as ‘ours’.",
     "note": "Koreans say 'our' for things tied to a shared group — family, home, country, company — even when speaking only for themselves. Saying 내 엄마 ('my mom') sounds oddly possessive."
   },
   {
@@ -266,7 +266,7 @@
     "ko": "여기 · 거기 · 저기",
     "rom": "yeogi · geogi · jeogi",
     "lit": "here / there / over there",
-    "real": "near me / near YOU / far from us both",
+    "real": "Here by me, there by you, or over there away from us both.",
     "note": "English splits space two ways; Korean splits it three: 여기 is by the speaker, 거기 is by the listener, 저기 is away from both. That's why 거기 is also 'there (where you are)' on the phone — and why pointing across the room is always 저기."
   },
   {
@@ -311,7 +311,7 @@
     "ko": "맛있다 · 재미있다 · 문제없다",
     "rom": "masitda · jaemiitda · munjeeopda",
     "lit": "taste-exists · fun-exists · problem-not-exists",
-    "real": "the 있다/없다 adjective factory",
+    "real": "Delicious, interesting, or problem-free: qualities expressed as having or lacking something.",
     "note": "Korean mass-produces adjectives by declaring existence: taste exists (delicious), fun exists (interesting), problem doesn't exist (no problem), 멋있다 — style exists (cool). Learn 있다/없다 once and whole families of words assemble themselves."
   },
   {
@@ -572,7 +572,7 @@
     "ko": "음치 / 몸치 / 길치",
     "rom": "eumchi / momchi / gilchi",
     "lit": "sound-fool / body-fool / road-fool",
-    "real": "hopeless at singing / dancing / directions",
+    "real": "Someone who is tone-deaf, a clumsy dancer, or bad with directions.",
     "note": "The -치 suffix names cheerful incompetence: tone-deaf, dance-clumsy, direction-blind (M14's 몸 and M12's 길 doing the describing). Declaring 저 음치예요 before the 노래방 mic is self-defense, tradition, and usually a lie told by the best singer in the room."
   },
   {

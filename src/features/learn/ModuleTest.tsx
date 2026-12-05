@@ -261,7 +261,7 @@ function TestRun({ module }: { module: Module }) {
                 {q.item.rom && <Rom text={q.item.rom} className="mt-0.5 block" />}
                 <div className="mt-2.5 mb-3.5 text-[12.5px] text-muted">
                   What does it mean?{" "}
-                  <span className="text-[11px]">(keys 1–4)</span>
+                  <span className="keyboard-hint text-[11px]">(keys 1–4)</span>
                 </div>
               </div>
             }

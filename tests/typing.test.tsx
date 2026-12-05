@@ -111,3 +111,46 @@ it("scores a clipboard-pasted answer in the standalone typing drill", async () =
     expect(results[0]?.correct).toBe(true);
   });
 });
+
+
+it("keeps Android composition quiet and accepts a tapped Korean answer", async () => {
+  const ua = vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 Android");
+  try {
+    await act(async () => { await db.knownWords.put({ wordId: "w_jeo", learnedAt: 1 }); });
+    await mount();
+    await waitForText("Type the Korean");
+    await act(async () => {
+      window.dispatchEvent(new CompositionEvent("compositionstart"));
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Process" }));
+    });
+    expect(container.textContent).not.toContain("system Korean keyboard seems active");
+    expect(container.querySelector("input, textarea, [contenteditable]")).toBeNull();
+    for (const key of ["ㅈ", "ㅓ"]) {
+      const button = [...container.querySelectorAll("button")].find(b => b.textContent === key)!;
+      await act(async () => button.click());
+    }
+    const submit = [...container.querySelectorAll("button")].find(b => b.textContent?.startsWith("Check"))!;
+    await act(async () => submit.click());
+    await waitForText("of 1 correct · 100%");
+  } finally { ua.mockRestore(); }
+});
+
+
+it("clears the answer when a one-word pool starts its next round", async () => {
+  await act(async () => { await db.knownWords.put({ wordId: "w_jeo", learnedAt: 1 }); });
+  await mount();
+  await waitForText("Type the Korean");
+  for (const code of keys["저"]) {
+    await act(async () => window.dispatchEvent(new KeyboardEvent("keydown", { code })));
+  }
+  await act(async () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" })));
+  await waitForText("Correct!");
+  await vi.waitFor(async () => {
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 50)); });
+    const check = [...container.querySelectorAll("button")].find(b => b.textContent?.startsWith("Check"));
+    expect(check).toBeDefined();
+    expect(check!.disabled).toBe(true);
+    expect(container.querySelector(".tracking-wide")?.textContent).toBe("");
+    expect(container.textContent).toContain("of 1 correct · 100%");
+  }, { timeout: 2000 });
+});

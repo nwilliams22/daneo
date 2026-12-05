@@ -1,7 +1,11 @@
+#[cfg(not(target_os = "android"))]
 use std::{fs::File, io::Write, path::Path};
+#[cfg(not(target_os = "android"))]
 use tauri::Manager;
+#[cfg(not(target_os = "android"))]
 use tauri_plugin_dialog::DialogExt;
 
+#[cfg(not(target_os = "android"))]
 fn write_backup(path: &Path, text: &str) -> std::io::Result<()> {
     let mut file = File::create(path)?;
     file.write_all(text.as_bytes())?;
@@ -10,6 +14,7 @@ fn write_backup(path: &Path, text: &str) -> std::io::Result<()> {
 
 /// Only the native picker chooses the destination; callers cannot write an
 /// arbitrary path. None means the user cancelled, not a successful save.
+#[cfg(not(target_os = "android"))]
 #[tauri::command]
 pub async fn export_backup(
     app: tauri::AppHandle,
@@ -38,7 +43,7 @@ pub async fn export_backup(
     .map_err(|e| e.to_string())?
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(target_os = "android")))]
 mod tests {
     use super::*;
 
@@ -54,4 +59,26 @@ mod tests {
         assert!(write_backup(&root.join("missing/backup.json"), text).is_err());
         std::fs::remove_dir_all(root).unwrap();
     }
+}
+
+#[cfg(target_os = "android")]
+#[tauri::command]
+pub async fn export_backup(
+    state: tauri::State<'_, crate::android_native::AndroidNative<tauri::Wry>>,
+    text: String,
+    filename: String,
+) -> Result<Option<String>, String> {
+    #[derive(serde::Deserialize)]
+    struct Saved {
+        path: Option<String>,
+    }
+    state
+        .0
+        .run_mobile_plugin_async::<Saved>(
+            "exportBackup",
+            serde_json::json!({"text": text, "filename": filename}),
+        )
+        .await
+        .map(|result| result.path)
+        .map_err(|e| e.to_string())
 }

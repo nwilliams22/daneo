@@ -1,0 +1,75 @@
+name: Android practice reminders
+on:
+  push:
+    branches: [android]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-reminders-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  journey:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-linux-android
+      - name: Install Android build tools
+        run: |
+          sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.2.12479018'
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - run: npm ci
+      - name: Runner failure-path checks
+        run: |
+          bash -n scripts/android-journey.sh
+          node --check scripts/android-journey.mjs
+          python3 tests/android/test-journey-runner.py
+      - name: Build debug APK
+        run: |
+          mkdir -p android-evidence
+          echo 'Daneo debug APK' > android-evidence/build-kind.txt
+          npm run tauri -- android build --debug --apk --target x86_64
+          mapfile -t apks < <(find src-tauri/gen/android/app/build/outputs/apk -name '*debug*.apk' -type f)
+          test "${#apks[@]}" = 1
+          cp "${apks[0]}" android-evidence/daneo-debug.apk
+      - name: Enable KVM on the disposable CI runner
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run reminder cases a–d
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-port: 5554
+          emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -camera-back none
+          disable-animations: true
+          script: |
+            adb shell wm size 720x1600
+            adb shell wm density 320
+            ANDROID_SERIAL=emulator-5554 ANDROID_JOURNEY_MODULE=scripts/android-reminders-journey.mjs ANDROID_REMINDER_APK="$PWD/android-evidence/daneo-debug.apk" bash scripts/android-journey.sh android-evidence/daneo-debug.apk android-evidence
+      - name: Upload APK, screen and logs (including failures)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-reminders-${{ github.sha }}
+          path: android-evidence/
+          if-no-files-found: warn
+          retention-days: 30

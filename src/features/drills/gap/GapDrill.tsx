@@ -34,12 +34,12 @@ function BrowseCard({ item }: { item: GapItem }) {
       onClick={() => setOpen(!open)}
       className={`w-full rounded-panel border-l-[3px] bg-card px-4 py-3.5 text-left shadow-panel transition-shadow hover:shadow-lift ${cat.border}`}
     >
-      <div className="flex items-baseline justify-between gap-2.5">
-        <span className="flex items-center gap-1 font-korean text-[20px] font-semibold">
+      <div className="flex flex-wrap items-baseline justify-between gap-2.5">
+        <span className="flex min-w-0 max-w-full items-center gap-1 font-korean text-[20px] font-semibold">
           {item.ko}
           <AudioButton text={item.ko} />
         </span>
-        <Rom text={item.rom} className="shrink-0" />
+        <Rom text={item.rom} className="min-w-0 wrap-anywhere" />
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px]">
         <span
@@ -210,7 +210,7 @@ function GapDrill({
               </div>
               <div className="mt-2.5 mb-3.5 text-[12.5px] text-muted">
                 …but what does it really mean?{" "}
-                <span className="text-[11px]">(keys 1–4)</span>
+                <span className="keyboard-hint text-[11px]">(keys 1–4)</span>
               </div>
             </div>
             <QuizOptions
@@ -252,7 +252,7 @@ function GapDrill({
                   onClick={engine.advance}
                   className="mt-3.5 w-full rounded-xl bg-teal py-3 text-sm font-bold text-on-accent"
                 >
-                  Next <span className="font-normal opacity-70">(Enter)</span>
+                  Next <span className="keyboard-hint font-normal opacity-70">(Enter)</span>
                 </button>
               </div>
             )}

@@ -32,7 +32,7 @@ export function NextButton({
       onClick={onClick}
       className="mt-3.5 w-full rounded-xl bg-teal py-3 text-sm font-bold text-on-accent"
     >
-      {label} <span className="font-normal opacity-70">(Enter)</span>
+      {label} <span className="keyboard-hint font-normal opacity-70">(Enter)</span>
     </button>
   );
 }
@@ -171,6 +171,7 @@ export function TypingQuestion({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target instanceof Element && e.target.closest("input, textarea, [contenteditable]")) return;
       if (e.key === "Enter") {
         e.preventDefault();
         if (answered !== null) onNext();
@@ -249,7 +250,7 @@ export function TypingQuestion({
             typed.length > 0 ? "bg-teal hover:opacity-90" : "bg-teal/35"
           }`}
         >
-          Check <span className="font-normal opacity-70">(Enter)</span>
+          Check <span className="keyboard-hint font-normal opacity-70">(Enter)</span>
         </button>
       ) : answered ? (
         <div className="mt-3.5 text-center">
@@ -270,6 +271,7 @@ export function TypingQuestion({
         onShift={setShift}
         onJamo={(j) => dispatch({ type: "jamo", jamo: j })}
         onBackspace={() => dispatch({ type: "backspace" })}
+        onSpace={() => dispatch({ type: "space" })}
         disabled={answered !== null}
       />
     </div>
@@ -301,7 +303,7 @@ export function WordMeaningQuestion({
           </div>
           <Rom text={word.rom} className="mt-0.5 block" />
           <div className="mt-2.5 mb-3.5 text-[12.5px] text-muted">
-            What does it mean? <span className="text-[11px]">(keys 1–4)</span>
+            What does it mean? <span className="keyboard-hint text-[11px]">(keys 1–4)</span>
           </div>
         </div>
       }

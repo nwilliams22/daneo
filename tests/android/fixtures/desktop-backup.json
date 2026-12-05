@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "exportedAt": 1796329236185,
+  "settings": {
+    "romanizationVisible": true,
+    "theme": "system",
+    "audioEnabled": true,
+    "speechRate": 0.9,
+    "onboardingDone": true,
+    "hangulDone": false
+  },
+  "tables": {
+    "knownWords": [
+      {
+        "wordId": "w_chingu",
+        "learnedAt": 1796329216281
+      },
+      {
+        "wordId": "w_jeo",
+        "learnedAt": 1796329216108
+      },
+      {
+        "wordId": "w_na",
+        "learnedAt": 1796329216174
+      }
+    ],
+    "drillResults": [],
+    "srsCards": [],
+    "savedTranslations": [],
+    "moduleTests": []
+  }
+}

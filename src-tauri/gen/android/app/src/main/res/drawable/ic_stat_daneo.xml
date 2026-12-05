@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher’s 단 glyph, without its opaque tile or decorative underline. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M3,3.6 H12 V6 H5.8 V11.1 C8.5,11.1 10.7,11 13.5,10.5 L13.8,12.8 C10.7,13.4 7.1,13.5 3,13.5 Z M15,2 H17.9 V7.5 H20.6 V10 H17.9 V16.8 H15 Z M5.1,15.2 H8 V19.7 H18.6 V22 H5.1 Z" />
+</vector>

@@ -19,7 +19,8 @@
     "ring2:plan": "tsx scripts/ring2-plan.ts",
     "ring3:plan": "tsx scripts/ring2-plan.ts -- --ring 3",
     "visual:pass": "node scripts/visual-pass.mjs",
-    "lint:lang": "python3 reference/authoring/lint_language.py --shipped"
+    "lint:lang": "python3 reference/authoring/lint_language.py --shipped",
+    "android:build": "bash scripts/android-build.sh"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.115.0",
