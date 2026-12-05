@@ -20,6 +20,14 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Lesson "sign" lettering (BAD-609): heavy block Gothic, as on shop signs.
+   Unlayered, so its weight wins over a font-semibold utility on the same tile. */
+.font-sign {
+  font-family: var(--font-korean);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
 .phone-nav, .phone-explore, .keyboard-space { display: none; }
 
 @media (max-width: 639px) {

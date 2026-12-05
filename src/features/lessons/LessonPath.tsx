@@ -9,8 +9,8 @@ import { buildLessonCheck, splitLessons, type Lesson } from "../../lib/lessons";
 import type { Module } from "../../types";
 import { WordStep } from "./LessonPage";
 
-function LessonCheck({ lesson, onClose }: { lesson: Lesson; onClose: () => void }) {
-  const [steps] = useState(() => buildLessonCheck(lesson, wordById));
+function LessonCheck({ lesson, known, onClose }: { lesson: Lesson; known: Set<string>; onClose: () => void }) {
+  const [steps] = useState(() => buildLessonCheck(lesson, wordById, known));
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<boolean[]>([]);
   const [busy, setBusy] = useState(false);
@@ -46,10 +46,11 @@ function LessonCheck({ lesson, onClose }: { lesson: Lesson; onClose: () => void 
 
 export default function LessonPath({ module }: { module: Module }) {
   const progress = useLiveQuery(() => db.lessonProgress.where("moduleId").equals(module.id).toArray(), [module.id]);
+  const knownRows = useLiveQuery(() => db.knownWords.toArray(), []);
   const [checking, setChecking] = useState<Lesson>();
   const lessons = splitLessons(module);
-  if (!progress) return <p role="status">Loading lessons…</p>;
-  if (checking) return <LessonCheck key={checking.id} lesson={checking} onClose={() => setChecking(undefined)} />;
+  if (!progress || !knownRows) return <p role="status">Loading lessons…</p>;
+  if (checking) return <LessonCheck key={checking.id} lesson={checking} known={new Set(knownRows.map(r => r.wordId))} onClose={() => setChecking(undefined)} />;
   const current = lessons.findIndex(lesson => !progress.some(p => p.lessonId === lesson.id));
   return <ol aria-label="Lesson path" className="my-5 ml-3 border-l-2 border-line">
     {lessons.map((lesson, i) => {

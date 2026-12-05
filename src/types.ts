@@ -200,14 +200,19 @@ export type LessonPhase = "Meet" | "Recognise" | "Recall" | "Build" | "Use it" |
 export interface LessonStep {
   id: string;
   phase: LessonPhase;
-  kind: "meet" | "meaning" | "listenMeaning" | "pick" | "listenPick" | "typing" | "role" | "pairs" | "tiles" | "confusable";
+  kind: "meet" | "meaning" | "listenMeaning" | "pick" | "listenPick" | "typing" | "role" | "pairs" | "tiles" | "jamo" | "confusable";
   itemId: string;
   optionIds: string[];
   glyphId?: string;
   glyphOptionIds?: string[];
   tileDistractors?: string[];
-  face?: FontFace;
+  /** Lettering style for the step's Korean. Absent means the default Gothic. */
+  face?: LessonFace;
+  /** Pairs only: the Korean tiles drawn in `face` (words already practised). */
+  faceWordIds?: string[];
 }
+/** Lesson lettering styles: the three content faces plus a heavy signage face. */
+export type LessonFace = FontFace | "sign";
 export interface LessonAnswer { stepId: string; correct: boolean }
 export interface LessonRun {
   id: string;

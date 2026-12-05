@@ -1,5 +1,10 @@
 import { useRef, useState } from "react";
-import type { Word } from "../../types";
+import type { LessonFace, Word } from "../../types";
+import { composerReduce, EMPTY_COMPOSER, renderComposer } from "../../lib/hangul/composer";
+import { wordJamo } from "../../lib/lessons";
+import AudioButton from "../../components/AudioButton";
+import Rom from "../../components/Rom";
+import { lessonFaceFont } from "../drills/engine/faceFont";
 import { shuffle } from "../../lib/rng";
 import { NextButton } from "../drills/engine/questions";
 import { useDrillKeys } from "../drills/engine/useDrillKeys";
@@ -8,7 +13,7 @@ import WhyWrong from "../drills/engine/WhyWrong";
 type AnswerProps = { onAnswer: (correct: boolean) => void; onNext: () => void };
 const tileClass = "min-h-12 rounded-xl border border-line px-3 py-3 disabled:opacity-40";
 
-export function MatchPairsQuestion({ words, onAnswer, onNext }: AnswerProps & { words: Word[] }) {
+export function MatchPairsQuestion({ words, face, faceWordIds = [], onAnswer, onNext }: AnswerProps & { words: Word[]; face?: LessonFace; faceWordIds?: string[] }) {
   const [english] = useState(() => shuffle(words));
   const [selected, setSelected] = useState<string>();
   const [matched, setMatched] = useState<string[]>([]);
@@ -44,7 +49,7 @@ export function MatchPairsQuestion({ words, onAnswer, onNext }: AnswerProps & { 
     <div className="grid grid-cols-2 gap-3">
       <div className="flex flex-col gap-2">{words.map(w => <button key={w.id} disabled={matched.includes(w.id)}
         aria-pressed={selected === w.id} onClick={() => setSelected(w.id)}
-        className={`${tileClass} font-korean text-[26px] ${selected === w.id ? "border-teal bg-panel" : ""}`}>{w.ko}</button>)}</div>
+        className={`${tileClass} ${lessonFaceFont(faceWordIds.includes(w.id) ? face : undefined)} text-[26px] ${selected === w.id ? "border-teal bg-panel" : ""}`}>{w.ko}</button>)}</div>
       <div className="flex flex-col gap-2">{english.map(w => <button key={w.id} disabled={matched.includes(w.id)}
         onClick={() => chooseEnglish(w)} className={tileClass}>{w.en}</button>)}</div>
     </div>
@@ -55,7 +60,8 @@ export function MatchPairsQuestion({ words, onAnswer, onNext }: AnswerProps & { 
   </section>;
 }
 
-export function SyllableTilesQuestion({ word, distractors, onAnswer, onNext }: AnswerProps & { word: Word; distractors: string[] }) {
+export function SyllableTilesQuestion({ word, distractors, face, onAnswer, onNext }: AnswerProps & { word: Word; distractors: string[]; face?: LessonFace }) {
+  const font = lessonFaceFont(face);
   const [tiles] = useState(() => shuffle([...word.ko.normalize("NFC"), ...distractors]).map((text, id) => ({ text, id })));
   const [placed, setPlaced] = useState<number[]>([]);
   const [correct, setCorrect] = useState<boolean>();
@@ -75,20 +81,65 @@ export function SyllableTilesQuestion({ word, distractors, onAnswer, onNext }: A
       if (focused instanceof HTMLButtonElement) focused.click(); else check();
     } : onNext });
   return <section aria-label="Syllable tiles">
-    <h2 className="text-xl">Spell with syllable tiles</h2>
+    <h2 className="text-xl">Recognise the syllables</h2>
     <p className="my-4">{word.en}</p>
     <p className="text-sm text-muted">Choose the tiles in order. Extra tiles are not needed. Tap a placed tile to remove it.</p>
     <div aria-label="Your word" className="my-4 flex min-h-16 flex-wrap gap-2 border-b border-line pb-3">
       {placed.map((id, index) => <button key={id} disabled={correct !== undefined} aria-label={`Remove ${tiles[id]!.text}`}
-        onClick={() => setPlaced(placed.filter((_, i) => i !== index))} className={`${tileClass} font-korean text-[26px]`}>{tiles[id]!.text}</button>)}
+        onClick={() => setPlaced(placed.filter((_, i) => i !== index))} className={`${tileClass} ${font} text-[26px]`}>{tiles[id]!.text}</button>)}
     </div>
     <div aria-label="Available tiles" className="flex flex-wrap gap-2">{tiles.map(t => <button key={t.id}
       disabled={correct !== undefined || placed.includes(t.id)} onClick={() => choose(t.id)}
-      className={`${tileClass} font-korean text-[26px]`}>{t.text === " " ? "Space" : t.text}</button>)}</div>
+      className={`${tileClass} ${font} text-[26px]`}>{t.text === " " ? "Space" : t.text}</button>)}</div>
     {correct === undefined ? <button disabled={!placed.length} onClick={check}
       className="mt-4 min-h-12 w-full rounded-xl bg-teal py-3 font-bold text-on-accent disabled:opacity-40">Check</button>
       : <><div aria-live="polite">{correct ? <p className="mt-4 text-jade">Correct — {word.ko}</p> : <WhyWrong
         picked={{ title: answer, body: "These syllables do not spell the requested word in this order." }}
         answer={{ title: word.ko, body: `${word.ko} means ${word.en}. This step will return at the end.` }} />}</div><NextButton onClick={onNext} /></>}
+  </section>;
+}
+
+/** Build a word from its letters (BAD-609). Tapping letter tiles feeds the
+ *  same composer as the in-app keyboard, so ㅇ + ㅣ + ㄹ shows 일 as it forms.
+ *  This tests construction; the syllable-tile step tests recognition. */
+export function JamoTilesQuestion({ word, distractors, face, onAnswer, onNext }: AnswerProps & { word: Word; distractors: string[]; face?: LessonFace }) {
+  const target = word.ko.normalize("NFC");
+  const [tiles] = useState(() => shuffle([...wordJamo(target), ...distractors]).map((text, id) => ({ text, id })));
+  const [placed, setPlaced] = useState<number[]>([]);
+  const [correct, setCorrect] = useState<boolean>();
+  const submitted = useRef(false);
+  const built = renderComposer(placed.reduce((state, id) => composerReduce(state, { type: "jamo", jamo: tiles[id]!.text }), EMPTY_COMPOSER));
+  const font = lessonFaceFont(face);
+  const choose = (id: number) => { if (!submitted.current && !placed.includes(id)) setPlaced([...placed, id]); };
+  const check = () => {
+    if (submitted.current || !placed.length) return;
+    submitted.current = true;
+    const right = built === target;
+    setCorrect(right); onAnswer(right);
+  };
+  useDrillKeys({ onNumber: correct === undefined ? n => { const t = tiles.filter(t => !placed.includes(t.id))[n - 1]; if (t) choose(t.id); } : undefined,
+    onBackspace: correct === undefined ? () => setPlaced(placed.slice(0, -1)) : undefined,
+    onEnter: correct === undefined ? () => {
+      const focused = document.activeElement;
+      if (focused instanceof HTMLButtonElement) focused.click(); else check();
+    } : onNext });
+  const spelled = wordJamo(target).join(" + ");
+  return <section aria-label="Letter tiles">
+    <h2 className="text-xl">Build it from letters</h2>
+    <div className="my-4 flex items-center gap-3"><span>{word.en}</span><Rom text={word.rom} /><AudioButton text={word.ko} /></div>
+    <p className="text-sm text-muted">Tap the letters in order: first consonant, vowel, then any final consonant. Two tiles are not needed. Tap a placed letter to remove it.</p>
+    <p aria-label="Built word" aria-live="polite" className={`my-3 min-h-14 text-center ${font} text-[40px]`}>{built}</p>
+    <div aria-label="Your letters" className="mb-4 flex min-h-14 flex-wrap gap-2 border-b border-line pb-3">
+      {placed.map((id, index) => <button key={id} disabled={correct !== undefined} aria-label={`Remove ${tiles[id]!.text}`}
+        onClick={() => setPlaced(placed.filter((_, i) => i !== index))} className={`${tileClass} min-w-12 ${font} text-[24px]`}>{tiles[id]!.text}</button>)}
+    </div>
+    <div aria-label="Available letters" className="flex flex-wrap gap-2">{tiles.map(t => <button key={t.id}
+      disabled={correct !== undefined || placed.includes(t.id)} onClick={() => choose(t.id)}
+      className={`${tileClass} min-w-12 ${font} text-[24px]`}>{t.text}</button>)}</div>
+    {correct === undefined ? <button disabled={!placed.length} onClick={check}
+      className="mt-4 min-h-12 w-full rounded-xl bg-teal py-3 font-bold text-on-accent disabled:opacity-40">Check</button>
+      : <><div aria-live="polite">{correct ? <p className="mt-4 text-jade">Correct — {spelled} → {word.ko}</p> : <WhyWrong
+        picked={{ title: built || "—", body: "These letters do not build the requested word in this order." }}
+        answer={{ title: word.ko, body: `${spelled} → ${word.ko}, which means ${word.en}. This step will return at the end.` }} />}</div><NextButton onClick={onNext} /></>}
   </section>;
 }

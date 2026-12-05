@@ -14,9 +14,9 @@ import { useDrillKeys } from "../drills/engine/useDrillKeys";
 import WhyWrong from "../drills/engine/WhyWrong";
 import RoleLabelQuestion from "../drills/anatomy/RoleLabelQuestion";
 
-import { FACE_FONT } from "../drills/engine/faceFont";
+import { lessonFaceFont } from "../drills/engine/faceFont";
 import LessonReward from "./LessonReward";
-import { MatchPairsQuestion, SyllableTilesQuestion } from "./ExerciseQuestions";
+import { JamoTilesQuestion, MatchPairsQuestion, SyllableTilesQuestion } from "./ExerciseQuestions";
 
 export function WordStep({ step, onAnswer, onNext, retryMistakes = true, hardMode = false }: {
   hardMode?: boolean;
@@ -39,13 +39,14 @@ export function WordStep({ step, onAnswer, onNext, retryMistakes = true, hardMod
   </div>;
   if (hardMode && listening && !audio) return <><p className="mb-4 text-sm text-muted">Audio is unavailable. Type this word instead.</p><TypingQuestion word={word} onAnswer={onAnswer} onNext={onNext} /></>;
   if (step.kind === "typing") return <TypingQuestion word={word} onAnswer={onAnswer} onNext={onNext} />;
-  if (step.kind === "pairs") return <MatchPairsQuestion words={step.optionIds.map(id => wordById.get(id)!)} onAnswer={onAnswer} onNext={onNext} />;
-  if (step.kind === "tiles") return <SyllableTilesQuestion word={word} distractors={step.tileDistractors ?? []} onAnswer={onAnswer} onNext={onNext} />;
+  if (step.kind === "pairs") return <MatchPairsQuestion words={step.optionIds.map(id => wordById.get(id)!)} face={step.face} faceWordIds={step.faceWordIds} onAnswer={onAnswer} onNext={onNext} />;
+  if (step.kind === "tiles") return <SyllableTilesQuestion word={word} distractors={step.tileDistractors ?? []} face={step.face} onAnswer={onAnswer} onNext={onNext} />;
+  if (step.kind === "jamo") return <JamoTilesQuestion word={word} distractors={step.tileDistractors ?? []} face={step.face} onAnswer={onAnswer} onNext={onNext} />;
   if (step.kind === "confusable") {
     const glyph = confusables.find(c => c.id === step.glyphId)!;
     const choices = confusables.filter(c => step.glyphOptionIds?.includes(c.id));
     const ordered = step.glyphOptionIds!.map(id => choices.find(c => c.id === id)!);
-    return <ChoiceQuestion prompt={<div className="mb-5 text-center"><p className="font-korean text-[34px]">{word.ko}</p>
+    return <ChoiceQuestion prompt={<div className="mb-5 text-center"><p className={`${lessonFaceFont(step.face)} text-[34px]`}>{word.ko}</p>
       <p className="my-3">Look closely at <span className="font-korean text-[34px]">{glyph.c}</span>. Which sound is it?</p></div>}
       options={ordered.map(c => ({ id: c.id, label: c.r }))} answerId={glyph.id}
       explain={glyph.note} explainWrong={glyphExplainWrong(ordered, glyph)} onAnswer={onAnswer} onNext={onNext} />;
@@ -55,11 +56,11 @@ export function WordStep({ step, onAnswer, onNext, retryMistakes = true, hardMod
   return <ChoiceQuestion
     prompt={<div className="mb-5 text-center">
       {listening && audio ? <div className="flex items-center justify-center gap-3">Listen to the word <AudioButton text={word.ko} /></div>
-        : <div className={pickKorean ? "text-xl" : `${FACE_FONT[step.face ?? "myeongjo"]} text-[34px]`}>{pickKorean ? word.en : word.ko}</div>}
+        : <div className={pickKorean ? "text-xl" : `${lessonFaceFont(step.face)} text-[34px]`}>{pickKorean ? word.en : word.ko}</div>}
       {listening && !audio && <p className="mt-2 text-xs text-muted">Audio is unavailable. Practise by reading.</p>}
       <p className="mt-3 text-sm text-muted">{pickKorean ? "Choose the Korean word." : "Choose the meaning."}</p>
     </div>}
-    options={options.map(w => ({ id: w.id, label: pickKorean ? w.ko : w.en }))}
+    options={options.map(w => pickKorean ? { id: w.id, label: w.ko, korean: true, fontClass: lessonFaceFont(step.face) } : { id: w.id, label: w.en })}
     answerId={word.id}
     explain={<>{word.ko} means {word.en}.</>}
     explainWrong={id => {
@@ -84,7 +85,7 @@ function LessonPlayer({ lesson, module }: { lesson: Lesson; module: Module }) {
       const [rows, cards, prior] = await Promise.all([db.knownWords.toArray(), db.srsCards.toArray(), db.lessonProgress.get(lesson.id)]);
       const known = new Set(rows.map(r => r.wordId));
       setRun(await startLesson({ id: crypto.randomUUID(), lessonId: lesson.id, moduleId: module.id,
-        wordIds: lesson.wordIds, hardMode: !!prior, steps: prior ? buildHardLessonSteps(lesson, wordById) : buildLessonSteps(lesson, module, wordById, allSentences, known, cards),
+        wordIds: lesson.wordIds, hardMode: !!prior, steps: prior ? buildHardLessonSteps(lesson, wordById, known) : buildLessonSteps(lesson, module, wordById, allSentences, known, cards),
         cursor: 0, answers: [], xp: 0, startedAt: Date.now() }));
     } catch (e) { setError(String(e)); }
     finally { moving.current = false; setBusy(false); }

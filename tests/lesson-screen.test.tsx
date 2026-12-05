@@ -9,6 +9,7 @@ import { db } from "../src/db/db";
 import { clearAllProgress } from "../src/db/repo";
 import { confusables, wordById } from "../src/content";
 import LessonPage from "../src/features/lessons/LessonPage";
+import { wordJamo } from "../src/lib/lessons";
 vi.mock("../src/audio/useKoreanTTS", () => ({
   useKoreanTTS: () => ({ status: "unsupported", enabled: false, speak: () => {}, stop: () => {} }),
 }));
@@ -69,6 +70,13 @@ it("plays the shared screen through a miss, reload, typing and persisted complet
         await act(async () => button.click());
       }
       await click("Check");
+    } else if (step.kind === "jamo") {
+      for (const jamo of wordJamo(wordById.get(step.itemId)!.ko)) {
+        const button = [...host.querySelectorAll<HTMLButtonElement>('[aria-label="Available letters"] button')]
+          .find(b => !b.disabled && b.textContent === jamo)!;
+        await act(async () => button.click());
+      }
+      await click("Check");
     } else if (step.kind === "confusable") {
       await click(confusables.find(c => c.id === step.glyphId)!.r);
     } else {
@@ -92,8 +100,8 @@ it("plays the shared screen through a miss, reload, typing and persisted complet
     } else await click("Next");
   }
   expect(host.textContent).toContain("Lesson complete");
-  await vi.waitFor(() => expect(host.textContent).toContain("110 XP earned"), { timeout: 2000 });
+  await vi.waitFor(() => expect(host.textContent).toContain("120 XP earned"), { timeout: 2000 });
   expect(await db.knownWords.count()).toBe(7);
-  expect(await db.drillResults.count()).toBe(15);
+  expect(await db.drillResults.count()).toBe(16);
   expect((await db.lessonProgress.toArray())[0]!.stars).toBe(1);
 });

@@ -6,6 +6,7 @@ import { HashRouter } from "react-router";
 import "@fontsource-variable/inter";
 import "@fontsource/noto-sans-kr/400.css";
 import "@fontsource/noto-sans-kr/700.css";
+import "@fontsource/noto-sans-kr/900.css";
 import "@fontsource/noto-serif-kr/400.css";
 import "@fontsource/noto-serif-kr/600.css";
 import "@fontsource/nanum-pen-script";

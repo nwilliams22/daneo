@@ -1,4 +1,4 @@
-import type { FontFace } from "../../../types";
+import type { FontFace, LessonFace } from "../../../types";
 import type { Rng } from "../../../lib/rng";
 
 /** Tailwind font class per content face (fonts self-hosted via @fontsource). */
@@ -26,3 +26,12 @@ export function randomFace(rng: Rng = Math.random): FontFace {
 export function randomAltFace(rng: Rng = Math.random): FontFace {
   return rng() < 0.5 ? "myeongjo" : "hand";
 }
+
+/** Lesson lettering styles. "sign" is Noto Sans KR at weight 900, the heavy
+ *  block lettering of shop signs and headlines. */
+export const LESSON_FACE_FONT: Record<LessonFace, string> = {
+  ...FACE_FONT,
+  sign: "font-sign",
+};
+
+export const lessonFaceFont = (face?: LessonFace): string => LESSON_FACE_FONT[face ?? "gothic"];

@@ -31,7 +31,7 @@ it("orders phases and gates every sentence and distractor, including feedback", 
   expect(steps.filter(s => s.phase === "Meet")).toHaveLength(7);
   expect(steps.filter(s => s.phase === "Recognise")).toHaveLength(4);
   expect(steps.filter(s => s.phase === "Recall")).toHaveLength(4);
-  expect(steps.filter(s => s.phase === "Build")).toHaveLength(2);
+  expect(steps.filter(s => s.phase === "Build").map(s => s.kind)).toEqual(["tiles", "jamo", "typing"]);
   expect(steps.filter(s => s.phase === "Use it")).toHaveLength(0);
   expect(steps.filter(s => s.phase === "Mix-in")).toHaveLength(0);
   for (const m of modulesOrdered) {
@@ -92,14 +92,14 @@ it("resumes, persists answers, finishes atomically, and survives duplicate submi
   run = await finishLesson(run.id);
   await finishLesson(run.id);
   expect(await db.knownWords.count()).toBe(7);
-  expect(await db.drillResults.count()).toBe(14);
-  expect((await db.xpEvents.toArray()).reduce((sum, e) => sum + e.amount, 0)).toBe(140);
-  expect(run.xp).toBe(140);
+  expect(await db.drillResults.count()).toBe(15);
+  expect((await db.xpEvents.toArray()).reduce((sum, e) => sum + e.amount, 0)).toBe(150);
+  expect(run.xp).toBe(150);
   expect((await db.lessonProgress.get(lesson.id))?.stars).toBe(2);
   expect((await db.srsCards.get(["word", lesson.wordIds[6]!]))!.due).toBeLessThanOrEqual(Date.now() + 60_000);
   expect(run.steps.find(s => s.kind === "pairs")!.optionIds).toHaveLength(5);
   expect(run.steps.find(s => s.kind === "tiles")!.tileDistractors).toHaveLength(2);
-  expect(run.steps.filter(s => s.kind === "meaning").map(s => s.face)).toEqual(["myeongjo", "hand"]);
+  expect(run.steps.find(s => s.kind === "jamo")!.tileDistractors).toHaveLength(2);
   const saved = parseSnapshot(serializeSnapshot(await snapshot(DEFAULT_SETTINGS)));
   expect(saved.ok).toBe(true);
   await clearAllProgress();
@@ -107,11 +107,11 @@ it("resumes, persists answers, finishes atomically, and survives duplicate submi
   expect(saved.snapshot.tables.lessonRuns![0]!.steps).toEqual(run.steps);
   await restore(saved.snapshot);
   expect((await db.lessonRuns.get(run.id))?.finishedAt).toBe(run.finishedAt);
-  expect(await db.xpEvents.count()).toBe(11);
+  expect(await db.xpEvents.count()).toBe(12);
   await recordModuleTest(module.id, 79);
-  expect(await db.xpEvents.count()).toBe(11);
+  expect(await db.xpEvents.count()).toBe(12);
   await recordModuleTest(module.id, 80);
-  expect((await db.xpEvents.toArray()).reduce((sum, e) => sum + e.amount, 0)).toBe(190);
+  expect((await db.xpEvents.toArray()).reduce((sum, e) => sum + e.amount, 0)).toBe(200);
 });
 
 it("a six-question check grants words only on a pass and preserves stronger stars and cards", async () => {

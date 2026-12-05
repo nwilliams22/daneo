@@ -3,11 +3,11 @@ import { unlockedSentences } from "./gating";
 import { labelable } from "./roleLabel";
 import { generateWordOptions } from "./distractors";
 import confusablesJson from "../content/confusables.json";
-import { decomposeSyllable } from "./hangul/jamo";
+import { decomposeSyllable, isSyllable, SPLIT_JONG } from "./hangul/jamo";
 import { generateConfusableOptions } from "./distractors";
-import { mulberry32, shuffle } from "./rng";
+import { mulberry32, shuffle, type Rng } from "./rng";
 
-import type { Lesson, LessonPhase, LessonStep, LessonRun } from "../types";
+import type { Lesson, LessonFace, LessonPhase, LessonStep, LessonRun } from "../types";
 export type { Lesson, LessonPhase, LessonStep, LessonRun, LessonProgress, XpEvent } from "../types";
 
 const confusables = confusablesJson as ConfusableItem[];
@@ -55,10 +55,7 @@ export function buildLessonSteps(
         ? generateWordOptions(word, distinctPool, rng).map(w => w.id) : [] });
   };
   newWords.forEach(w => add("Meet", "meet", w.id));
-  own.slice(0, 3).forEach((w, i) => {
-    add("Recognise", i === 0 ? "listenMeaning" : "meaning", w.id);
-    if (i > 0) steps.at(-1)!.face = i === 1 ? "myeongjo" : "hand";
-  });
+  own.slice(0, 3).forEach((w, i) => add("Recognise", i === 0 ? "listenMeaning" : "meaning", w.id));
   const contrast = own.flatMap(word => [...word.ko].flatMap(char => {
     const parts = decomposeSyllable(char);
     const glyph = confusables.find(c => parts && Object.values(parts).includes(c.c));
@@ -80,8 +77,14 @@ export function buildLessonSteps(
     steps.at(-1)!.optionIds = [];
     steps.at(-1)!.tileDistractors = [...new Set([...own.map(w => w.ko).join(""), "가", "나", "다"])]
       .filter(c => /[가-힣]/.test(c) && !own[0]!.ko.includes(c)).slice(0, 2);
-    add("Build", "typing", own[0].id);
   }
+  const builder = jamoBuildTarget(own);
+  if (builder) {
+    add("Build", "jamo", builder.id);
+    steps.at(-1)!.optionIds = [];
+    steps.at(-1)!.tileDistractors = jamoDistractors(builder.ko, rng);
+  }
+  if (own[0]) add("Build", "typing", own[0].id);
   unlockedSentences(sentences.filter(s => module.sentenceIds.includes(s.id)), after)
     .filter(labelable).slice(0, 2).forEach(s => add("Use it", "role", s.id));
   const earlier = module.wordIds.slice(0, module.wordIds.indexOf(lesson.wordIds[0]!))
@@ -90,6 +93,86 @@ export function buildLessonSteps(
     && !lesson.wordIds.includes(c.itemId)).sort((a, b) => a.due - b.due).map(c => c.itemId);
   const mixed = [...new Set([earlier[0], due[0], ...earlier, ...due].filter((id): id is string => !!id))];
   mixed.slice(0, 2).forEach(id => add("Mix-in", "pick", id));
+  return assignLessonFaces(steps, known, rng);
+}
+
+/** The letters a learner taps to build a word, in typing order: initial,
+ *  vowel, final per syllable. A compound final splits the way it is typed
+ *  (값 → ㅂ ㅏ ㅂ ㅅ); a compound vowel (ㅘ) stays one letter. */
+export function wordJamo(ko: string): string[] {
+  return [...ko.normalize("NFC")].flatMap(ch => {
+    const p = decomposeSyllable(ch);
+    if (!p) return [];
+    return [p.cho, p.jung, ...(p.jong ? SPLIT_JONG[p.jong] ?? [p.jong] : [])];
+  });
+}
+
+/** A word worth building letter by letter: Hangul only, three to eight
+ *  letters. Prefers a word other than the one the syllable-tile and typing
+ *  steps use, so the lesson builds two different words. */
+export function jamoBuildTarget(own: Word[]): Word | undefined {
+  const fits = (w: Word) => [...w.ko.normalize("NFC")].every(isSyllable)
+    && wordJamo(w.ko).length >= 3 && wordJamo(w.ko).length <= 8;
+  return own.slice(1).find(fits) ?? own.find(fits);
+}
+
+/** Letters a beginner confuses with each other. A build step's two extra
+ *  tiles come from here, so a wrong tap is a real near-miss (ㅓ for ㅏ). */
+const LOOKALIKE: Record<string, string[]> = {
+  ㅏ: ["ㅓ", "ㅑ"], ㅓ: ["ㅏ", "ㅕ"], ㅗ: ["ㅜ", "ㅛ"], ㅜ: ["ㅗ", "ㅠ"], ㅡ: ["ㅣ", "ㅜ"], ㅣ: ["ㅡ", "ㅓ"],
+  ㅐ: ["ㅔ", "ㅏ"], ㅔ: ["ㅐ", "ㅓ"], ㅑ: ["ㅏ", "ㅕ"], ㅕ: ["ㅓ", "ㅑ"], ㅛ: ["ㅗ", "ㅠ"], ㅠ: ["ㅜ", "ㅛ"],
+  ㄱ: ["ㅋ", "ㄲ"], ㅋ: ["ㄱ", "ㅌ"], ㄷ: ["ㅌ", "ㄹ"], ㅌ: ["ㄷ", "ㅋ"], ㅂ: ["ㅍ", "ㅁ"], ㅍ: ["ㅂ", "ㅎ"],
+  ㅈ: ["ㅊ", "ㅅ"], ㅊ: ["ㅈ", "ㅎ"], ㅅ: ["ㅈ", "ㅆ"], ㄴ: ["ㄹ", "ㄷ"], ㄹ: ["ㄴ", "ㄷ"], ㅁ: ["ㅂ", "ㅇ"],
+  ㅇ: ["ㅎ", "ㅁ"], ㅎ: ["ㅇ", "ㅊ"],
+};
+
+export function jamoDistractors(ko: string, rng: Rng): string[] {
+  const own = new Set(wordJamo(ko));
+  const near = shuffle([...own].flatMap(j => LOOKALIKE[j] ?? []), rng);
+  return [...new Set([...near, "ㅓ", "ㄴ", "ㅗ", "ㄷ"])].filter(j => !own.has(j)).slice(0, 2);
+}
+
+/** Share of eligible steps drawn in a non-default lettering style. It rises
+ *  with the words the learner already knows: a half before 40 known words,
+ *  two thirds up to 150, three quarters after that. */
+export function lessonStyleRate(knownCount: number): number {
+  return knownCount < 40 ? 1 / 2 : knownCount < 150 ? 2 / 3 : 3 / 4;
+}
+
+const STYLE_CYCLE: LessonFace[] = ["hand", "myeongjo", "sign"];
+/** Steps whose Korean is on screen and can be drawn in another style.
+ *  Typing and listening prompts show no Korean to style. */
+const STYLABLE = new Set<LessonStep["kind"]>(["meaning", "pick", "listenPick", "pairs", "tiles", "jamo", "confusable"]);
+
+/**
+ * Mixes lettering styles across step types. A word never appears in a
+ * non-default style on its Meet card or on its first practice step: a step is
+ * eligible only when its word was known before the lesson or already
+ * practised earlier in it (pairs style just those tiles). Of the eligible
+ * steps, round(rate × count) are chosen at random, and the styles rotate
+ * Handwriting → Myeongjo → Sign so all three appear.
+ */
+export function assignLessonFaces(steps: LessonStep[], known: Set<string>, rng: Rng): LessonStep[] {
+  const seen = new Set(known);
+  const eligible: { step: LessonStep; faceWordIds?: string[] }[] = [];
+  for (const step of steps) {
+    if (step.kind === "meet" || step.kind === "role") continue;
+    const ids = step.kind === "pairs" ? step.optionIds : [step.itemId];
+    if (STYLABLE.has(step.kind)) {
+      if (step.kind === "pairs") {
+        const old = ids.filter(id => seen.has(id));
+        if (old.length) eligible.push({ step, faceWordIds: old });
+      } else if (seen.has(step.itemId)) eligible.push({ step });
+    }
+    ids.forEach(id => seen.add(id));
+  }
+  const chosen = new Set(shuffle(eligible, rng).slice(0, Math.round(eligible.length * lessonStyleRate(known.size))));
+  let next = Math.floor(rng() * STYLE_CYCLE.length);
+  for (const entry of eligible) {
+    if (!chosen.has(entry)) continue;
+    entry.step.face = STYLE_CYCLE[next++ % STYLE_CYCLE.length];
+    if (entry.faceWordIds) entry.step.faceWordIds = entry.faceWordIds;
+  }
   return steps;
 }
 
@@ -117,24 +200,25 @@ export function learnedWordOutcomes(run: LessonRun) {
   });
 }
 
-/** Six questions, confined to this lesson's vocabulary; no sentence exposure. */
-export function buildLessonCheck(lesson: Lesson, words: Map<string, Word>): LessonStep[] {
+/** Six questions, confined to this lesson's vocabulary; no sentence exposure.
+ *  Only words the learner already knows are drawn in another lettering style. */
+export function buildLessonCheck(lesson: Lesson, words: Map<string, Word>, known = new Set<string>()): LessonStep[] {
   const own = lesson.wordIds.map(id => words.get(id)).filter((w): w is Word => !!w);
   const rng = Math.random;
   const shuffled = shuffle(own, rng);
-  return Array.from({ length: 6 }, (_, i) => {
+  return assignLessonFaces(Array.from({ length: 6 }, (_, i) => {
     const word = shuffled[i % shuffled.length]!;
     return { id: `${lesson.id}:check:${i}`, phase: "Recall", kind: i % 2 ? "pick" : "meaning",
-      itemId: word.id, optionIds: generateWordOptions(word, own.filter(w => w.id === word.id || w.ko !== word.ko), rng).map(w => w.id) };
-  });
+      itemId: word.id, optionIds: generateWordOptions(word, own.filter(w => w.id === word.id || w.ko !== word.ko), rng).map(w => w.id) } satisfies LessonStep;
+  }), known, rng);
 }
 
 /** Later runs practise every word through listening and typing, never recognition cards. */
-export function buildHardLessonSteps(lesson: Lesson, words: Map<string, Word>): LessonStep[] {
+export function buildHardLessonSteps(lesson: Lesson, words: Map<string, Word>, known = new Set(lesson.wordIds)): LessonStep[] {
   const own = lesson.wordIds.map(id => words.get(id)!);
-  return own.flatMap(word => [
+  return assignLessonFaces(own.flatMap((word): LessonStep[] => [
     { id: `${lesson.id}:listen:${word.id}`, phase: "Recall" as const, kind: "listenPick" as const,
       itemId: word.id, optionIds: generateWordOptions(word, own.filter(w => w.id === word.id || w.ko !== word.ko), Math.random).map(w => w.id) },
     { id: `${lesson.id}:type:${word.id}`, phase: "Build" as const, kind: "typing" as const, itemId: word.id, optionIds: [] },
-  ]);
+  ]), known, Math.random);
 }

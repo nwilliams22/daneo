@@ -2,6 +2,7 @@ export interface QuizOptionView {
   id: string;
   label: string;
   korean?: boolean; // render the label in the Korean face (e.g. pick-the-word)
+  fontClass?: string; // Korean labels only: a lettering-style class instead of the default face
 }
 
 export type QuizColumns = 1 | 2 | "auto";
@@ -73,7 +74,7 @@ export default function QuizOptions({
               cols === 1 ? "text-left" : "text-center"
             } ${
               o.korean
-                ? "font-korean text-[26px] leading-snug"
+                ? `${o.fontClass ?? "font-korean"} text-[26px] leading-snug`
                 : cols === 1
                   ? "text-sm"
                   : "text-[16px]"
