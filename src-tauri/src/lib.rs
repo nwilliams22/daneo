@@ -6,9 +6,20 @@ use std::sync::Arc;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(tauri_plugin_korean_tts::init());
+    builder
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
+            #[cfg(target_os = "android")]
+            tauri_plugin_korean_tts::commands::korean_tts_status,
+            #[cfg(target_os = "android")]
+            tauri_plugin_korean_tts::commands::korean_tts_speak,
+            #[cfg(target_os = "android")]
+            tauri_plugin_korean_tts::commands::korean_tts_stop,
+            #[cfg(target_os = "android")]
+            tauri_plugin_korean_tts::commands::korean_tts_install_voice,
             backup::export_backup,
             local_translation::translate_local,
             local_translation::ask_tutor_local,

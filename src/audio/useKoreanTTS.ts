@@ -5,6 +5,7 @@ import { useSettings } from "../state/settings";
 export function useKoreanTTS(): {
   status: TTSStatus;
   enabled: boolean;
+  error?: string;
   voiceName: string | null;
   speak: (text: string) => void;
   stop: () => void;
@@ -21,7 +22,8 @@ export function useKoreanTTS(): {
   return {
     status: snap.status,
     enabled,
-    voiceName: snap.voice?.name ?? null,
+    voiceName: snap.voiceName ?? snap.voice?.name ?? null,
+    error: snap.error,
     speak,
     stop: stopSpeaking,
   };

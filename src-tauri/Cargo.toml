@@ -47,3 +47,6 @@ required-features = ["acceptance"]
 [[example]]
 name = "prompt_probe"
 required-features = ["acceptance"]
+
+[target.'cfg(target_os = "android")'.dependencies]
+tauri-plugin-korean-tts = { path = "tauri-plugin-korean-tts" }
