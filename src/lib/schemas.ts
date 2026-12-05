@@ -206,7 +206,7 @@ export const exportSnapshotSchema = z.object({
     })).optional(),
     lessonProgress: z.array(z.object({
       lessonId: z.string(), moduleId: z.string(), stars: z.number().int().min(1).max(3),
-      attempts: z.number().int().positive(), at: z.number(),
+      attempts: z.number().int().nonnegative(), at: z.number(),
     })).optional(),
     xpEvents: z.array(z.object({ id: z.string(), amount: z.number().nonnegative(), at: z.number() })).optional(),
     // Module-test results — optional so pre-test backups still import

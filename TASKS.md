@@ -1983,3 +1983,13 @@ and import instructions. The fixture has seven old checklist words and seven FSR
 review cards, with no lesson or XP records. Generation validates the app's backup
 format; content validation passes 16/16. Real-app import acceptance is tracked on
 BAD-596: database-upgrade migration and backup-import migration are distinct paths.
+
+### 2026-12-05 — Legacy backup lesson migration
+
+Backup restore now runs the same transactional completion migration as database
+v4 upgrades. Fully learned lessons receive one star only when no progress exists;
+existing stars, attempts, XP, learned words and review history remain intact.
+Backup validation accepts zero attempts for migrated completion. The unchanged
+legacy fixture, partial lessons, preservation and migrated export/import round-trip
+are covered by focused tests (16/16 passed). Content validation passed 16/16.
+Delivered-build Linux import evidence and CI are required before acceptance.

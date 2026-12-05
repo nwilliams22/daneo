@@ -1,5 +1,6 @@
 import { PASS_PCT } from "../lib/moduleTest";
 import { db } from "./db";
+import { migrateLegacyLessonProgress } from "./migrateLegacyLessonProgress";
 import { applyAnswer } from "../lib/srs";
 import { dedupeMisses, withoutMiss } from "../lib/testMisses";
 import type {
@@ -163,7 +164,7 @@ export async function restore(snap: ExportSnapshot) {
       db.savedTranslations,
       db.moduleTests, db.lessonRuns, db.lessonProgress, db.xpEvents,
     ],
-    async () => {
+    async (tx) => {
       await Promise.all([
         db.knownWords.clear(),
         db.drillResults.clear(),
@@ -182,6 +183,7 @@ export async function restore(snap: ExportSnapshot) {
         db.lessonProgress.bulkAdd(snap.tables.lessonProgress ?? []),
         db.xpEvents.bulkAdd(snap.tables.xpEvents ?? []),
       ]);
+      await migrateLegacyLessonProgress(tx);
     },
   );
 }
