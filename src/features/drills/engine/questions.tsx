@@ -254,7 +254,7 @@ export function TypingQuestion({
         </button>
       ) : answered ? (
         <div className="mt-3.5 text-center">
-          <div className="text-sm font-bold text-teal">Correct!</div>
+          <div className="text-sm font-bold text-jade">Correct!</div>
           <NextButton onClick={onNext} />
         </div>
       ) : (

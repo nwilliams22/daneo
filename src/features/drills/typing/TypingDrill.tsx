@@ -218,7 +218,7 @@ function TypingSession({ pool, reviewIds }: { pool: Word[]; reviewIds?: Set<stri
           onNext={engine.advance}
         />
       ) : (
-        <div className="mt-3.5 text-center text-sm font-bold text-teal">
+        <div className="mt-3.5 text-center text-sm font-bold text-jade">
           Correct!
         </div>
       )}

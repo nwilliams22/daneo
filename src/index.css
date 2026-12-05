@@ -25,9 +25,12 @@ body {
 @media (max-width: 639px) {
   .desktop-header { display: none; }
   .keyboard-space { display: flex; }
-  /* Native Android content already excludes the status bar. */
+  /* MainActivity pads the WebView by the status bar/cutout (top, left,
+     right), but Android WebView still reports those insets through env(), so
+     adding env(safe-area-inset-top) here applied the status bar twice (BAD-608).
+     Only the bottom inset is left to CSS: the native view does not pad it. */
   .app-main {
-    padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) calc(88px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    padding: 16px 12px calc(88px + env(safe-area-inset-bottom));
   }
   .phone-nav {
     display: grid;
@@ -38,7 +41,7 @@ body {
     z-index: 30;
     background: var(--paper);
     border-top: 1px solid var(--line);
-    padding: 4px env(safe-area-inset-right) calc(4px + max(24px, env(safe-area-inset-bottom))) env(safe-area-inset-left);
+    padding: 4px 0 calc(4px + max(24px, env(safe-area-inset-bottom)));
   }
   .phone-nav a { display: flex; align-items: center; justify-content: center; font-size: 11px; }
   .phone-explore { display: inline-flex; align-items: center; margin-bottom: 12px; }
@@ -71,7 +74,7 @@ body {
   .korean-keyboard { gap: 10px; }
   .typing-session .korean-keyboard { margin-top: 8px; }
   #root > .flex.min-h-screen {
-    padding-top: max(16px, env(safe-area-inset-top));
+    padding-top: 16px;
     padding-bottom: max(32px, env(safe-area-inset-bottom));
   }
 }
