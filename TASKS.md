@@ -1975,3 +1975,11 @@ and CI results are tracked with the implementation task before closure.
 ## 2026-12-04 — Lesson rewards and daily goal
 
 Added Today continuation and the local-day XP ring, a saved daily-goal choice, header XP, reduced-motion-aware finish celebration, and hard replay of every lesson word. Unavailable speech falls back to typing, not a reading-choice question. Replay completion preserves the highest stars and records an idempotent XP bonus. Lesson finishes join study-day activity. Focused persistence and shared-screen checks cover replay, duplicate completion, backup round-trip and count-up. Real Linux and Android journeys earned 140 XP/two stars and then 180 XP/three stars, and confirmed Today advances to Lesson 2. Linux WebKit exposed a low-contrast native goal picker; replaced it with themed 48px buttons. Final build acceptance and CI are recorded on the implementation task. No dependencies added.
+
+### 2026-12-05 — Synthetic legacy lesson backup fixture
+
+Added `tests/fixtures/legacy-module-1-lesson-1.json`, its deterministic generator
+and import instructions. The fixture has seven old checklist words and seven FSRS
+review cards, with no lesson or XP records. Generation validates the app's backup
+format; content validation passes 16/16. Real-app import acceptance is tracked on
+BAD-596: database-upgrade migration and backup-import migration are distinct paths.

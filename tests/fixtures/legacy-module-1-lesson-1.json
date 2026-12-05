@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "exportedAt": 1793534460000,
+  "settings": {
+    "romanizationVisible": true,
+    "theme": "light",
+    "audioEnabled": false,
+    "speechRate": 0.85,
+    "onboardingDone": true,
+    "hangulDone": true
+  },
+  "tables": {
+    "knownWords": [
+      {
+        "wordId": "w_jeo",
+        "learnedAt": 1793534400000
+      },
+      {
+        "wordId": "w_na",
+        "learnedAt": 1793534400000
+      },
+      {
+        "wordId": "w_chingu",
+        "learnedAt": 1793534400000
+      },
+      {
+        "wordId": "w_saram",
+        "learnedAt": 1793534400000
+      },
+      {
+        "wordId": "w_ireum",
+        "learnedAt": 1793534400000
+      },
+      {
+        "wordId": "w_mul",
+        "learnedAt": 1793534400000
+      },
+      {
+        "wordId": "w_bap",
+        "learnedAt": 1793534400000
+      }
+    ],
+    "drillResults": [
+      {
+        "id": 1,
+        "itemId": "w_jeo",
+        "kind": "word",
+        "correct": true,
+        "at": 1793534400000
+      },
+      {
+        "id": 2,
+        "itemId": "w_na",
+        "kind": "word",
+        "correct": true,
+        "at": 1793534400000
+      },
+      {
+        "id": 3,
+        "itemId": "w_chingu",
+        "kind": "word",
+        "correct": true,
+        "at": 1793534400000
+      },
+      {
+        "id": 4,
+        "itemId": "w_saram",
+        "kind": "word",
+        "correct": true,
+        "at": 1793534400000
+      },
+      {
+        "id": 5,
+        "itemId": "w_ireum",
+        "kind": "word",
+        "correct": true,
+        "at": 1793534400000
+      },
+      {
+        "id": 6,
+        "itemId": "w_mul",
+        "kind": "word",
+        "correct": true,
+        "at": 1793534400000
+      },
+      {
+        "id": 7,
+        "itemId": "w_bap",
+        "kind": "word",
+        "correct": true,
+        "at": 1793534400000
+      }
+    ],
+    "srsCards": [
+      {
+        "kind": "word",
+        "itemId": "w_jeo",
+        "interval": 0,
+        "ease": 2.11810397,
+        "due": 1793535000000,
+        "lapses": 0,
+        "stability": 2.3065,
+        "elapsedDays": 0,
+        "reps": 1,
+        "learningSteps": 1,
+        "state": 1,
+        "lastReview": 1793534400000
+      },
+      {
+        "kind": "word",
+        "itemId": "w_na",
+        "interval": 0,
+        "ease": 2.11810397,
+        "due": 1793535000000,
+        "lapses": 0,
+        "stability": 2.3065,
+        "elapsedDays": 0,
+        "reps": 1,
+        "learningSteps": 1,
+        "state": 1,
+        "lastReview": 1793534400000
+      },
+      {
+        "kind": "word",
+        "itemId": "w_chingu",
+        "interval": 0,
+        "ease": 2.11810397,
+        "due": 1793535000000,
+        "lapses": 0,
+        "stability": 2.3065,
+        "elapsedDays": 0,
+        "reps": 1,
+        "learningSteps": 1,
+        "state": 1,
+        "lastReview": 1793534400000
+      },
+      {
+        "kind": "word",
+        "itemId": "w_saram",
+        "interval": 0,
+        "ease": 2.11810397,
+        "due": 1793535000000,
+        "lapses": 0,
+        "stability": 2.3065,
+        "elapsedDays": 0,
+        "reps": 1,
+        "learningSteps": 1,
+        "state": 1,
+        "lastReview": 1793534400000
+      },
+      {
+        "kind": "word",
+        "itemId": "w_ireum",
+        "interval": 0,
+        "ease": 2.11810397,
+        "due": 1793535000000,
+        "lapses": 0,
+        "stability": 2.3065,
+        "elapsedDays": 0,
+        "reps": 1,
+        "learningSteps": 1,
+        "state": 1,
+        "lastReview": 1793534400000
+      },
+      {
+        "kind": "word",
+        "itemId": "w_mul",
+        "interval": 0,
+        "ease": 2.11810397,
+        "due": 1793535000000,
+        "lapses": 0,
+        "stability": 2.3065,
+        "elapsedDays": 0,
+        "reps": 1,
+        "learningSteps": 1,
+        "state": 1,
+        "lastReview": 1793534400000
+      },
+      {
+        "kind": "word",
+        "itemId": "w_bap",
+        "interval": 0,
+        "ease": 2.11810397,
+        "due": 1793535000000,
+        "lapses": 0,
+        "stability": 2.3065,
+        "elapsedDays": 0,
+        "reps": 1,
+        "learningSteps": 1,
+        "state": 1,
+        "lastReview": 1793534400000
+      }
+    ],
+    "savedTranslations": [],
+    "moduleTests": []
+  }
+}
