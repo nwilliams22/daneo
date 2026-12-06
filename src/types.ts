@@ -162,6 +162,9 @@ export interface PersistedSettings {
   dailyGoal?: 20 | 50 | 100;
   onboardingDone: boolean;
   hangulDone: boolean;
+  /** "Ready to drop romanization?" milestones already answered (BAD-613);
+   *  see lib/romanizationPrompt.ts. Optional so older backups still import. */
+  romanizationPromptStage?: number;
 }
 
 // How much learner state exists right now — what "Reset all progress" names

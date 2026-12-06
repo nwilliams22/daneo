@@ -1,4 +1,5 @@
 import DailyGoal from "./DailyGoal";
+import RomanizationPrompt from "./RomanizationPrompt";
 import { splitLessons } from "../../lib/lessons";
 import { Link } from "react-router";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -263,6 +264,8 @@ export default function TodayPage() {
             : `${waiting === 1 ? "One thing" : `${waiting} things`} waiting — about ${minutes} minute${minutes === 1 ? "" : "s"} if you do all of them.`
         }
       />
+
+      <RomanizationPrompt knownWords={known.size} results={results} />
 
       <section aria-label="Lesson progress" className="mb-7 border-y border-line py-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-4"><DailyGoal /><p><strong className="font-serif text-2xl">{streak}</strong> day streak</p></div>

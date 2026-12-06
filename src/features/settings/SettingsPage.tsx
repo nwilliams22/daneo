@@ -6,6 +6,7 @@ import { useSettings } from "../../state/settings";
 import { useKoreanTTS } from "../../audio/useKoreanTTS";
 import ExportImport from "./ExportImport";
 import ResetProgress from "./ResetProgress";
+import Switch from "../../components/Switch";
 import type { PersistedSettings } from "../../types";
 
 const ModelPanel = import.meta.env.DEV
@@ -29,34 +30,6 @@ function Row({
       </div>
       {children}
     </div>
-  );
-}
-
-function Toggle({
-  on,
-  onChange,
-  label,
-}: {
-  on: boolean;
-  onChange: (v: boolean) => void;
-  label: string;
-}) {
-  return (
-    <button
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={() => onChange(!on)}
-      className={`relative h-6.5 w-11 shrink-0 rounded-full border transition-colors ${
-        on ? "border-teal bg-teal" : "border-line bg-paper"
-      }`}
-    >
-      <span
-        className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
-          on ? "left-5" : "left-0.5"
-        }`}
-      />
-    </button>
   );
 }
 
@@ -134,7 +107,7 @@ export default function SettingsPage() {
               label="Romanization"
               hint="Training wheels — hide it once the Hangul clicks."
             >
-              <Toggle
+              <Switch
                 on={s.romanizationVisible}
                 onChange={s.setRomanizationVisible}
                 label="Show romanization"
@@ -166,7 +139,7 @@ export default function SettingsPage() {
               label="Audio"
               hint="Korean pronunciation via your system's speech voices."
             >
-              <Toggle
+              <Switch
                 on={s.audioEnabled}
                 onChange={s.setAudioEnabled}
                 label="Enable audio"

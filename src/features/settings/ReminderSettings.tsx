@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Switch from "../../components/Switch";
 import { configureReminders, isAndroid, refreshReminders, useReminders } from "../reminders/service";
 
 export default function ReminderSettings({ onboarding = false }: { onboarding?: boolean }) {
@@ -19,11 +20,10 @@ export default function ReminderSettings({ onboarding = false }: { onboarding?: 
             onChange={(event) => { if (event.target.validity.valid && event.target.value) void change(status?.enabled ?? false, event.target.value); }}
             className="ml-3 rounded-lg border border-line bg-paper p-2 text-ink" />
         </label>
-        <button role="switch" aria-label="Daily practice reminder" aria-checked={status?.enabled ?? false}
-          disabled={busy || !status} onClick={() => void change(!status?.enabled, status?.time ?? "19:00")}
-          className="rounded-xl border border-line px-4 py-2 text-sm font-semibold">
-          {status?.enabled ? "On" : "Off"}
-        </button>
+        <span className="flex items-center gap-3 text-sm">Daily reminder
+          <Switch label="Daily practice reminder" on={status?.enabled ?? false}
+            disabled={busy || !status} onChange={(on) => void change(on, status?.time ?? "19:00")} />
+        </span>
       </div>
       {status && !status.allowed && <p className="mt-3 text-sm text-clay">Notifications are off. Turn on the switch to allow reminders. If Android does not ask, open Android Settings → Apps → Daneo → Notifications and allow them, then return here and turn reminders on.</p>}
       {error && <p role="alert" className="mt-3 text-sm text-clay">{error} <button className="underline" onClick={() => void refreshReminders()}>Retry</button></p>}

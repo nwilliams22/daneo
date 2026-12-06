@@ -70,7 +70,6 @@ body {
   .module-row > span:last-child { grid-column: 2 / -1; width: auto; justify-content: flex-start; }
   .module-row > span:last-child:empty { display: none; }
   .vocab-word { flex-wrap: wrap; }
-  .settings-row [role="switch"] > span { top: calc(50% - 10px); }
   .settings-row { flex-wrap: wrap; }
   .settings-row > div:first-child { flex: 1 1 180px; }
   .settings-row > * { max-width: 100%; }

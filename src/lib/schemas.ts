@@ -144,6 +144,7 @@ export const exportSnapshotSchema = z.object({
     dailyGoal: z.union([z.literal(20), z.literal(50), z.literal(100)]).default(50),
     onboardingDone: z.boolean(),
     hangulDone: z.boolean(),
+    romanizationPromptStage: z.number().int().min(0).optional(),
   }),
   tables: z.object({
     knownWords: z.array(

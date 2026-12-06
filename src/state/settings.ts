@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { PersistedSettings } from "../types";
+import { PROMPT_FINISHED } from "../lib/romanizationPrompt";
 
 interface SettingsState extends PersistedSettings {
   setRomanizationVisible: (v: boolean) => void;
@@ -13,6 +14,10 @@ interface SettingsState extends PersistedSettings {
     romanizationVisible: boolean;
   }) => void;
   resetOnboarding: () => void;
+  /** "Not yet" on the romanization prompt: wait for a later milestone. */
+  snoozeRomanizationPrompt: (stage: number) => void;
+  /** "Turn it off" on the romanization prompt: off now, never asked again. */
+  dropRomanization: () => void;
   restoreSettings: (s: PersistedSettings) => void;
   resetSettings: () => void;
 }
@@ -31,6 +36,7 @@ export const DEFAULT_SETTINGS: PersistedSettings = {
   dailyGoal: 50,
   onboardingDone: false,
   hangulDone: false,
+  romanizationPromptStage: 0,
 };
 
 export const SETTINGS_STORAGE_KEY = "daneo-settings";
@@ -65,7 +71,15 @@ export const useSettings = create<SettingsState>()(
       setDailyGoal: (dailyGoal) => set({ dailyGoal }),
       completeOnboarding: (o) => set({ onboardingDone: true, ...o }),
       resetOnboarding: () => set({ onboardingDone: false }),
-      restoreSettings: (s) => set({ ...s, dailyGoal: s.dailyGoal ?? 50 }),
+      snoozeRomanizationPrompt: (stage) => set({ romanizationPromptStage: stage }),
+      dropRomanization: () =>
+        set({ romanizationVisible: false, romanizationPromptStage: PROMPT_FINISHED }),
+      restoreSettings: (s) =>
+        set({
+          ...s,
+          dailyGoal: s.dailyGoal ?? 50,
+          romanizationPromptStage: s.romanizationPromptStage ?? 0,
+        }),
       // Back to a first run, onboardingDone included — the Dexie half of a
       // reset lives in db/repo.ts clearAllProgress().
       resetSettings: () => set(DEFAULT_SETTINGS),
@@ -88,5 +102,6 @@ export function getPersistedSettings(): PersistedSettings {
     dailyGoal: s.dailyGoal ?? 50,
     onboardingDone: s.onboardingDone,
     hangulDone: s.hangulDone,
+    romanizationPromptStage: s.romanizationPromptStage ?? 0,
   };
 }
