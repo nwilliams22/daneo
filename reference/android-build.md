@@ -42,13 +42,28 @@ phone layout and release signing have separate acceptance work.
 
 ## Launcher artwork
 
-Android launcher assets use the desktop source, `src-tauri/icons/icon.png`.
-Run `npm run tauri -- icon src-tauri/icons/icon.png --output /tmp/daneo-icons`,
-then copy the generated `android/mipmap-*` directories and
-`android/values/ic_launcher_background.xml` into
-`src-tauri/gen/android/app/src/main/res/`. Copy the generated adaptive
-`mipmap-anydpi-v26/ic_launcher.xml` to `ic_launcher_round.xml` in that directory
-as well. The manifest selects both standard and round launcher resources.
+The source is the desktop icon, `src-tauri/icons/icon.png`, but Android does
+not use it as-is. That file is a full cream tile. As an adaptive-icon foreground
+it fills the whole 108-unit layer, and the launcher mask crops 단 and its
+underline. Do **not** run `tauri icon src-tauri/icons/icon.png` for Android.
+
+Run `scripts/android-icon-layers.sh --install` instead. It:
+
+1. Builds three layers in `src-tauri/icons/source/` from `icon.png`: a transparent
+   foreground (guide lines, 단 and the teal underline, scaled so the mark's
+   farthest corner is 28 units from the centre, inside the 33-unit safe-zone
+   circle), a solid cream background, and a white monochrome mark for Android 13
+   themed icons.
+2. Runs `tauri icon src-tauri/icons/source/icon-manifest.json` into a temporary
+   directory and copies every `android/mipmap-*` density into
+   `src-tauri/gen/android/app/src/main/res/`, with `ic_launcher_round.xml`
+   duplicated from the adaptive `ic_launcher.xml`.
+3. Rebuilds the pre-Android-8 `ic_launcher.png` and `ic_launcher_round.png` from
+   the same layers, because tauri crops the round one from the full tile.
+
+The script leaves the desktop icons alone. The manifest selects both standard
+and round launcher resources. The notification small icon (`drawable/ic_stat_daneo.xml`) is
+separate and does not change.
 
 Keep `app.daneo.desktop` for compatibility with existing sideloads. Renaming
 the application ID installs a separate app with separate data; it does not update
