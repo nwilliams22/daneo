@@ -76,7 +76,8 @@ sha256sum "$apk" > "$out/apk-sha256.txt"
 adb_test logcat -c
 adb -s "$serial" logcat -v threadtime > "$out/logcat.txt" 2>&1 &
 logcat_pid=$!
-adb_test install -r "$apk" | tee "$out/install.txt"
+# A debug APK with unstripped native libraries can take minutes to push.
+timeout "${ANDROID_INSTALL_TIMEOUT:-30}" adb -s "$serial" install -r "$apk" | tee "$out/install.txt"
 # Fresh app state makes first-screen evidence reproducible; emulator-only guard above is mandatory.
 adb_test shell pm clear "$package" | tee "$out/clear.txt"
 activity=$(adb_test shell cmd package resolve-activity --brief "$package" | tr -d '\r' | tail -1)

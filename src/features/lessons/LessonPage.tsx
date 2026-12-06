@@ -14,7 +14,7 @@ import { useDrillKeys } from "../drills/engine/useDrillKeys";
 import WhyWrong from "../drills/engine/WhyWrong";
 import RoleLabelQuestion from "../drills/anatomy/RoleLabelQuestion";
 
-import { lessonFaceFont } from "../drills/engine/faceFont";
+import { lessonFaceFont, lessonFaceSize } from "../drills/engine/faceFont";
 import LessonReward from "./LessonReward";
 import { JamoTilesQuestion, MatchPairsQuestion, SyllableTilesQuestion } from "./ExerciseQuestions";
 
@@ -46,7 +46,7 @@ export function WordStep({ step, onAnswer, onNext, retryMistakes = true, hardMod
     const glyph = confusables.find(c => c.id === step.glyphId)!;
     const choices = confusables.filter(c => step.glyphOptionIds?.includes(c.id));
     const ordered = step.glyphOptionIds!.map(id => choices.find(c => c.id === id)!);
-    return <ChoiceQuestion prompt={<div className="mb-5 text-center"><p className={`${lessonFaceFont(step.face)} text-[34px]`}>{word.ko}</p>
+    return <ChoiceQuestion prompt={<div className="mb-5 text-center"><p className={`${lessonFaceFont(step.face)} ${lessonFaceSize(step.face, "prompt")}`}>{word.ko}</p>
       <p className="my-3">Look closely at <span className="font-korean text-[34px]">{glyph.c}</span>. Which sound is it?</p></div>}
       options={ordered.map(c => ({ id: c.id, label: c.r }))} answerId={glyph.id}
       explain={glyph.note} explainWrong={glyphExplainWrong(ordered, glyph)} onAnswer={onAnswer} onNext={onNext} />;
@@ -56,11 +56,11 @@ export function WordStep({ step, onAnswer, onNext, retryMistakes = true, hardMod
   return <ChoiceQuestion
     prompt={<div className="mb-5 text-center">
       {listening && audio ? <div className="flex items-center justify-center gap-3">Listen to the word <AudioButton text={word.ko} /></div>
-        : <div className={pickKorean ? "text-xl" : `${lessonFaceFont(step.face)} text-[34px]`}>{pickKorean ? word.en : word.ko}</div>}
+        : <div className={pickKorean ? "text-xl" : `${lessonFaceFont(step.face)} ${lessonFaceSize(step.face, "prompt")}`}>{pickKorean ? word.en : word.ko}</div>}
       {listening && !audio && <p className="mt-2 text-xs text-muted">Audio is unavailable. Practise by reading.</p>}
       <p className="mt-3 text-sm text-muted">{pickKorean ? "Choose the Korean word." : "Choose the meaning."}</p>
     </div>}
-    options={options.map(w => pickKorean ? { id: w.id, label: w.ko, korean: true, fontClass: lessonFaceFont(step.face) } : { id: w.id, label: w.en })}
+    options={options.map(w => pickKorean ? { id: w.id, label: w.ko, korean: true, fontClass: `${lessonFaceFont(step.face)} ${lessonFaceSize(step.face, "tile")}` } : { id: w.id, label: w.en })}
     answerId={word.id}
     explain={<>{word.ko} means {word.en}.</>}
     explainWrong={id => {

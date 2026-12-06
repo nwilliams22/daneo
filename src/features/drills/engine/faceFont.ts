@@ -35,3 +35,10 @@ export const LESSON_FACE_FONT: Record<LessonFace, string> = {
 };
 
 export const lessonFaceFont = (face?: LessonFace): string => LESSON_FACE_FONT[face ?? "gothic"];
+
+/** Nanum Pen Script draws Hangul noticeably smaller than its em box, so a
+ *  handwritten word gets the next size up to stay as legible as the others. */
+export const lessonFaceSize = (face: LessonFace | undefined, size: "tile" | "prompt" | "letter"): string =>
+  face === "hand"
+    ? { tile: "text-[34px]", prompt: "text-[44px]", letter: "text-[32px]" }[size]
+    : { tile: "text-[26px]", prompt: "text-[34px]", letter: "text-[24px]" }[size];

@@ -4,7 +4,7 @@ import { composerReduce, EMPTY_COMPOSER, renderComposer } from "../../lib/hangul
 import { wordJamo } from "../../lib/lessons";
 import AudioButton from "../../components/AudioButton";
 import Rom from "../../components/Rom";
-import { lessonFaceFont } from "../drills/engine/faceFont";
+import { lessonFaceFont, lessonFaceSize } from "../drills/engine/faceFont";
 import { shuffle } from "../../lib/rng";
 import { NextButton } from "../drills/engine/questions";
 import { useDrillKeys } from "../drills/engine/useDrillKeys";
@@ -49,7 +49,7 @@ export function MatchPairsQuestion({ words, face, faceWordIds = [], onAnswer, on
     <div className="grid grid-cols-2 gap-3">
       <div className="flex flex-col gap-2">{words.map(w => <button key={w.id} disabled={matched.includes(w.id)}
         aria-pressed={selected === w.id} onClick={() => setSelected(w.id)}
-        className={`${tileClass} ${lessonFaceFont(faceWordIds.includes(w.id) ? face : undefined)} text-[26px] ${selected === w.id ? "border-teal bg-panel" : ""}`}>{w.ko}</button>)}</div>
+        className={`${tileClass} ${lessonFaceFont(faceWordIds.includes(w.id) ? face : undefined)} ${lessonFaceSize(faceWordIds.includes(w.id) ? face : undefined, "tile")} ${selected === w.id ? "border-teal bg-panel" : ""}`}>{w.ko}</button>)}</div>
       <div className="flex flex-col gap-2">{english.map(w => <button key={w.id} disabled={matched.includes(w.id)}
         onClick={() => chooseEnglish(w)} className={tileClass}>{w.en}</button>)}</div>
     </div>
@@ -61,7 +61,7 @@ export function MatchPairsQuestion({ words, face, faceWordIds = [], onAnswer, on
 }
 
 export function SyllableTilesQuestion({ word, distractors, face, onAnswer, onNext }: AnswerProps & { word: Word; distractors: string[]; face?: LessonFace }) {
-  const font = lessonFaceFont(face);
+  const font = `${lessonFaceFont(face)} ${lessonFaceSize(face, "tile")}`;
   const [tiles] = useState(() => shuffle([...word.ko.normalize("NFC"), ...distractors]).map((text, id) => ({ text, id })));
   const [placed, setPlaced] = useState<number[]>([]);
   const [correct, setCorrect] = useState<boolean>();
@@ -86,11 +86,11 @@ export function SyllableTilesQuestion({ word, distractors, face, onAnswer, onNex
     <p className="text-sm text-muted">Choose the tiles in order. Extra tiles are not needed. Tap a placed tile to remove it.</p>
     <div aria-label="Your word" className="my-4 flex min-h-16 flex-wrap gap-2 border-b border-line pb-3">
       {placed.map((id, index) => <button key={id} disabled={correct !== undefined} aria-label={`Remove ${tiles[id]!.text}`}
-        onClick={() => setPlaced(placed.filter((_, i) => i !== index))} className={`${tileClass} ${font} text-[26px]`}>{tiles[id]!.text}</button>)}
+        onClick={() => setPlaced(placed.filter((_, i) => i !== index))} className={`${tileClass} ${font}`}>{tiles[id]!.text}</button>)}
     </div>
     <div aria-label="Available tiles" className="flex flex-wrap gap-2">{tiles.map(t => <button key={t.id}
       disabled={correct !== undefined || placed.includes(t.id)} onClick={() => choose(t.id)}
-      className={`${tileClass} ${font} text-[26px]`}>{t.text === " " ? "Space" : t.text}</button>)}</div>
+      className={`${tileClass} ${font}`}>{t.text === " " ? "Space" : t.text}</button>)}</div>
     {correct === undefined ? <button disabled={!placed.length} onClick={check}
       className="mt-4 min-h-12 w-full rounded-xl bg-teal py-3 font-bold text-on-accent disabled:opacity-40">Check</button>
       : <><div aria-live="polite">{correct ? <p className="mt-4 text-jade">Correct — {word.ko}</p> : <WhyWrong
@@ -110,6 +110,7 @@ export function JamoTilesQuestion({ word, distractors, face, onAnswer, onNext }:
   const submitted = useRef(false);
   const built = renderComposer(placed.reduce((state, id) => composerReduce(state, { type: "jamo", jamo: tiles[id]!.text }), EMPTY_COMPOSER));
   const font = lessonFaceFont(face);
+  const letter = `${font} ${lessonFaceSize(face, "letter")}`;
   const choose = (id: number) => { if (!submitted.current && !placed.includes(id)) setPlaced([...placed, id]); };
   const check = () => {
     if (submitted.current || !placed.length) return;
@@ -128,14 +129,14 @@ export function JamoTilesQuestion({ word, distractors, face, onAnswer, onNext }:
     <h2 className="text-xl">Build it from letters</h2>
     <div className="my-4 flex items-center gap-3"><span>{word.en}</span><Rom text={word.rom} /><AudioButton text={word.ko} /></div>
     <p className="text-sm text-muted">Tap the letters in order: first consonant, vowel, then any final consonant. Two tiles are not needed. Tap a placed letter to remove it.</p>
-    <p aria-label="Built word" aria-live="polite" className={`my-3 min-h-14 text-center ${font} text-[40px]`}>{built}</p>
+    <p aria-label="Built word" aria-live="polite" className={`my-3 min-h-14 text-center ${font} ${face === "hand" ? "text-[50px]" : "text-[40px]"}`}>{built}</p>
     <div aria-label="Your letters" className="mb-4 flex min-h-14 flex-wrap gap-2 border-b border-line pb-3">
       {placed.map((id, index) => <button key={id} disabled={correct !== undefined} aria-label={`Remove ${tiles[id]!.text}`}
-        onClick={() => setPlaced(placed.filter((_, i) => i !== index))} className={`${tileClass} min-w-12 ${font} text-[24px]`}>{tiles[id]!.text}</button>)}
+        onClick={() => setPlaced(placed.filter((_, i) => i !== index))} className={`${tileClass} min-w-12 ${letter}`}>{tiles[id]!.text}</button>)}
     </div>
     <div aria-label="Available letters" className="flex flex-wrap gap-2">{tiles.map(t => <button key={t.id}
       disabled={correct !== undefined || placed.includes(t.id)} onClick={() => choose(t.id)}
-      className={`${tileClass} min-w-12 ${font} text-[24px]`}>{t.text}</button>)}</div>
+      className={`${tileClass} min-w-12 ${letter}`}>{t.text}</button>)}</div>
     {correct === undefined ? <button disabled={!placed.length} onClick={check}
       className="mt-4 min-h-12 w-full rounded-xl bg-teal py-3 font-bold text-on-accent disabled:opacity-40">Check</button>
       : <><div aria-live="polite">{correct ? <p className="mt-4 text-jade">Correct — {spelled} → {word.ko}</p> : <WhyWrong
