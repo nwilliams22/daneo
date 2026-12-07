@@ -72,7 +72,7 @@ export default async function({send,evaluate,output}) {
  await shot('01-lesson-start'); await scanSpelling();
  await tap(button('Start or resume'));
  await until(`document.body.innerText.includes(' XP')`);
- const log=[]; let missedJamo=false, missedChoice=false; const seenKinds=new Set();
+ const log=[]; let missedJamo=false, missedChoice=false, missedPair=false; const seenKinds=new Set();
  for(let guard=0;guard<90;guard++){
   const run=await readRun(); if(!run)break;
   const step=run.steps[run.cursor]; const w=byId.get(step.itemId);
@@ -97,7 +97,8 @@ export default async function({send,evaluate,output}) {
    const quick=async(name)=>{const r=await send('Page.captureScreenshot',{format:'png'});await writeFile(path.join(output,name+'.png'),Buffer.from(r.data,'base64'));};
    const flashState=()=>evaluate(`[...document.querySelectorAll('[data-pair]')].map(e=>({text:e.textContent.trim(),pair:e.dataset.pair}))`);
    const ids=step.optionIds; const sfxBefore=(await evaluate('window.__daneoSfxLog?.length??0'));
-   if(!legacy&&!entry.pairMiss&&ids.length>1){
+   if(!legacy&&!missedPair&&ids.length>1){
+    missedPair=true;
     const a=byId.get(ids[0]),b=byId.get(ids[1]);
     await tap(exact(sec,a.ko)); await tapFast(exact(sec,b.en));
     entry.pairMiss={flash:await flashState(),text:await evaluate(`document.querySelector('${sec}').innerText`)};
