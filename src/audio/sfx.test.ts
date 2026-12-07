@@ -55,6 +55,8 @@ it("waits for Korean speech to finish before playing, and reports how long it pl
   await playing;
   expect(sources).toHaveLength(1);
   expect(sfxQuietIn()).toBeGreaterThan(200);
+  // Let the fake source end inside this test, not after teardown.
+  await vi.waitFor(() => expect(window.__daneoSfxLog!.some(e => e.event === "ended")).toBe(true));
 });
 
 it("defaults Sound effects on and English to US", async () => {
