@@ -123,6 +123,13 @@ body {
 .lesson-stage [aria-label="Your word"],
 .lesson-stage [aria-label="Your letters"] { justify-content: center; }
 .answer-sheet-correct button.bg-teal { background: var(--jade); }
+
+/* Match pairs: a right pair flashes green then locks, a wrong pair flashes
+   red (and shakes, motion permitting) without revealing the right match. */
+.pair-tile { transition: opacity 300ms ease-out, background-color 150ms, border-color 150ms; }
+.pair-tile.pair-right { border-color: var(--jade); background: color-mix(in srgb, var(--jade) 32%, transparent); }
+.pair-tile.pair-right:disabled { opacity: 1; }
+.pair-tile.pair-wrong { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 32%, transparent); }
 .lesson-summary .question-prompt { display: flex; flex: 1; flex-direction: column; justify-content: center; }
 .lesson-progress-fill { transition: width 450ms cubic-bezier(0.22, 1, 0.36, 1); }
 
@@ -157,6 +164,11 @@ body {
 @keyframes step-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
 @keyframes combo-pop { 0% { transform: scale(0.7); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes mark-pop { 0% { transform: scale(0.4); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes pair-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
 @keyframes stat-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes burst {
   0% { opacity: 0; transform: rotate(calc(var(--i) * 25.7deg)) translateY(0) scale(0.4); }
@@ -177,5 +189,6 @@ body {
   .lesson-stage > * { animation: step-in 220ms ease-out; }
   .combo-badge { animation: combo-pop 360ms ease-out; }
   .celebration span { animation: burst 1600ms cubic-bezier(0.22, 1, 0.36, 1) calc(150ms + var(--i) * 25ms) 1 both; }
+  .pair-tile.pair-wrong { animation: pair-shake 300ms ease-in-out; }
   .summary-stat { animation: stat-in 360ms ease-out calc(300ms + var(--i) * 90ms) both; }
 }

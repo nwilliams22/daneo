@@ -146,7 +146,8 @@ function LessonPlayer({ lesson, module }: { lesson: Lesson; module: Module }) {
     const nextCombo = correct ? combo + 1 : 0;
     setCombo(nextCombo);
     setBestCombo(b => Math.max(b, nextCombo));
-    void playSfx(correct ? "correct" : "incorrect");
+    // Match pairs plays its own sound per pair as it goes.
+    if (run.steps[run.cursor]?.kind !== "pairs") void playSfx(correct ? "correct" : "incorrect");
     // Every fifth in a row gets a small sparkle after the answer sound.
     if (correct && nextCombo >= 5 && nextCombo % 5 === 0) setTimeout(() => void playSfx("streak"), 320);
   };

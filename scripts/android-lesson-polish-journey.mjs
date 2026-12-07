@@ -36,6 +36,11 @@ export default async function({send,evaluate,output}) {
   const p=await evaluate(`(async()=>{const e=${s};if(!e)throw Error('Missing control '+${JSON.stringify(s)});const r0=e.getBoundingClientRect();if(r0.top<0||r0.bottom>innerHeight)e.scrollIntoView({block:'center',behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const b=e.getBoundingClientRect();return {x:b.x+b.width/2-(visualViewport?.offsetLeft||0),y:b.y+b.height/2-(visualViewport?.offsetTop||0)};})()`);
   await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[p]});await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await pause();
  }
+ // A tap with no settle time, for catching short feedback flashes.
+ async function tapFast(s){
+  const p=await evaluate(`(()=>{const e=${s};if(!e)throw Error('Missing control');const b=e.getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2};})()`);
+  await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[p]});await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await pause(60);
+ }
  async function until(expression,tries=60){for(let i=0;i<tries;i++){if(await evaluate(expression))return;await pause();}throw Error('Timed out: '+expression);}
  async function shot(name){
   await evaluate(`document.fonts.ready.then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))`);
@@ -85,7 +90,25 @@ export default async function({send,evaluate,output}) {
    entry.button=await evaluate(`[...document.querySelectorAll('main button')].map(b=>b.textContent.trim()).find(t=>/^(Next word|Practice|Practise|Start practice|Ready to)/.test(t))??null`);
    entry.introLabel=await evaluate(`[...document.querySelectorAll('main p')].map(p=>p.textContent.trim()).find(t=>/^New word \\d+ of \\d+$/i.test(t))??null`);
    await tap(button(entry.button.replace(/\s*\(Enter\)$/,'')));log.push(entry);continue;}
-  if(step.kind==='pairs'){for(const id of step.optionIds){const p=byId.get(id);await tap(exact('section[aria-label="Match pairs"]',p.ko));await tap(exact('section[aria-label="Match pairs"]',p.en));}}
+  if(step.kind==='pairs'){
+   const sec='section[aria-label="Match pairs"]';
+   // Owner addition: one wrong pair first. Capture the flash straight away
+   // through CDP (screencap is too slow for a 450 ms flash).
+   const quick=async(name)=>{const r=await send('Page.captureScreenshot',{format:'png'});await writeFile(path.join(output,name+'.png'),Buffer.from(r.data,'base64'));};
+   const flashState=()=>evaluate(`[...document.querySelectorAll('[data-pair]')].map(e=>({text:e.textContent.trim(),pair:e.dataset.pair}))`);
+   const ids=step.optionIds; const sfxBefore=(await evaluate('window.__daneoSfxLog?.length??0'));
+   if(!legacy&&!entry.pairMiss&&ids.length>1){
+    const a=byId.get(ids[0]),b=byId.get(ids[1]);
+    await tap(exact(sec,a.ko)); await tapFast(exact(sec,b.en));
+    entry.pairMiss={flash:await flashState(),text:await evaluate(`document.querySelector('${sec}').innerText`)};
+    await quick(`${n}-pairs-wrong-flash`);
+    await pause(600);
+   }
+   for(const [i,id] of ids.entries()){const p=byId.get(id);await tap(exact(sec,p.ko));
+    if(i===0&&!legacy){await tapFast(exact(sec,p.en));entry.pairRight={flash:await flashState()};await quick(`${n}-pairs-right-flash`);await pause(500);}
+    else await tap(exact(sec,p.en));}
+   entry.pairSfx=(await evaluate('window.__daneoSfxLog??[]')).slice(sfxBefore).filter(e=>e.event==='start').map(e=>e.id);
+  }
   else if(step.kind==='tiles'){for(const c of [...w.ko.normalize('NFC')])await tap(exact('[aria-label="Available tiles"]',c===' '?'Space':c));await tap(button('Check'));}
   else if(step.kind==='jamo'){
    if(!missedJamo){missedJamo=true;entry.deliberateMiss=true;await tap(exact('[aria-label="Available letters"]',step.tileDistractors[0]));}
@@ -137,5 +160,11 @@ export default async function({send,evaluate,output}) {
  if(!log.some(e=>e.sheet?.kind==='wrong'))fail('No red feedback sheet seen');
  if(!log.some(e=>e.heading?.toLowerCase().includes("let's try that again")))fail('No "Let\'s try that again" step');
  if(!log.some(e=>e.combo))fail('No combo badge seen');
+ const pairs=log.find(e=>e.kind==='pairs'&&e.pairMiss);
+ if(!pairs)fail('No wrong pair was tried');
+ if(!pairs.pairMiss.flash.some(f=>f.pair==='wrong'))fail('Wrong pair did not flash red: '+JSON.stringify(pairs.pairMiss));
+ if(/means|The answer|You picked/.test(pairs.pairMiss.text))fail('Wrong pair revealed the answer: '+pairs.pairMiss.text);
+ if(!pairs.pairRight?.flash.some(f=>f.pair==='right'))fail('Right pair did not flash green');
+ if(pairs.pairSfx[0]!=='incorrect'||!pairs.pairSfx.slice(1).every(id=>id==='correct'))fail('Pair sounds wrong: '+pairs.pairSfx);
  if(!/Accuracy/i.test(summary)||!/Time/i.test(summary)||!/streak/i.test(summary))fail('Summary is missing stats: '+summary);
 }

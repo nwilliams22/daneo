@@ -19,7 +19,9 @@ it("rejects mismatches without consuming tiles and reports the round once after 
   const answer = vi.fn();
   await act(async () => root.render(<MatchPairsQuestion words={words} onAnswer={answer} onNext={() => {}} />));
   await click(words[0]!.ko); await click(words[1]!.en);
-  expect(host.textContent).toContain("Both tiles stay available");
+  // The owner's rule (BAD-630): a mismatch says "try again" and never shows the right pair.
+  expect(host.textContent).toContain("Not a pair. Try again.");
+  expect(host.textContent).not.toContain("means");
   expect(host.querySelectorAll("button:disabled")).toHaveLength(0);
   expect(answer).not.toHaveBeenCalled();
   for (const w of words) { await click(w.ko); await click(w.en); }

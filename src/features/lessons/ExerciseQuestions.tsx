@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { playSfx } from "../../audio/sfx";
 import type { LessonFace, Word } from "../../types";
 import { composerReduce, EMPTY_COMPOSER, renderComposer } from "../../lib/hangul/composer";
 import { wordJamo } from "../../lib/lessons";
@@ -14,28 +15,43 @@ import { AnswerFeedback } from "../drills/engine/AnswerFeedback";
 type AnswerProps = { onAnswer: (correct: boolean) => void; onNext: () => void };
 const tileClass = "min-h-12 rounded-xl border border-line px-3 py-3 disabled:opacity-40";
 
+/** Match pairs (owner addition to BAD-630): a wrong pair never reveals the
+ *  right one. Both tiles flash red and shake, the wrong-answer sound plays and
+ *  the selection clears, so the learner keeps recalling. A right pair flashes
+ *  green with the success sound, then locks. Any miss marks the step wrong, so
+ *  it counts against accuracy and returns at the end of the lesson. Reduced
+ *  motion keeps the colours and drops the shake (index.css). */
 export function MatchPairsQuestion({ words, face, faceWordIds = [], onAnswer, onNext }: AnswerProps & { words: Word[]; face?: LessonFace; faceWordIds?: string[] }) {
   const [english] = useState(() => shuffle(words));
   const [selected, setSelected] = useState<string>();
   const [matched, setMatched] = useState<string[]>([]);
-  const [wrong, setWrong] = useState<{ korean: Word; english: Word }>();
-  const missed = useRef(false);
+  const [flash, setFlash] = useState<{ ko: string; en: string; kind: "right" | "wrong"; n: number }>();
+  const [misses, setMisses] = useState(0);
+  const flashTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const submitted = useRef(false);
   const done = matched.length === words.length;
+  useEffect(() => () => clearTimeout(flashTimer.current), []);
+  const show = (ko: string, en: string, kind: "right" | "wrong") => {
+    clearTimeout(flashTimer.current);
+    setFlash(f => ({ ko, en, kind, n: (f?.n ?? 0) + 1 }));
+    flashTimer.current = setTimeout(() => setFlash(undefined), 450);
+  };
   const chooseEnglish = (word: Word) => {
     if (!selected || submitted.current || matched.includes(word.id)) return;
-    const korean = words.find(w => w.id === selected)!;
     if (selected !== word.id) {
-      missed.current = true;
-      setWrong({ korean, english: word });
+      setMisses(m => m + 1);
+      show(selected, word.id, "wrong");
       setSelected(undefined);
+      void playSfx("incorrect");
       return;
     }
     const next = [...matched, selected];
-    setMatched(next); setSelected(undefined); setWrong(undefined);
+    show(selected, word.id, "right");
+    setMatched(next); setSelected(undefined);
+    void playSfx("correct");
     if (next.length === words.length) {
       submitted.current = true;
-      onAnswer(!missed.current);
+      onAnswer(misses === 0);
     }
   };
   // Native Tab/Enter reaches all five rows; number keys select the first four
@@ -44,21 +60,22 @@ export function MatchPairsQuestion({ words, face, faceWordIds = [], onAnswer, on
     if (selected) { const w = english.filter(w => !matched.includes(w.id))[n - 1]; if (w) chooseEnglish(w); }
     else { const w = words.filter(w => !matched.includes(w.id))[n - 1]; if (w) setSelected(w.id); }
   }, onEnter: done ? onNext : undefined });
+  const flashClass = (column: "ko" | "en", id: string) =>
+    flash && flash[column] === id ? `pair-${flash.kind}` : "";
   return <section aria-label="Match pairs">
     <div className="question-prompt text-center"><h2 className="mb-2 text-xl">Match the pairs</h2>
     <p className="mb-4 text-sm text-muted">Choose a Korean word, then its meaning. {matched.length} / {words.length} matched.</p></div>
     <div className="grid grid-cols-2 gap-3">
-      <div className="flex flex-col gap-2">{words.map(w => <button key={w.id} disabled={matched.includes(w.id)}
-        aria-pressed={selected === w.id} onClick={() => setSelected(w.id)}
-        className={`${tileClass} ${lessonFaceFont(faceWordIds.includes(w.id) ? face : undefined)} ${lessonFaceSize(faceWordIds.includes(w.id) ? face : undefined, "tile")} ${selected === w.id ? "border-teal bg-panel" : ""}`}>{w.ko}</button>)}</div>
-      <div className="flex flex-col gap-2">{english.map(w => <button key={w.id} disabled={matched.includes(w.id)}
-        onClick={() => chooseEnglish(w)} className={tileClass}>{w.en}</button>)}</div>
+      <div className="flex flex-col gap-2">{words.map(w => <button key={`${w.id}:${flash?.ko === w.id ? flash.n : 0}`} disabled={matched.includes(w.id)}
+        aria-pressed={selected === w.id} data-pair={flash?.ko === w.id ? flash.kind : undefined} onClick={() => setSelected(w.id)}
+        className={`${tileClass} pair-tile ${lessonFaceFont(faceWordIds.includes(w.id) ? face : undefined)} ${lessonFaceSize(faceWordIds.includes(w.id) ? face : undefined, "tile")} ${selected === w.id ? "border-teal bg-panel" : ""} ${flashClass("ko", w.id)}`}>{w.ko}</button>)}</div>
+      <div className="flex flex-col gap-2">{english.map(w => <button key={`${w.id}:${flash?.en === w.id ? flash.n : 0}`} disabled={matched.includes(w.id)}
+        data-pair={flash?.en === w.id ? flash.kind : undefined}
+        onClick={() => chooseEnglish(w)} className={`${tileClass} pair-tile ${flashClass("en", w.id)}`}>{w.en}</button>)}</div>
     </div>
-    <div aria-live="polite">{wrong && <WhyWrong picked={{ title: wrong.english.en, body: `${wrong.english.ko} means ${wrong.english.en}.` }}
-      answer={{ title: wrong.korean.ko, body: `${wrong.korean.ko} means ${wrong.korean.en}. Both tiles stay available. Try again.` }} />}
-    </div>
-    {done && <AnswerFeedback correct={!missed.current}>
-      <p className={`mt-4 ${missed.current ? "text-ink" : "text-jade"}`}>All pairs matched.{missed.current ? " Practise these again at the end." : ""}</p>
+    <p aria-live="polite" className="sr-only">{flash ? flash.kind === "right" ? "Matched." : "Not a pair. Try again." : ""}</p>
+    {done && <AnswerFeedback correct={misses === 0}>
+      <p className={`mt-4 ${misses ? "text-ink" : "text-jade"}`}>All pairs matched{misses ? ` with ${misses} wrong ${misses === 1 ? "try" : "tries"}. Practise these again at the end.` : "."}</p>
       <NextButton onClick={onNext} /></AnswerFeedback>}
   </section>;
 }
