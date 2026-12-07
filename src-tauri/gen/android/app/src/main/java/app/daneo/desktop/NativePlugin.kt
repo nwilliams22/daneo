@@ -23,6 +23,8 @@ import java.util.Locale
 @InvokeArg
 class SpeechArgs { var text: String = ""; var rate: Float = 1f }
 @InvokeArg
+class SfxLogArgs { var line: String = "" }
+@InvokeArg
 class BackupArgs { var text: String = ""; var filename: String = "daneo-backup.json" }
 
 @TauriPlugin
@@ -129,6 +131,13 @@ class NativePlugin(private val activity: Activity) : Plugin(activity) {
         }
         main.postDelayed({ finish(id, "Korean speech timed out. Check Android voice data.") }, 60000)
     } }
+
+    @Command
+    fun sfxLog(invoke: Invoke) {
+        val line = invoke.parseArgs(SfxLogArgs::class.java).line.take(300)
+        Log.i("DaneoSFX", line)
+        invoke.resolve()
+    }
 
     @Command
     fun stop(invoke: Invoke) { main.post {

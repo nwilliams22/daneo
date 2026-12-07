@@ -43,7 +43,7 @@ export default function QuizOptions({
   const cols = columns === "auto" ? autoColumns(options) : columns;
   return (
     <div
-      className={`grid gap-2.5 ${cols === 2 ? "grid-cols-2" : "grid-cols-1"}`}
+      className={`quiz-options grid gap-2.5 ${cols === 2 ? "grid-cols-2" : "grid-cols-1"}`}
     >
       {options.map((o) => {
         // Dancheong has no tiles: an option is a pill with a hairline edge, and

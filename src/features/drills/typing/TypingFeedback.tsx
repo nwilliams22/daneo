@@ -8,6 +8,7 @@ import {
 } from "../../../lib/feedback";
 import AudioButton from "../../../components/AudioButton";
 import Rom from "../../../components/Rom";
+import { NextButton } from "../engine/AnswerFeedback";
 
 // "Why was I wrong" for the typing drill (TASKS.md 2026-08-02, Nick): the
 // composition engine diffs the answer jamo-by-jamo, and mix-ups the app
@@ -158,12 +159,7 @@ export default function TypingFeedback({
         </div>
       )}
 
-      <button
-        onClick={onNext}
-        className="mt-3.5 w-full rounded-xl bg-teal py-3 text-sm font-bold text-on-accent"
-      >
-        Next <span className="keyboard-hint font-normal opacity-70">(Enter)</span>
-      </button>
+      <NextButton onClick={onNext} />
     </div>
   );
 }

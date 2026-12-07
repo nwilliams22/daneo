@@ -19,7 +19,7 @@ pub fn run() {
     let builder = tauri::Builder::default().plugin(tauri_plugin_dialog::init());
     #[cfg(target_os = "android")]
     let builder = builder.plugin(system_bars::init()).plugin(reminders::init()).plugin(android_native::init()).invoke_handler(tauri::generate_handler![
-        system_bars::set_system_theme, backup::export_backup, android_native::korean_tts_status, android_native::korean_tts_speak, android_native::korean_tts_stop, android_native::korean_tts_install_voice, reminders::reminder_status, reminders::reminder_configure, reminders::reminder_sync
+        system_bars::set_system_theme, backup::export_backup, android_native::korean_tts_status, android_native::korean_tts_speak, android_native::korean_tts_stop, android_native::korean_tts_install_voice, android_native::sfx_log, reminders::reminder_status, reminders::reminder_configure, reminders::reminder_sync
     ]);
     #[cfg(not(target_os = "android"))]
     let builder = builder.invoke_handler(tauri::generate_handler![

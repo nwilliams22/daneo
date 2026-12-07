@@ -3,6 +3,7 @@ import ReminderOnboarding from "./features/reminders/ReminderOnboarding";
 import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router";
 import { useApplyTheme } from "./theme/useTheme";
+import { useEnglishText } from "./components/EnglishText";
 import { useSettings } from "./state/settings";
 import AppShell from "./components/AppShell";
 import Onboarding from "./features/onboarding/Onboarding";
@@ -30,6 +31,7 @@ const TutorPage = import.meta.env.DEV
 
 export default function App() {
   useApplyTheme();
+  useEnglishText();
   useEffect(startReminders, []);
   const onboardingDone = useSettings((s) => s.onboardingDone);
 

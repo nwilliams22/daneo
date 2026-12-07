@@ -49,10 +49,16 @@ it("plays the shared screen through a miss, reload, typing and persisted complet
   await vi.waitFor(async () => expect(await db.lessonRuns.count()).toBe(1));
   let missed = false;
   let reloaded = false;
-  for (let guard = 0; guard < 30 && !host.textContent?.includes("Lesson complete"); guard++) {
+  for (let guard = 0; guard < 80 && !host.textContent?.includes("Lesson complete"); guard++) {
     const run = (await db.lessonRuns.toArray())[0]!;
     const step = run.steps[run.cursor]!;
-    if (step.kind === "meet") { await click("Ready to practise"); continue; }
+    if (step.kind === "meet") {
+      // The button says what comes next (BAD-630).
+      const after = run.steps[run.cursor + 1];
+      const ko = wordById.get(step.itemId)!.ko;
+      await click(after?.kind === "meet" ? "Next word" : after?.intro && after.itemId === step.itemId ? `Practise ${ko}` : "Start practice");
+      continue;
+    }
     if (step.kind === "typing") {
       const e = new Event("paste", { bubbles: true, cancelable: true });
       Object.defineProperty(e, "clipboardData", { value: { getData: () => wordById.get(step.itemId)!.ko } });
@@ -97,11 +103,17 @@ it("plays the shared screen through a miss, reload, typing and persisted complet
       await mount();
       await click("Start or resume");
       reloaded = true;
-    } else await click("Next");
+    } else await click("Continue");
   }
   expect(host.textContent).toContain("Lesson complete");
-  await vi.waitFor(() => expect(host.textContent).toContain("120 XP earned"), { timeout: 2000 });
+  const finished = (await db.lessonRuns.toArray())[0]!;
+  const answered = finished.steps.filter(s => s.kind !== "meet");
+  const xp = new Set(answered.map(s => s.id)).size * 10 - 10 + 20;
+  expect(finished.xp).toBe(xp);
+  await vi.waitFor(() => expect(host.textContent).toContain(`+${xp} XP`), { timeout: 2000 });
+  expect(host.querySelector(`[aria-label="${xp} XP earned"]`)).toBeTruthy();
+  expect(host.textContent).toContain("Accuracy");
   expect(await db.knownWords.count()).toBe(7);
-  expect(await db.drillResults.count()).toBe(16);
+  expect(await db.drillResults.count()).toBe(new Set(answered.map(s => s.id)).size + 4 + 1);
   expect((await db.lessonProgress.toArray())[0]!.stars).toBe(1);
 });

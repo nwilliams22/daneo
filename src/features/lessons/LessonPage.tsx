@@ -16,11 +16,23 @@ import RoleLabelQuestion from "../drills/anatomy/RoleLabelQuestion";
 
 import { lessonFaceFont, lessonFaceSize } from "../drills/engine/faceFont";
 import LessonReward from "./LessonReward";
+import { FeedbackSheetContext } from "../drills/engine/AnswerFeedback";
+import { playSfx, preloadSfx } from "../../audio/sfx";
 import { JamoTilesQuestion, MatchPairsQuestion, SyllableTilesQuestion } from "./ExerciseQuestions";
 
-export function WordStep({ step, onAnswer, onNext, retryMistakes = true, hardMode = false }: {
+/** What the Meet card's button does next, said on the button (BAD-630):
+ *  "Next word" while introducing, "Practise 친구" when that word's drills
+ *  follow, "Start practice" when the mixed review follows. */
+export type MeetNext = { kind: "word" } | { kind: "drill"; ko: string } | { kind: "practice" };
+export const meetButtonLabel = (next: MeetNext | undefined) =>
+  !next || next.kind === "practice" ? "Start practice" : next.kind === "word" ? "Next word" : `Practise ${next.ko}`;
+
+export function WordStep({ step, onAnswer, onNext, retryMistakes = true, hardMode = false, meetNext, intro }: {
   hardMode?: boolean;
   retryMistakes?: boolean; step: LessonStep; onAnswer: (correct: boolean) => void; onNext: () => void;
+  meetNext?: MeetNext;
+  /** "n of N" for a Meet card during the introductions. */
+  intro?: { index: number; total: number };
 }) {
   const word = wordById.get(step.itemId)!;
   const { enabled, status, speak, stop } = useKoreanTTS();
@@ -31,11 +43,15 @@ export function WordStep({ step, onAnswer, onNext, retryMistakes = true, hardMod
     return stop;
   }, [audio, step.kind, listening, word.ko, speak, stop]);
   useDrillKeys({ onEnter: step.kind === "meet" ? onNext : undefined });
-  if (step.kind === "meet") return <div className="text-center">
-    <div className="flex items-center justify-center gap-3 font-korean text-4xl">{word.ko}<AudioButton text={word.ko} /></div>
-    <Rom text={word.rom} className="mt-2 block" />
-    <p className="my-4 text-xl">{word.en}</p>
-    <NextButton label="Ready to practise" onClick={onNext} />
+  if (step.kind === "meet") return <div className="meet-card flex flex-col text-center">
+    <div className="question-prompt">
+      {intro && <p className="text-xs font-semibold tracking-[0.18em] text-teal uppercase">New word {intro.index} of {intro.total}</p>}
+      <div className="mt-4 flex items-center justify-center gap-3 font-korean text-6xl font-semibold leading-tight">{word.ko}<AudioButton text={word.ko} /></div>
+      <Rom text={word.rom} className="mt-3 block text-lg" />
+      <p className="mt-5 text-2xl">{word.en}</p>
+      {word.notes && <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-muted">{word.notes}</p>}
+    </div>
+    <NextButton label={meetButtonLabel(meetNext)} onClick={onNext} />
   </div>;
   if (hardMode && listening && !audio) return <><p className="mb-4 text-sm text-muted">Audio is unavailable. Type this word instead.</p><TypingQuestion word={word} onAnswer={onAnswer} onNext={onNext} /></>;
   if (step.kind === "typing") return <TypingQuestion word={word} onAnswer={onAnswer} onNext={onNext} />;
@@ -56,7 +72,7 @@ export function WordStep({ step, onAnswer, onNext, retryMistakes = true, hardMod
   return <ChoiceQuestion
     prompt={<div className="mb-5 text-center">
       {listening && audio ? <div className="flex items-center justify-center gap-3">Listen to the word <AudioButton text={word.ko} /></div>
-        : <div className={pickKorean ? "text-xl" : `${lessonFaceFont(step.face)} ${lessonFaceSize(step.face, "prompt")}`}>{pickKorean ? word.en : word.ko}</div>}
+        : <div className={pickKorean ? "text-3xl" : `${lessonFaceFont(step.face)} ${lessonFaceSize(step.face, "prompt")}`}>{pickKorean ? word.en : word.ko}</div>}
       {listening && !audio && <p className="mt-2 text-xs text-muted">Audio is unavailable. Practise by reading.</p>}
       <p className="mt-3 text-sm text-muted">{pickKorean ? "Choose the Korean word." : "Choose the meaning."}</p>
     </div>}
@@ -72,21 +88,52 @@ export function WordStep({ step, onAnswer, onNext, retryMistakes = true, hardMod
   />;
 }
 
+/** What the learner is doing right now, said above the question. */
+function stepHeading(run: LessonRun, step: LessonStep): { text: string; retry?: boolean } {
+  if (run.answers.some(a => a.stepId === step.id)) return { text: "Let's try that again", retry: true };
+  const word = wordById.get(step.itemId);
+  if (step.kind === "meet") return { text: "Introducing new words" };
+  if (step.intro && word) return { text: `Practise ${word.ko}` };
+  if (step.phase === "Mix-in") return { text: "Review an earlier word" };
+  if (run.hardMode) return { text: "Listening and typing" };
+  return { text: "Mixed practice" };
+}
+
+/** Consecutive correct answers at the end of the run so far. */
+function trailingCombo(answers: LessonRun["answers"]): number {
+  let n = 0;
+  for (let i = answers.length - 1; i >= 0 && answers[i]!.correct; i--) n++;
+  return n;
+}
+
 function LessonPlayer({ lesson, module }: { lesson: Lesson; module: Module }) {
   const [run, setRun] = useState<LessonRun>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  /** The current step's answer, before Continue: fills the bar and the combo at once. */
+  const [pending, setPending] = useState<boolean>();
+  const [combo, setCombo] = useState(0);
+  const [bestCombo, setBestCombo] = useState(0);
   const saving = useRef<Promise<LessonRun> | null>(null);
   const moving = useRef(false);
+  // A lesson is a full-screen task: the phone tab bar goes while it runs, so
+  // the answer area and Continue sit at the bottom, in the thumb zone.
+  useEffect(() => {
+    document.body.classList.add("lesson-active");
+    return () => document.body.classList.remove("lesson-active");
+  }, []);
   const start = async () => {
     if (moving.current) return;
     moving.current = true; setBusy(true); setError("");
+    preloadSfx();
     try {
       const [rows, cards, prior] = await Promise.all([db.knownWords.toArray(), db.srsCards.toArray(), db.lessonProgress.get(lesson.id)]);
       const known = new Set(rows.map(r => r.wordId));
-      setRun(await startLesson({ id: crypto.randomUUID(), lessonId: lesson.id, moduleId: module.id,
+      const started = await startLesson({ id: crypto.randomUUID(), lessonId: lesson.id, moduleId: module.id,
         wordIds: lesson.wordIds, hardMode: !!prior, steps: prior ? buildHardLessonSteps(lesson, wordById, known) : buildLessonSteps(lesson, module, wordById, allSentences, known, cards),
-        cursor: 0, answers: [], xp: 0, startedAt: Date.now() }));
+        cursor: 0, answers: [], xp: 0, startedAt: Date.now() });
+      setCombo(trailingCombo(started.answers));
+      setRun(started);
     } catch (e) { setError(String(e)); }
     finally { moving.current = false; setBusy(false); }
   };
@@ -95,6 +142,13 @@ function LessonPlayer({ lesson, module }: { lesson: Lesson; module: Module }) {
     saving.current = answerLesson(run.id, run.cursor, correct);
     // Observe failures immediately even if the learner hasn't pressed Next yet.
     void saving.current.catch(e => setError(String(e)));
+    setPending(correct);
+    const nextCombo = correct ? combo + 1 : 0;
+    setCombo(nextCombo);
+    setBestCombo(b => Math.max(b, nextCombo));
+    void playSfx(correct ? "correct" : "incorrect");
+    // Every fifth in a row gets a small sparkle after the answer sound.
+    if (correct && nextCombo >= 5 && nextCombo % 5 === 0) setTimeout(() => void playSfx("streak"), 320);
   };
   const next = async () => {
     if (!run || moving.current) return;
@@ -102,8 +156,13 @@ function LessonPlayer({ lesson, module }: { lesson: Lesson; module: Module }) {
     try {
       let nextRun = saving.current ? await saving.current : run.steps[run.cursor]?.kind === "meet"
         ? await answerLesson(run.id, run.cursor, true) : run;
-      if (nextRun.cursor === nextRun.steps.length) nextRun = await finishLesson(run.id);
+      if (nextRun.cursor === nextRun.steps.length) {
+        nextRun = await finishLesson(run.id);
+        void playSfx("complete");
+        if (nextRun.answers.every(a => a.correct)) setTimeout(() => void playSfx("streak"), 1500);
+      }
       saving.current = null;
+      setPending(undefined);
       setRun(nextRun);
     } catch (e) {
       saving.current = null;
@@ -111,23 +170,51 @@ function LessonPlayer({ lesson, module }: { lesson: Lesson; module: Module }) {
     } finally { moving.current = false; setBusy(false); }
   };
   const step = run?.steps[run.cursor];
-  return <div className="mx-auto max-w-read pb-6">
+  if (run?.finishedAt !== undefined) return <div className="lesson-screen mx-auto flex max-w-read flex-col"><LessonReward run={run} bestCombo={bestCombo} /></div>;
+  if (!run || !step) return <div className="mx-auto max-w-read pb-6">
     <Link className="inline-block py-3 text-sm text-muted" to={`/learn/${module.id}`}>← Back to module</Link>
     <h1 className="my-3 font-serif text-2xl">{lesson.title}</h1>
     {error && <p role="alert" className="my-3 text-clay">{error}</p>}
     {!run ? <>
       <p className="font-korean text-2xl leading-loose">{lesson.wordIds.map(id => wordById.get(id)?.ko).join(" · ")}</p>
-      <p className="my-4 text-muted">Meet the words, then practise. Finished lessons use listening and typing for a third star. Missed steps return until you get them right.</p>
+      <p className="my-4 text-muted">Meet each word and practise it straight away, then mix them all together. Finished lessons use listening and typing for a third star. Missed steps return until you get them right.</p>
       <button disabled={busy} onClick={() => void start()} className="w-full rounded-xl bg-teal px-4 py-3 font-bold text-on-accent">Start or resume lesson</button>
       <Link className="mt-4 inline-block py-3 text-sm underline" to={`/learn/${module.id}?tab=guide`}>Read the module guide</Link>
-    </> : run.finishedAt !== undefined ? <LessonReward run={run} /> : step ? <>
-      <div className="mb-2 flex justify-between text-sm text-muted"><span>{step.phase}</span><span>{run.cursor + 1} / {run.steps.length} · {run.xp} XP</span></div>
-      <progress aria-label="Lesson progress" className="mb-6 h-2 w-full accent-jade" value={run.cursor} max={run.steps.length} />
-      <div aria-busy={busy} key={`${run.id}:${run.cursor}`}>
-        {step.kind === "role" ? <RoleLabelQuestion sentence={sentenceById.get(step.itemId)!} onAnswer={answer} onNext={() => void next()} />
-          : <WordStep step={step} hardMode={run.hardMode} onAnswer={answer} onNext={() => void next()} />}
-      </div>
     </> : <NextButton label="Finish lesson" onClick={() => void next()} />}
+  </div>;
+
+  const introMeets = run.steps.filter(s => s.kind === "meet");
+  const meetIndex = step.kind === "meet" ? introMeets.indexOf(step) + 1 : 0;
+  const after = run.steps[run.cursor + 1];
+  const meetNext: MeetNext | undefined = step.kind !== "meet" ? undefined
+    : after?.kind === "meet" ? { kind: "word" }
+    : after?.intro && after.itemId === step.itemId ? { kind: "drill", ko: wordById.get(step.itemId)!.ko }
+    : { kind: "practice" };
+  const done = run.cursor + (pending ? 1 : 0);
+  const heading = stepHeading(run, step);
+  return <div className="lesson-screen mx-auto flex max-w-read flex-col">
+    <div className="flex items-center gap-3 py-2">
+      <Link aria-label="Leave lesson" className="flex items-center justify-center text-2xl leading-none text-muted" to={`/learn/${module.id}`}>×</Link>
+      <div role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={run.steps.length} aria-valuenow={done}
+        className="h-3 flex-1 overflow-hidden rounded-full bg-fill">
+        <div className="lesson-progress-fill h-full rounded-full bg-jade" style={{ width: `${Math.round(done / run.steps.length * 1000) / 10}%` }} />
+      </div>
+      <span aria-label={`${run.xp} XP`} className="w-14 text-right text-xs font-semibold text-muted">{run.xp} XP</span>
+    </div>
+    <div className="flex min-h-8 items-center justify-between gap-2">
+      <p className={`text-xs font-semibold tracking-[0.14em] uppercase ${heading.retry ? "lesson-retry rounded-full bg-clay/15 px-2.5 py-1 text-clay" : "text-muted"}`}>
+        {heading.retry && <span aria-hidden>↻ </span>}{heading.text}
+      </p>
+      {combo >= 3 && <span key={combo} aria-label={`${combo} correct in a row`} className="combo-badge rounded-full bg-jade/15 px-2.5 py-1 text-xs font-bold text-jade">{combo} in a row</span>}
+    </div>
+    {error && <p role="alert" className="my-3 text-clay">{error}</p>}
+    <FeedbackSheetContext.Provider value>
+      <div aria-busy={busy} key={`${run.id}:${run.cursor}`} className="lesson-stage">
+        {step.kind === "role" ? <RoleLabelQuestion sentence={sentenceById.get(step.itemId)!} onAnswer={answer} onNext={() => void next()} />
+          : <WordStep step={step} hardMode={run.hardMode} onAnswer={answer} onNext={() => void next()}
+            meetNext={meetNext} intro={meetIndex ? { index: meetIndex, total: introMeets.length } : undefined} />}
+      </div>
+    </FeedbackSheetContext.Provider>
   </div>;
 }
 

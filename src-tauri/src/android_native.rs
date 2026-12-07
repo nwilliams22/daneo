@@ -55,3 +55,10 @@ pub async fn korean_tts_stop(state: State<'_, AndroidNative<tauri::Wry>>) -> Res
 pub async fn korean_tts_install_voice(state: State<'_, AndroidNative<tauri::Wry>>) -> Result<Value, String> {
     state.0.run_mobile_plugin_async("installVoice", json!({})).await.map_err(|e| e.to_string())
 }
+
+/// Answer-sound playback events (BAD-630), written to logcat under the
+/// `DaneoSFX` tag next to `DaneoTTS`, so a run can prove what played.
+#[tauri::command]
+pub async fn sfx_log(state: State<'_, AndroidNative<tauri::Wry>>, line: String) -> Result<Value, String> {
+    state.0.run_mobile_plugin_async("sfxLog", json!({"line": line})).await.map_err(|e| e.to_string())
+}

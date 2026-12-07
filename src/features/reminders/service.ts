@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { liveQuery } from "dexie";
 import { db } from "../../db/db";
 import { localDay, planReminders } from "../../lib/reminders";
+import { en } from "../../lib/english";
 
 export const isAndroid = () => isTauri() && /Android/i.test(navigator.userAgent);
 interface ReminderStatus {
@@ -29,7 +30,7 @@ async function sync() {
   const status = await invoke<ReminderStatus>("reminder_status");
   const [cards, answers] = await Promise.all([db.srsCards.toArray(), db.drillResults.toArray()]);
   await invoke("reminder_sync", {
-    reminders: status.enabled ? planReminders(status.time, cards, answers) : [],
+    reminders: status.enabled ? planReminders(status.time, cards, answers).map(r => ({ ...r, body: en(r.body) })) : [],
     practicedDays: [...new Set(answers.map((answer) => localDay(answer.at)))],
   });
   useReminders.setState({ status, error: null });

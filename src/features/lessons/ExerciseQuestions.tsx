@@ -9,6 +9,7 @@ import { shuffle } from "../../lib/rng";
 import { NextButton } from "../drills/engine/questions";
 import { useDrillKeys } from "../drills/engine/useDrillKeys";
 import WhyWrong from "../drills/engine/WhyWrong";
+import { AnswerFeedback } from "../drills/engine/AnswerFeedback";
 
 type AnswerProps = { onAnswer: (correct: boolean) => void; onNext: () => void };
 const tileClass = "min-h-12 rounded-xl border border-line px-3 py-3 disabled:opacity-40";
@@ -44,8 +45,8 @@ export function MatchPairsQuestion({ words, face, faceWordIds = [], onAnswer, on
     else { const w = words.filter(w => !matched.includes(w.id))[n - 1]; if (w) setSelected(w.id); }
   }, onEnter: done ? onNext : undefined });
   return <section aria-label="Match pairs">
-    <h2 className="mb-2 text-xl">Match the pairs</h2>
-    <p className="mb-4 text-sm text-muted">Choose a Korean word, then its meaning. {matched.length} / {words.length} matched.</p>
+    <div className="question-prompt text-center"><h2 className="mb-2 text-xl">Match the pairs</h2>
+    <p className="mb-4 text-sm text-muted">Choose a Korean word, then its meaning. {matched.length} / {words.length} matched.</p></div>
     <div className="grid grid-cols-2 gap-3">
       <div className="flex flex-col gap-2">{words.map(w => <button key={w.id} disabled={matched.includes(w.id)}
         aria-pressed={selected === w.id} onClick={() => setSelected(w.id)}
@@ -55,8 +56,10 @@ export function MatchPairsQuestion({ words, face, faceWordIds = [], onAnswer, on
     </div>
     <div aria-live="polite">{wrong && <WhyWrong picked={{ title: wrong.english.en, body: `${wrong.english.ko} means ${wrong.english.en}.` }}
       answer={{ title: wrong.korean.ko, body: `${wrong.korean.ko} means ${wrong.korean.en}. Both tiles stay available. Try again.` }} />}
-      {done && <p className="mt-4 text-jade">All pairs matched.{missed.current ? " Practise these again at the end." : ""}</p>}</div>
-    {done && <NextButton onClick={onNext} />}
+    </div>
+    {done && <AnswerFeedback correct={!missed.current}>
+      <p className={`mt-4 ${missed.current ? "text-ink" : "text-jade"}`}>All pairs matched.{missed.current ? " Practise these again at the end." : ""}</p>
+      <NextButton onClick={onNext} /></AnswerFeedback>}
   </section>;
 }
 
@@ -81,9 +84,9 @@ export function SyllableTilesQuestion({ word, distractors, face, onAnswer, onNex
       if (focused instanceof HTMLButtonElement) focused.click(); else check();
     } : onNext });
   return <section aria-label="Syllable tiles">
-    <h2 className="text-xl">Recognise the syllables</h2>
-    <p className="my-4">{word.en}</p>
-    <p className="text-sm text-muted">Choose the tiles in order. Extra tiles are not needed. Tap a placed tile to remove it.</p>
+    <div className="question-prompt text-center"><h2 className="text-sm font-semibold tracking-[0.14em] text-muted uppercase">Build the word from syllables</h2>
+    <p className="my-4 text-3xl">{word.en}</p>
+    <p className="text-sm text-muted">Choose the tiles in order. Extra tiles are not needed. Tap a placed tile to remove it.</p></div>
     <div aria-label="Your word" className="my-4 flex min-h-16 flex-wrap gap-2 border-b border-line pb-3">
       {placed.map((id, index) => <button key={id} disabled={correct !== undefined} aria-label={`Remove ${tiles[id]!.text}`}
         onClick={() => setPlaced(placed.filter((_, i) => i !== index))} className={`${tileClass} ${font}`}>{tiles[id]!.text}</button>)}
@@ -93,9 +96,9 @@ export function SyllableTilesQuestion({ word, distractors, face, onAnswer, onNex
       className={`${tileClass} ${font}`}>{t.text === " " ? "Space" : t.text}</button>)}</div>
     {correct === undefined ? <button disabled={!placed.length} onClick={check}
       className="mt-4 min-h-12 w-full rounded-xl bg-teal py-3 font-bold text-on-accent disabled:opacity-40">Check</button>
-      : <><div aria-live="polite">{correct ? <p className="mt-4 text-jade">Correct — {word.ko}</p> : <WhyWrong
+      : <AnswerFeedback correct={correct}><div aria-live="polite">{correct ? <p className="mt-4 text-jade"><span className="font-korean">{word.ko}</span> — {word.en}</p> : <WhyWrong
         picked={{ title: answer, body: "These syllables do not spell the requested word in this order." }}
-        answer={{ title: word.ko, body: `${word.ko} means ${word.en}. This step will return at the end.` }} />}</div><NextButton onClick={onNext} /></>}
+        answer={{ title: word.ko, body: `${word.ko} means ${word.en}. This step will return at the end.` }} />}</div><NextButton onClick={onNext} /></AnswerFeedback>}
   </section>;
 }
 
@@ -126,10 +129,10 @@ export function JamoTilesQuestion({ word, distractors, face, onAnswer, onNext }:
     } : onNext });
   const spelled = wordJamo(target).join(" + ");
   return <section aria-label="Letter tiles">
-    <h2 className="text-xl">Build it from letters</h2>
-    <div className="my-4 flex items-center gap-3"><span>{word.en}</span><Rom text={word.rom} /><AudioButton text={word.ko} /></div>
+    <div className="question-prompt text-center"><h2 className="text-sm font-semibold tracking-[0.14em] text-muted uppercase">Build it from letters</h2>
+    <div className="my-4 flex items-center justify-center gap-3"><span className="text-3xl">{word.en}</span><Rom text={word.rom} /><AudioButton text={word.ko} /></div>
     <p className="text-sm text-muted">Tap the letters in order: first consonant, vowel, then any final consonant. Two tiles are not needed. Tap a placed letter to remove it.</p>
-    <p aria-label="Built word" aria-live="polite" className={`my-3 min-h-14 text-center ${font} ${face === "hand" ? "text-[50px]" : "text-[40px]"}`}>{built}</p>
+    <p aria-label="Built word" aria-live="polite" className={`my-3 min-h-14 text-center ${font} ${face === "hand" ? "text-[56px]" : "text-[46px]"}`}>{built}</p></div>
     <div aria-label="Your letters" className="mb-4 flex min-h-14 flex-wrap gap-2 border-b border-line pb-3">
       {placed.map((id, index) => <button key={id} disabled={correct !== undefined} aria-label={`Remove ${tiles[id]!.text}`}
         onClick={() => setPlaced(placed.filter((_, i) => i !== index))} className={`${tileClass} min-w-12 ${letter}`}>{tiles[id]!.text}</button>)}
@@ -139,8 +142,8 @@ export function JamoTilesQuestion({ word, distractors, face, onAnswer, onNext }:
       className={`${tileClass} min-w-12 ${letter}`}>{t.text}</button>)}</div>
     {correct === undefined ? <button disabled={!placed.length} onClick={check}
       className="mt-4 min-h-12 w-full rounded-xl bg-teal py-3 font-bold text-on-accent disabled:opacity-40">Check</button>
-      : <><div aria-live="polite">{correct ? <p className="mt-4 text-jade">Correct — {spelled} → {word.ko}</p> : <WhyWrong
+      : <AnswerFeedback correct={correct}><div aria-live="polite">{correct ? <p className="mt-4 text-jade">{spelled} → <span className="font-korean">{word.ko}</span></p> : <WhyWrong
         picked={{ title: built || "—", body: "These letters do not build the requested word in this order." }}
-        answer={{ title: word.ko, body: `${spelled} → ${word.ko}, which means ${word.en}. This step will return at the end.` }} />}</div><NextButton onClick={onNext} /></>}
+        answer={{ title: word.ko, body: `${spelled} → ${word.ko}, which means ${word.en}. This step will return at the end.` }} />}</div><NextButton onClick={onNext} /></AnswerFeedback>}
   </section>;
 }

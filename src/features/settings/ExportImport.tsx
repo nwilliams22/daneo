@@ -3,6 +3,7 @@ import { snapshot, restore } from "../../db/repo";
 import { useSettings, getPersistedSettings } from "../../state/settings";
 import { exportBackupFile, type BackupStatus } from "./exportBackup";
 import { serializeSnapshot, parseSnapshot } from "../../lib/exportImport";
+import { en } from "../../lib/english";
 
 type Status = BackupStatus | null;
 
@@ -36,9 +37,9 @@ export default function ExportImport() {
     const t = parsed.snapshot.tables;
     const summary = `${t.knownWords.length} known words and ${t.drillResults.length} drill results from ${new Date(parsed.snapshot.exportedAt).toLocaleDateString()}`;
     if (
-      !window.confirm(
+      !window.confirm(en(
         `Replace ALL current progress with this backup?\n\nIt contains ${summary}. This cannot be undone.`,
-      )
+      ))
     )
       return;
     await restore(parsed.snapshot);

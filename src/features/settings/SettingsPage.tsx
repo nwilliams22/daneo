@@ -136,6 +136,28 @@ export default function SettingsPage() {
             </Row>
 
             <Row
+              label="English"
+              hint="Spelling for the app's English: US (practice, color) or UK (practise, colour)."
+            >
+              <div className="flex gap-1 rounded-xl bg-fill p-1" role="group" aria-label="English spelling">
+                {(["us", "uk"] as const).map((v) => (
+                  <button
+                    key={v}
+                    aria-pressed={(s.englishVariant ?? "us") === v}
+                    onClick={() => s.setEnglishVariant(v)}
+                    className={`rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-colors ${
+                      (s.englishVariant ?? "us") === v
+                        ? "bg-accent-wash text-teal"
+                        : "text-muted hover:text-ink"
+                    }`}
+                  >
+                    {v === "us" ? "US" : "UK"}
+                  </button>
+                ))}
+              </div>
+            </Row>
+
+            <Row
               label="Audio"
               hint="Korean pronunciation via your system's speech voices."
             >
@@ -143,6 +165,17 @@ export default function SettingsPage() {
                 on={s.audioEnabled}
                 onChange={s.setAudioEnabled}
                 label="Enable audio"
+              />
+            </Row>
+
+            <Row
+              label="Sound effects"
+              hint="Short sounds for right and wrong answers and a finished lesson. Uses media volume."
+            >
+              <Switch
+                on={s.soundEffects ?? true}
+                onChange={s.setSoundEffects}
+                label="Sound effects"
               />
             </Row>
 

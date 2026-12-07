@@ -12,6 +12,7 @@ import { sentenceEnglish } from "../../../lib/distractors";
 import AudioButton from "../../../components/AudioButton";
 import Rom from "../../../components/Rom";
 import { NextButton } from "../engine/questions";
+import { AnswerFeedback } from "../engine/AnswerFeedback";
 import { useDrillKeys } from "../engine/useDrillKeys";
 import { ROLE_COLOR } from "./roles";
 
@@ -204,7 +205,7 @@ export default function RoleLabelQuestion({
           Check labels <span className="keyboard-hint font-normal opacity-70">(Enter)</span>
         </button>
       ) : (
-        <div className="mt-3.5 border-t border-line pt-3">
+        <AnswerFeedback correct={grade.correct} className="mt-3.5 border-t border-line pt-3">
           <div
             className={`text-[13.5px] font-semibold ${
               grade.correct ? "text-teal" : "text-clay"
@@ -227,7 +228,7 @@ export default function RoleLabelQuestion({
             {sentence.note}
           </p>
           <NextButton onClick={onNext} label={nextLabel} />
-        </div>
+        </AnswerFeedback>
       )}
     </div>
   );

@@ -1,4 +1,5 @@
 import { androidTts, isAndroidTTS } from "./androidTts";
+import { sfxQuietIn, trackSpeech } from "./sfx";
 
 // Korean speechSynthesis voice discovery — module-level singleton so any
 // number of AudioButtons share one voiceschanged listener. "no-voice" is a
@@ -83,12 +84,20 @@ export const ttsStore = {
   },
 };
 
+let browserSpeechRequest = 0;
+/** Speech asked for while an answer sound plays starts when it ends (BAD-630),
+ *  so the two never overlap and the word is heard clearly. */
+const afterSfx = () => new Promise<void>((resolve) => {
+  const wait = sfxQuietIn();
+  if (wait > 0) setTimeout(resolve, wait + 60); else resolve();
+});
+
 export function speakKorean(text: string, rate: number) {
   if (isAndroidTTS()) {
     const request = ++androidSpeechRequest;
-    void refreshAndroid().then(async (ready) => {
+    void Promise.all([refreshAndroid(), afterSfx()]).then(async ([ready]) => {
       if (!ready || request !== androidSpeechRequest) return;
-      try { await androidTts.speak(text, rate); }
+      try { const spoken = androidTts.speak(text, rate); trackSpeech(spoken); await spoken; }
       catch {
         if (request !== androidSpeechRequest) return;
         await refreshAndroid();
@@ -100,17 +109,25 @@ export function speakKorean(text: string, rate: number) {
   }
   const { voice } = snapshot;
   if (!voice) return;
-  // cancel() first — Chromium's queue stalls without it
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.voice = voice;
-  u.lang = "ko-KR";
-  u.rate = rate;
-  window.speechSynthesis.speak(u);
+  const request = ++browserSpeechRequest;
+  const say = () => {
+    if (request !== browserSpeechRequest) return;
+    // cancel() first — Chromium's queue stalls without it
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = voice;
+    u.lang = "ko-KR";
+    u.rate = rate;
+    trackSpeech(new Promise<void>((resolve) => { u.onend = () => resolve(); u.onerror = () => resolve(); }));
+    window.speechSynthesis.speak(u);
+  };
+  const wait = sfxQuietIn();
+  if (wait > 0) setTimeout(say, wait + 60); else say();
 }
 
 export function stopSpeaking() {
   if (isAndroidTTS()) { androidSpeechRequest++; void androidTts.stop().catch(() => {}); return; }
   if (snapshot.status === "unsupported") return;
+  browserSpeechRequest++;
   window.speechSynthesis.cancel();
 }

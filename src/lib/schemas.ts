@@ -145,6 +145,8 @@ export const exportSnapshotSchema = z.object({
     onboardingDone: z.boolean(),
     hangulDone: z.boolean(),
     romanizationPromptStage: z.number().int().min(0).optional(),
+    soundEffects: z.boolean().optional(),
+    englishVariant: z.enum(["us", "uk"]).optional(),
   }),
   tables: z.object({
     knownWords: z.array(
@@ -200,6 +202,7 @@ export const exportSnapshotSchema = z.object({
         tileDistractors: z.array(z.string()).optional(),
         face: z.enum(["gothic", "myeongjo", "hand", "sign"]).optional(),
         faceWordIds: z.array(z.string()).optional(),
+        intro: z.boolean().optional(),
       })),
       cursor: z.number().int().nonnegative(),
       answers: z.array(z.object({ stepId: z.string(), correct: z.boolean() })),

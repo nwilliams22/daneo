@@ -40,5 +40,5 @@ export const lessonFaceFont = (face?: LessonFace): string => LESSON_FACE_FONT[fa
  *  handwritten word gets the next size up to stay as legible as the others. */
 export const lessonFaceSize = (face: LessonFace | undefined, size: "tile" | "prompt" | "letter"): string =>
   face === "hand"
-    ? { tile: "text-[34px]", prompt: "text-[44px]", letter: "text-[32px]" }[size]
-    : { tile: "text-[26px]", prompt: "text-[34px]", letter: "text-[24px]" }[size];
+    ? { tile: "text-[36px]", prompt: "text-[72px]", letter: "text-[36px]" }[size]
+    : { tile: "text-[30px]", prompt: "text-[60px]", letter: "text-[28px]" }[size];

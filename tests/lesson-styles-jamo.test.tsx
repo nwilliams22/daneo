@@ -30,7 +30,7 @@ it("puts a jamo build step in every lesson of every module, between the syllable
       const steps = buildLessonSteps(l, m, wordById, allSentences, known, []);
       const own = l.wordIds.map(id => wordById.get(id)!);
       if (jamoBuildTarget(own)) {
-        const build = steps.filter(s => s.phase === "Build").map(s => s.kind);
+        const build = steps.filter(s => s.phase === "Build" && !s.intro).map(s => s.kind);
         expect(build, l.id).toEqual(["tiles", "jamo", "typing"]);
         const jamo = steps.find(s => s.kind === "jamo")!;
         expect(wordJamo(wordById.get(jamo.itemId)!.ko).length).toBeGreaterThanOrEqual(3);

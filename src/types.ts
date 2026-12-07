@@ -165,6 +165,11 @@ export interface PersistedSettings {
   /** "Ready to drop romanization?" milestones already answered (BAD-613);
    *  see lib/romanizationPrompt.ts. Optional so older backups still import. */
   romanizationPromptStage?: number;
+  /** Answer and lesson-complete sounds (BAD-630). Optional so older backups
+   *  import; missing means on. Separate from `audioEnabled` (Korean speech). */
+  soundEffects?: boolean;
+  /** Spelling of every English string (BAD-630). Missing means US. */
+  englishVariant?: "us" | "uk";
 }
 
 // How much learner state exists right now — what "Reset all progress" names
@@ -213,6 +218,9 @@ export interface LessonStep {
   face?: LessonFace;
   /** Pairs only: the Korean tiles drawn in `face` (words already practised). */
   faceWordIds?: string[];
+  /** Part of a new word's introduction: its Meet card and the quick drills
+   *  straight after it (BAD-630). Absent on the mixed review. */
+  intro?: boolean;
 }
 /** Lesson lettering styles: the three content faces plus a heavy signage face. */
 export type LessonFace = FontFace | "sign";

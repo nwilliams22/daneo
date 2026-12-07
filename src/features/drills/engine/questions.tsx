@@ -7,6 +7,7 @@ import QuizOptions, {
   type QuizOptionView,
 } from "./QuizOptions";
 import WhyWrong from "./WhyWrong";
+import { AnswerFeedback, NextButton, useFeedbackSheet } from "./AnswerFeedback";
 import { useDrillKeys } from "./useDrillKeys";
 import TypingFeedback from "../typing/TypingFeedback";
 import KoreanKeyboard from "../typing/KoreanKeyboard";
@@ -20,22 +21,7 @@ import { jamoForKey } from "../../../lib/hangul/keymap";
 // Shared question components — extracted from ReviewSession so the module
 // tests (2026-08-10) render the exact same question UX as the daily review.
 
-export function NextButton({
-  onClick,
-  label = "Next",
-}: {
-  onClick: () => void;
-  label?: string;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className="mt-3.5 w-full rounded-xl bg-teal py-3 text-sm font-bold text-on-accent"
-    >
-      {label} <span className="keyboard-hint font-normal opacity-70">(Enter)</span>
-    </button>
-  );
-}
+export { NextButton };
 
 /** Shared why-wrong builder for the two glyph→sound kinds (confusable and
  *  cross-font rows have the same c / r / note shape). */
@@ -124,7 +110,7 @@ export function ChoiceQuestion({
   });
   return (
     <div>
-      {prompt}
+      <div className="question-prompt">{prompt}</div>
       <QuizOptions
         options={options}
         pickedId={picked}
@@ -133,13 +119,15 @@ export function ChoiceQuestion({
         columns={columns}
       />
       {picked && (
-        <div ref={feedback} className="mt-3.5 border-t border-line pt-3">
-          {(picked !== answerId && explainWrong?.(picked)) || (
-            <div className="text-[13.5px] leading-relaxed text-muted">
-              {explain}
-            </div>
-          )}
-          <NextButton onClick={onNext} label={nextLabel} />
+        <div ref={feedback}>
+          <AnswerFeedback correct={picked === answerId} className="mt-3.5 border-t border-line pt-3">
+            {(picked !== answerId && explainWrong?.(picked)) || (
+              <div className="text-[13.5px] leading-relaxed text-muted">
+                {explain}
+              </div>
+            )}
+            <NextButton onClick={onNext} label={nextLabel} />
+          </AnswerFeedback>
         </div>
       )}
     </div>
@@ -159,6 +147,7 @@ export function TypingQuestion({
   const [state, dispatch] = useReducer(composerReduce, EMPTY_COMPOSER);
   const [shift, setShift] = useState(false);
   const [answered, setAnswered] = useState<boolean | null>(null);
+  const sheet = useFeedbackSheet();
   const typed = renderComposer(state);
 
   const submit = () => {
@@ -214,7 +203,7 @@ export function TypingQuestion({
 
   return (
     <div>
-      <div className="text-center">
+      <div className="question-prompt text-center">
         <div className="text-[11px] tracking-[0.2em] text-muted uppercase">
           Type this word
         </div>
@@ -253,17 +242,20 @@ export function TypingQuestion({
           Check <span className="keyboard-hint font-normal opacity-70">(Enter)</span>
         </button>
       ) : answered ? (
-        <div className="mt-3.5 text-center">
-          <div className="text-sm font-bold text-jade">Correct!</div>
+        <AnswerFeedback correct className="mt-3.5 text-center">
+          {sheet ? <p className="text-[15px]"><span className="font-korean text-xl">{word.ko}</span> — {word.en}</p>
+            : <div className="text-sm font-bold text-jade">Correct!</div>}
           <NextButton onClick={onNext} />
-        </div>
+        </AnswerFeedback>
       ) : (
-        <TypingFeedback
-          typed={typed}
-          ko={word.ko}
-          rom={word.rom}
-          onNext={onNext}
-        />
+        <AnswerFeedback correct={false}>
+          <TypingFeedback
+            typed={typed}
+            ko={word.ko}
+            rom={word.rom}
+            onNext={onNext}
+          />
+        </AnswerFeedback>
       )}
 
       <KoreanKeyboard

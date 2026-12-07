@@ -41,10 +41,10 @@ export function buildLessonSteps(
   const pool = [...words.values()].filter(w => after.has(w.id));
   const rng = mulberry32(lesson.id.split("").reduce((n, c) => n * 31 + c.charCodeAt(0), 0));
   const steps: LessonStep[] = [];
-  const add = (phase: LessonPhase, kind: LessonStep["kind"], itemId: string) => {
+  const add = (phase: LessonPhase, kind: LessonStep["kind"], itemId: string, from = pool) => {
     const word = words.get(itemId);
     const seenKo = new Set([word?.ko]);
-    const distinctPool = pool.filter(candidate => {
+    const distinctPool = from.filter(candidate => {
       if (candidate.id === itemId) return true;
       if (seenKo.has(candidate.ko)) return false;
       seenKo.add(candidate.ko);
@@ -54,7 +54,29 @@ export function buildLessonSteps(
       optionIds: word && kind !== "meet" && kind !== "typing"
         ? generateWordOptions(word, distinctPool, rng).map(w => w.id) : [] });
   };
-  newWords.forEach(w => add("Meet", "meet", w.id));
+  // Owner's option B (BAD-630): each new word is drilled straight after it is
+  // introduced, two or three quick formats, before the next word is met.
+  // The mixed review of every word follows, as before.
+  const met = new Set(known);
+  newWords.forEach((w, i) => {
+    const first = steps.length;
+    add("Meet", "meet", w.id);
+    met.add(w.id);
+    // Choices come from words already met, padded from this lesson's words
+    // only while there are too few to fill four options.
+    const metPool = pool.filter(c => met.has(c.id));
+    const introPool = new Set(metPool.map(c => c.en)).size >= 4 ? metPool
+      : [...metPool, ...pool.filter(c => !met.has(c.id))];
+    add("Recognise", i % 2 === 0 ? "listenMeaning" : "meaning", w.id, introPool);
+    add("Recall", i % 2 === 0 ? "pick" : "listenPick", w.id, introPool);
+    const syllables = [...w.ko.normalize("NFC")].filter(isSyllable);
+    if (syllables.length >= 2 && syllables.length === [...w.ko.normalize("NFC")].length) {
+      add("Build", "tiles", w.id);
+      steps.at(-1)!.optionIds = [];
+      steps.at(-1)!.tileDistractors = tileDistractors(w, own);
+    }
+    steps.slice(first).forEach(s => { s.intro = true; });
+  });
   own.slice(0, 3).forEach((w, i) => add("Recognise", i === 0 ? "listenMeaning" : "meaning", w.id));
   const contrast = own.flatMap(word => [...word.ko].flatMap(char => {
     const parts = decomposeSyllable(char);
@@ -75,8 +97,7 @@ export function buildLessonSteps(
   if (own[0]) {
     add("Build", "tiles", own[0].id);
     steps.at(-1)!.optionIds = [];
-    steps.at(-1)!.tileDistractors = [...new Set([...own.map(w => w.ko).join(""), "가", "나", "다"])]
-      .filter(c => /[가-힣]/.test(c) && !own[0]!.ko.includes(c)).slice(0, 2);
+    steps.at(-1)!.tileDistractors = tileDistractors(own[0], own);
   }
   const builder = jamoBuildTarget(own);
   if (builder) {
@@ -94,6 +115,12 @@ export function buildLessonSteps(
   const mixed = [...new Set([earlier[0], due[0], ...earlier, ...due].filter((id): id is string => !!id))];
   mixed.slice(0, 2).forEach(id => add("Mix-in", "pick", id));
   return assignLessonFaces(steps, known, rng);
+}
+
+/** Two syllables from the lesson's other words that are not in `word`. */
+function tileDistractors(word: Word, own: Word[]): string[] {
+  return [...new Set([...own.map(w => w.ko).join(""), "가", "나", "다"])]
+    .filter(c => /[가-힣]/.test(c) && !word.ko.includes(c)).slice(0, 2);
 }
 
 /** The letters a learner taps to build a word, in typing order: initial,

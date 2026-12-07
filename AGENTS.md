@@ -96,3 +96,21 @@ setting `ANDROID_HOME`, `NDK_HOME` and `JAVA_HOME`. Without the external propert
 file, Gradle produces unsigned release artifacts; verify the delivered APK with
 `apksigner verify --verbose --print-certs` before distribution. Debug builds use
 the standard debug key and need no release credentials.
+
+## English spelling (US / UK)
+
+Settings → English picks US (the default) or UK spelling for every English
+string. `src/components/EnglishText.tsx` rewrites text nodes and
+`aria-label`/`placeholder`/`title`/`alt` as React writes them, through
+`toEnglish()` in `src/lib/english.ts`. **Write new UI strings in British
+spelling** ("Practise these again"): British keeps the practise/practice
+verb/noun split, so British → US is lossless and US → British is not. Strings
+that never reach the DOM (notifications, `window.confirm`) must call `en()`.
+
+## Answer sounds
+
+`public/sfx/*.wav` are synthesised by `scripts/synth-sfx.py` (CC0, see
+`public/sfx/README.md`; check with `python3 scripts/check-sfx.py`). They play
+through `src/audio/sfx.ts`, which sequences them with Korean speech and logs
+`[DaneoSFX] start|ended id=… durationMs=…` plus `window.__daneoSfxLog` for
+CDP journeys (`scripts/android-lesson-polish-journey.mjs`).

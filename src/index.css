@@ -98,3 +98,84 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   .reward-stars { animation: reward-stars 600ms ease-out; }
 }
+
+/* ── Lessons (BAD-630) ─────────────────────────────────────────────────────
+   A lesson fills the screen: the question's prompt takes the free space and
+   is centred in it, and the answer area and Continue sit at the bottom, in
+   the thumb zone. Answer feedback is a sheet that slides up from the bottom. */
+.lesson-screen { min-height: calc(100vh - 220px); }
+.lesson-stage { display: flex; flex: 1; flex-direction: column; }
+.lesson-stage > * { display: flex; flex: 1; flex-direction: column; }
+.lesson-stage .question-prompt {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 12px;
+}
+.lesson-stage .quiz-options button { min-height: 64px; }
+.lesson-stage [aria-label="Available tiles"] button,
+.lesson-stage [aria-label="Available letters"] button,
+.lesson-stage [aria-label="Your word"] button,
+.lesson-stage [aria-label="Your letters"] button { min-width: 56px; min-height: 56px; }
+.lesson-stage [aria-label="Available tiles"],
+.lesson-stage [aria-label="Available letters"],
+.lesson-stage [aria-label="Your word"],
+.lesson-stage [aria-label="Your letters"] { justify-content: center; }
+.answer-sheet-correct button.bg-teal { background: var(--jade); }
+.lesson-summary .question-prompt { display: flex; flex: 1; flex-direction: column; justify-content: center; }
+.lesson-progress-fill { transition: width 450ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+.answer-sheet {
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  border-color: var(--jade);
+  background: color-mix(in srgb, var(--paper) 86%, var(--jade));
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.18);
+}
+.answer-sheet-wrong {
+  border-color: var(--teal);
+  background: color-mix(in srgb, var(--paper) 88%, var(--teal));
+}
+.answer-sheet-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border-radius: 999px; font-size: 18px;
+  color: var(--on-accent); background: var(--jade);
+}
+.answer-sheet-wrong .answer-sheet-mark { background: var(--teal); }
+
+@media (max-width: 639px) {
+  .lesson-active .phone-nav { display: none; }
+  .lesson-active .app-main {
+    padding-top: 8px;
+    padding-bottom: calc(12px + max(16px, env(safe-area-inset-bottom)));
+  }
+  .lesson-active .lesson-screen { min-height: calc(100dvh - 20px - max(16px, env(safe-area-inset-bottom))); }
+  .answer-sheet { padding-bottom: calc(12px + max(20px, env(safe-area-inset-bottom))); }
+}
+
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes step-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@keyframes combo-pop { 0% { transform: scale(0.7); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes mark-pop { 0% { transform: scale(0.4); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes stat-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes burst {
+  0% { opacity: 0; transform: rotate(calc(var(--i) * 25.7deg)) translateY(0) scale(0.4); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(calc(var(--i) * 25.7deg)) translateY(-130px) scale(1); }
+}
+.celebration { position: absolute; top: 50%; left: 50%; width: 0; height: 0; pointer-events: none; }
+.celebration span {
+  position: absolute; width: 8px; height: 14px; margin-left: -4px; border-radius: 2px; opacity: 0;
+  background: var(--jade);
+}
+.celebration span:nth-child(3n) { background: var(--teal); }
+.celebration span:nth-child(3n + 1) { background: var(--clay); width: 10px; height: 10px; border-radius: 999px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .answer-sheet { animation: sheet-up 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .answer-sheet-mark { animation: mark-pop 320ms ease-out; }
+  .lesson-stage > * { animation: step-in 220ms ease-out; }
+  .combo-badge { animation: combo-pop 360ms ease-out; }
+  .celebration span { animation: burst 1600ms cubic-bezier(0.22, 1, 0.36, 1) calc(150ms + var(--i) * 25ms) 1 both; }
+  .summary-stat { animation: stat-in 360ms ease-out calc(300ms + var(--i) * 90ms) both; }
+}
