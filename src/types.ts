@@ -170,6 +170,9 @@ export interface PersistedSettings {
   soundEffects?: boolean;
   /** Spelling of every English string (BAD-630). Missing means US. */
   englishVariant?: "us" | "uk";
+  /** Korean voice picked in Settings (BAD-843). Missing or null means the
+   *  best installed voice; a name no longer installed falls back the same way. */
+  koreanVoice?: string | null;
 }
 
 // How much learner state exists right now — what "Reset all progress" names

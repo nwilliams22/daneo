@@ -4,6 +4,7 @@ import { lazy, Suspense, useState } from "react";
 import PageHeader from "../../components/PageHeader";
 import { useSettings } from "../../state/settings";
 import { useKoreanTTS } from "../../audio/useKoreanTTS";
+import type { KoreanVoice } from "../../audio/tts";
 import ExportImport from "./ExportImport";
 import ResetProgress from "./ResetProgress";
 import Switch from "../../components/Switch";
@@ -51,18 +52,40 @@ const THEMES: { value: PersistedSettings["theme"]; label: string }[] = [
   { value: "dark", label: "Dark" },
 ];
 
+/** Short words are where voices differ most (BAD-843: the final ㄹ of 일). */
+const VOICE_SAMPLE = "일, 이, 삼. 물, 말. 서울";
+
+/** Android names voices like "ko-kr-x-ism-local"; show "Voice ism (offline)". */
+function voiceLabel(v: KoreanVoice, i: number): string {
+  const android = /^ko-kr-x-([a-z]+)-(local|network)$/i.exec(v.name);
+  const base = android ? `Voice ${android[1]}` : v.name;
+  return `${base}${v.network ? " (needs internet)" : android ? " (offline)" : ""}${i === 0 ? " · default" : ""}`;
+}
+
 function AudioStatus() {
-  const { status, voiceName, speak } = useKoreanTTS();
+  const { status, voiceName, voices, speak } = useKoreanTTS();
+  const setKoreanVoice = useSettings((s) => s.setKoreanVoice);
   const [installError, setInstallError] = useState("");
 
   if (status === "ready") {
     return (
-      <div className="flex items-center gap-3">
-        <span className="max-w-40 truncate text-xs text-muted">
-          {voiceName}
-        </span>
+      <div className="flex flex-col items-end gap-2">
+        {voices.length > 1 ? (
+          <select
+            aria-label="Korean voice"
+            value={voices.some((v) => v.name === voiceName) ? voiceName ?? "" : ""}
+            onChange={(e) => setKoreanVoice(e.target.value || null)}
+            className="max-w-52 rounded-xl bg-fill px-2.5 py-2 text-[13px] font-semibold text-ink"
+          >
+            {voices.map((v, i) => (
+              <option key={v.name} value={v.name}>{voiceLabel(v, i)}</option>
+            ))}
+          </select>
+        ) : (
+          <span className="max-w-40 truncate text-xs text-muted">{voiceName}</span>
+        )}
         <button
-          onClick={() => speak("안녕하세요")}
+          onClick={() => speak(VOICE_SAMPLE)}
           className="rounded-xl bg-fill px-3.5 py-2 text-[13px] font-semibold text-muted transition-colors hover:text-ink"
         >
           Test
@@ -191,7 +214,7 @@ export default function SettingsPage() {
               />
             </Row>
 
-            <Row label="Korean voice" hint="Used by the play buttons on words and sentences.">
+            <Row label="Korean voice" hint="Used by the play buttons. Tap a play button twice to hear it slowly.">
               <AudioStatus />
             </Row>
 

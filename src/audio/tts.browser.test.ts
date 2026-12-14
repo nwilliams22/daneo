@@ -10,7 +10,7 @@ it("retains browser Korean speech and cancellation on desktop", async () => {
   vi.stubGlobal("SpeechSynthesisUtterance", class { text: string; constructor(text: string) { this.text = text; } });
   const { ttsStore, speakKorean, stopSpeaking } = await import("./tts");
   const unsubscribe = ttsStore.subscribe(vi.fn());
-  expect(ttsStore.getSnapshot()).toEqual({ status: "ready", voice });
+  expect(ttsStore.getSnapshot()).toEqual({ status: "ready", voice, voices: [{ name: "Korean", network: false }] });
   speakKorean("저", 0.8);
   expect(synth.speak).toHaveBeenCalledWith(expect.objectContaining({ text: "저", voice, lang: "ko-KR", rate: 0.8 }));
   stopSpeaking();

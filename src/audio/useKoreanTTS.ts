@@ -1,13 +1,17 @@
 import { useCallback, useSyncExternalStore } from "react";
-import { ttsStore, speakKorean, stopSpeaking, type TTSStatus } from "./tts";
+import { ttsStore, speakKorean, stopSpeaking, slowRate, type KoreanVoice, type TTSStatus } from "./tts";
 import { useSettings } from "../state/settings";
+
+const NO_VOICES: KoreanVoice[] = [];
 
 export function useKoreanTTS(): {
   status: TTSStatus;
   enabled: boolean;
   error?: string;
   voiceName: string | null;
-  speak: (text: string) => void;
+  voices: KoreanVoice[];
+  /** `slow` plays at a learner-friendly fraction of the speech-rate setting. */
+  speak: (text: string, opts?: { slow?: boolean }) => void;
   stop: () => void;
 } {
   const snap = useSyncExternalStore(ttsStore.subscribe, ttsStore.getSnapshot);
@@ -15,7 +19,8 @@ export function useKoreanTTS(): {
   const rate = useSettings((s) => s.speechRate);
 
   const speak = useCallback(
-    (text: string) => speakKorean(text, rate),
+    (text: string, opts?: { slow?: boolean }) =>
+      speakKorean(text, opts?.slow ? slowRate(rate) : rate),
     [rate],
   );
 
@@ -23,6 +28,7 @@ export function useKoreanTTS(): {
     status: snap.status,
     enabled,
     voiceName: snap.voiceName ?? snap.voice?.name ?? null,
+    voices: snap.voices ?? NO_VOICES,
     error: snap.error,
     speak,
     stop: stopSpeaking,

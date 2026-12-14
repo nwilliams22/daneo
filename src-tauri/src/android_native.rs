@@ -21,10 +21,11 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
 #[tauri::command]
 pub async fn korean_tts_status(
     state: State<'_, AndroidNative<tauri::Wry>>,
+    voice: Option<String>,
 ) -> Result<Value, String> {
     state
         .0
-        .run_mobile_plugin_async("ttsStatus", json!({}))
+        .run_mobile_plugin_async("ttsStatus", json!({"voice": voice}))
         .await
         .map_err(|e| e.to_string())
 }
@@ -34,10 +35,11 @@ pub async fn korean_tts_speak(
     state: State<'_, AndroidNative<tauri::Wry>>,
     text: String,
     rate: f32,
+    voice: Option<String>,
 ) -> Result<Value, String> {
     state
         .0
-        .run_mobile_plugin_async("speak", json!({"text": text, "rate": rate}))
+        .run_mobile_plugin_async("speak", json!({"text": text, "rate": rate, "voice": voice}))
         .await
         .map_err(|e| e.to_string())
 }

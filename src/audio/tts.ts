@@ -1,5 +1,6 @@
 import { androidTts, isAndroidTTS } from "./androidTts";
 import { sfxQuietIn, trackSpeech } from "./sfx";
+import { useSettings } from "../state/settings";
 
 // Korean speechSynthesis voice discovery — module-level singleton so any
 // number of AudioButtons share one voiceschanged listener. "no-voice" is a
@@ -8,12 +9,28 @@ import { sfxQuietIn, trackSpeech } from "./sfx";
 
 export type TTSStatus = "loading" | "ready" | "no-voice" | "unsupported";
 
+/** One installed Korean voice the learner can pick in Settings (BAD-843). */
+export interface KoreanVoice {
+  name: string;
+  /** Needs a connection (Android network voices; remote browser voices). */
+  network: boolean;
+}
+
 export interface TTSSnapshot {
   status: TTSStatus;
   voice: SpeechSynthesisVoice | null;
   voiceName?: string | null;
+  /** Every installed Korean voice, best first. */
+  voices?: KoreanVoice[];
   error?: string;
 }
+
+const preferredVoice = () => useSettings.getState().koreanVoice ?? null;
+
+/** A learner who taps play again on the same word hears it slower (BAD-843):
+ *  short words such as 일 are over before the final consonant registers. */
+export const SLOW_FACTOR = 0.65;
+export const slowRate = (rate: number) => Math.max(0.4, rate * SLOW_FACTOR);
 
 let snapshot: TTSSnapshot = {
   status:
@@ -34,16 +51,22 @@ function update(next: TTSSnapshot) {
 function pickVoice() {
   const voices = window.speechSynthesis.getVoices();
   if (voices.length === 0) return; // not populated yet — wait for voiceschanged
-  const ko = voices.filter((v) => v.lang.toLowerCase().startsWith("ko"));
-  const best = ko.find((v) => v.localService) ?? ko[0] ?? null;
-  update({ status: best ? "ready" : "no-voice", voice: best });
+  const ko = voices.filter((v) => v.lang.toLowerCase().replace("_", "-").startsWith("ko"));
+  // Offline voices first; a picked voice that has gone falls back to the best.
+  const ranked = [...ko.filter((v) => v.localService), ...ko.filter((v) => !v.localService)];
+  const best = ranked.find((v) => v.name === preferredVoice()) ?? ranked[0] ?? null;
+  update({
+    status: best ? "ready" : "no-voice",
+    voice: best,
+    voices: ranked.map((v) => ({ name: v.name, network: !v.localService })),
+  });
 }
 
 let androidSpeechRequest = 0;
 let androidRefresh: Promise<boolean> | null = null;
 function refreshAndroid(): Promise<boolean> {
   if (androidRefresh) return androidRefresh;
-  androidRefresh = androidTts.status().then((result) => {
+  androidRefresh = androidTts.status(preferredVoice()).then((result) => {
     update({ ...result, voice: null });
     return result.status === "ready";
   }).catch(() => {
@@ -57,6 +80,11 @@ function refreshAndroid(): Promise<boolean> {
 function init() {
   if (initialized || snapshot.status === "unsupported") return;
   initialized = true;
+  // A new pick in Settings takes effect at once, and the Test button uses it.
+  useSettings.subscribe((s, prev) => {
+    if (s.koreanVoice === prev.koreanVoice) return;
+    if (isAndroidTTS()) void refreshAndroid(); else pickVoice();
+  });
   if (isAndroidTTS()) {
     void refreshAndroid();
     document.addEventListener("visibilitychange", () => {
@@ -97,13 +125,19 @@ export function speakKorean(text: string, rate: number) {
     const request = ++androidSpeechRequest;
     void Promise.all([refreshAndroid(), afterSfx()]).then(async ([ready]) => {
       if (!ready || request !== androidSpeechRequest) return;
-      try { const spoken = androidTts.speak(text, rate); trackSpeech(spoken); await spoken; }
-      catch {
-        if (request !== androidSpeechRequest) return;
-        await refreshAndroid();
-        if (request !== androidSpeechRequest) return;
-        update({ ...snapshot, error: "Korean speech failed. Check Android text-to-speech voice data, then try again." });
+      const voice = preferredVoice();
+      try { const spoken = androidTts.speak(text, rate, voice); trackSpeech(spoken); await spoken; return; }
+      catch { /* fall through */ }
+      // The picked voice failed (a network voice offline, say): fall back to
+      // the best installed voice rather than staying silent.
+      if (voice && request === androidSpeechRequest) {
+        try { const spoken = androidTts.speak(text, rate, null); trackSpeech(spoken); await spoken; return; }
+        catch { /* reported below */ }
       }
+      if (request !== androidSpeechRequest) return;
+      await refreshAndroid();
+      if (request !== androidSpeechRequest) return;
+      update({ ...snapshot, error: "Korean speech failed. Check Android text-to-speech voice data, then try again." });
     });
     return;
   }

@@ -147,6 +147,7 @@ export const exportSnapshotSchema = z.object({
     romanizationPromptStage: z.number().int().min(0).optional(),
     soundEffects: z.boolean().optional(),
     englishVariant: z.enum(["us", "uk"]).optional(),
+    koreanVoice: z.string().nullable().optional(),
   }),
   tables: z.object({
     knownWords: z.array(

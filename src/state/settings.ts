@@ -11,6 +11,7 @@ interface SettingsState extends PersistedSettings {
   setDailyGoal: (goal: 20 | 50 | 100) => void;
   setSoundEffects: (v: boolean) => void;
   setEnglishVariant: (v: "us" | "uk") => void;
+  setKoreanVoice: (v: string | null) => void;
   completeOnboarding: (o: {
     hangulDone: boolean;
     romanizationVisible: boolean;
@@ -41,6 +42,7 @@ export const DEFAULT_SETTINGS: PersistedSettings = {
   romanizationPromptStage: 0,
   soundEffects: true,
   englishVariant: "us",
+  koreanVoice: null,
 };
 
 export const SETTINGS_STORAGE_KEY = "daneo-settings";
@@ -75,6 +77,7 @@ export const useSettings = create<SettingsState>()(
       setDailyGoal: (dailyGoal) => set({ dailyGoal }),
       setSoundEffects: (soundEffects) => set({ soundEffects }),
       setEnglishVariant: (englishVariant) => set({ englishVariant }),
+      setKoreanVoice: (koreanVoice) => set({ koreanVoice }),
       completeOnboarding: (o) => set({ onboardingDone: true, ...o }),
       resetOnboarding: () => set({ onboardingDone: false }),
       snoozeRomanizationPrompt: (stage) => set({ romanizationPromptStage: stage }),
@@ -87,6 +90,7 @@ export const useSettings = create<SettingsState>()(
           romanizationPromptStage: s.romanizationPromptStage ?? 0,
           soundEffects: s.soundEffects ?? true,
           englishVariant: s.englishVariant ?? "us",
+          koreanVoice: s.koreanVoice ?? null,
         }),
       // Back to a first run, onboardingDone included — the Dexie half of a
       // reset lives in db/repo.ts clearAllProgress().
@@ -113,5 +117,6 @@ export function getPersistedSettings(): PersistedSettings {
     romanizationPromptStage: s.romanizationPromptStage ?? 0,
     soundEffects: s.soundEffects ?? true,
     englishVariant: s.englishVariant ?? "us",
+    koreanVoice: s.koreanVoice ?? null,
   };
 }

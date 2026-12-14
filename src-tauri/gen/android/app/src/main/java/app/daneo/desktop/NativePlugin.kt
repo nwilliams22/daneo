@@ -17,11 +17,14 @@ import app.tauri.annotation.TauriPlugin
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
 
 @InvokeArg
-class SpeechArgs { var text: String = ""; var rate: Float = 1f }
+class SpeechArgs { var text: String = ""; var rate: Float = 1f; var voice: String? = null }
+@InvokeArg
+class VoiceArgs { var voice: String? = null }
 @InvokeArg
 class SfxLogArgs { var line: String = "" }
 @InvokeArg
@@ -37,23 +40,39 @@ class NativePlugin(private val activity: Activity) : Plugin(activity) {
     private var speaking: Invoke? = null
     private var utterance = 0L
 
+    /** The learner's pick from Settings (BAD-843); null means "best installed". */
+    private var preferredVoice: String? = null
+
+    // Installed Korean voices, best first: offline before network, then the
+    // engine's own quality rating, then lower latency. Before BAD-843 the first
+    // offline voice won, whatever its quality.
+    private fun koreanVoices() = engine?.voices.orEmpty().filter {
+        it.locale.language == "ko" &&
+            !it.features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)
+    }.sortedWith(compareBy({ it.isNetworkConnectionRequired }, { -it.quality }, { it.latency }, { it.name }))
+
     private fun status(): JSObject {
         check(initialized) { "Android speech is not initialized" }
-        // Prefer an installed Korean voice, rather than the engine's default
-        // Korean voice (which can still need a download).
-        val korean = engine?.voices?.filter {
-            it.locale.language == "ko" &&
-                !it.features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)
-        }?.sortedBy { it.isNetworkConnectionRequired }?.firstOrNull()
-        val ready = korean != null && engine?.setVoice(korean) == TextToSpeech.SUCCESS
-        Log.i("DaneoTTS", "ko-KR available=$ready")
+        val voices = koreanVoices()
+        // A picked voice that is gone (uninstalled, renamed) falls back to the best one.
+        val korean = voices.firstOrNull { it.name == preferredVoice } ?: voices.firstOrNull()
+        val ready = korean != null && (engine?.voice?.name == korean.name || engine?.setVoice(korean) == TextToSpeech.SUCCESS)
+        Log.i("DaneoTTS", "ko-KR available=$ready voice=${if (ready) korean?.name else null} preferred=$preferredVoice")
+        val list = JSONArray()
+        voices.forEach {
+            list.put(JSONObject().put("name", it.name).put("quality", it.quality)
+                .put("network", it.isNetworkConnectionRequired))
+        }
         return JSObject().put("status", if (ready) "ready" else "no-voice")
-            .put("voiceName", if (ready) engine?.voice?.name else JSONObject.NULL) as JSObject
+            .put("voiceName", if (ready) engine?.voice?.name else JSONObject.NULL)
+            .put("voices", list) as JSObject
     }
 
     @Command
     fun ttsStatus(invoke: Invoke) {
+        val voice = runCatching { invoke.parseArgs(VoiceArgs::class.java).voice }.getOrNull()
         main.post {
+            preferredVoice = voice?.takeIf { it.isNotBlank() }
             if (engine != null && initialized && waiting.isEmpty()) { invoke.resolve(status()); return@post }
             waiting.add(invoke)
             if (engine != null) return@post
@@ -115,6 +134,7 @@ class NativePlugin(private val activity: Activity) : Plugin(activity) {
     fun speak(invoke: Invoke) { main.post {
         val args = invoke.parseArgs(SpeechArgs::class.java)
         if (!initialized) { invoke.reject("Android speech is not initialized"); return@post }
+        preferredVoice = args.voice?.takeIf { it.isNotBlank() }
         if (status().getString("status") != "ready") { invoke.reject("No Korean voice installed"); return@post }
         if (args.text.isBlank() || args.text.length > TextToSpeech.getMaxSpeechInputLength() || !args.rate.isFinite()) {
             invoke.reject("Invalid speech text or rate"); return@post
