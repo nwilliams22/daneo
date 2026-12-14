@@ -1,4 +1,5 @@
 import { learnFirstLesson } from "./android-lesson-setup.mjs";
+import { assertButtonLinksCentred } from "./button-centring.mjs";
 import { execFileSync } from 'node:child_process';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -25,6 +26,7 @@ export default async function ({ send, evaluate, output }) {
     const data = await evaluate(`({route:location.hash,width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,text:document.body.innerText,keyboard:[...document.querySelectorAll('.korean-keyboard button')].map(e=>({label:e.textContent,width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height}))})`);
     if (data.width !== 360 || data.scrollWidth > data.width) throw new Error(`${name}: horizontal overflow ${JSON.stringify(data)}`);
     if (data.keyboard.some(k => k.width < 44 || k.height < 44)) throw new Error('Keyboard tap target smaller than 44px');
+    data.buttonLinks = await assertButtonLinksCentred(evaluate, name);
     report.push({name,...data});
     await writeFile(path.join(output, `${name}.png`), adb('exec-out', 'screencap', '-p'));
     await writeFile(path.join(output, 'phone-journey.json'), JSON.stringify(report, null, 2));

@@ -57,6 +57,11 @@ body {
   button, a, select { min-width: 44px; }
   button { touch-action: manipulation; }
   .app-main a:not([class*="flex"]):not([class*="block"]) { display: inline-block; }
+  /* The 44px minimum is taller than a py-2 button link, and a block box puts
+     the spare height under its text, so the label sat high (BAD-850). Centre
+     the content of every link drawn as a button; plain text links keep their
+     baseline. Checked by scripts/button-centring.mjs in the phone journey. */
+  a[class*="bg-"], a[class*="border"] { align-content: center; }
   .typing-session h1 { font-size: 22px; }
   .typing-session h1 + p { display: none; }
   .typing-session .border-y { padding-block: 8px; }
