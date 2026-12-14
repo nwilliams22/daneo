@@ -390,7 +390,7 @@ export default function TodayPage() {
             to={`/learn/${caughtModule.id}/practice`}
             className="mt-4 inline-block border-b border-teal/40 text-[13px] font-semibold text-teal"
           >
-            Practice these {caught.misses.length} &rarr;
+            Practise these {caught.misses.length} &rarr;
           </Link>
         </section>
       )}

@@ -21,7 +21,7 @@ import type { Module } from "../../types";
 function chromeFor(module: Module): SessionChrome {
   return {
     eyebrow: `한국어 · ${module.title}`,
-    title: "Practice Misses",
+    title: "Practise Misses",
     blurb: "Only what your last module test caught — nothing else.",
     backTo: `/learn/${module.id}`,
     backLabel: module.title,
@@ -63,7 +63,7 @@ function PracticeRun({ module }: { module: Module }) {
         </Link>
         <PageHeader
           eyebrow={`한국어 · ${module.title}`}
-          title="Practice Misses"
+          title="Practise Misses"
         />
         <div className="rounded-panel bg-card shadow-panel px-6 py-10 text-center">
           <div className="font-korean text-3xl">✓</div>

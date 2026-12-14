@@ -54,7 +54,7 @@ async function mountResultsBlock(misses: TestMiss[]) {
           misses={misses}
           moduleId="m1"
           title="What this test caught"
-          ctaLabel="Practice these now"
+          ctaLabel="Practise these now"
         />
       </MemoryRouter>,
     ),
@@ -126,7 +126,7 @@ it("shows the misses on the module page and flags the word in the checklist", as
   await mount("/learn/m1");
 
   await waitForText("Missed on your last test · 2");
-  expect(container.textContent).toContain("Practice these");
+  expect(container.textContent).toContain("Practise these");
   // The word itself, not just a count.
   expect(container.textContent).toContain(missedWord.ko);
 
@@ -214,7 +214,7 @@ it("practises only the misses, and empties as they are cleared", async () => {
   await recordModuleTest("m1", 40, [{ kind: "word", itemId: "w_mul" }]);
   await mount("/learn/m1/practice");
 
-  await waitForText("Practice Misses");
+  await waitForText("Practise Misses");
   await waitForText("1 of 1");
   expect(container.textContent).toContain(missedWord.ko);
 

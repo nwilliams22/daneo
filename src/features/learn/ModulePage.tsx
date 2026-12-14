@@ -63,7 +63,7 @@ function MissedOnLastTest({ module }: { module: Module }) {
       misses={result?.misses}
       moduleId={module.id}
       title="Missed on your last test"
-      ctaLabel="Practice these"
+      ctaLabel="Practise these"
       // The test card above already links to Review — once per page is enough.
       queueLink={false}
     />

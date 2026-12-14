@@ -152,7 +152,7 @@ function TestRun({ module }: { module: Module }) {
           misses={missed}
           moduleId={module.id}
           title="What this test caught"
-          ctaLabel="Practice these now"
+          ctaLabel="Practise these now"
         />
       </div>
     );

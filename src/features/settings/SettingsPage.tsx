@@ -19,7 +19,7 @@ function Row({
   children,
 }: {
   label: string;
-  hint?: string;
+  hint?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -30,6 +30,18 @@ function Row({
       </div>
       {children}
     </div>
+  );
+}
+
+/** The examples name the other variant's spellings on purpose, so they are
+ *  exempt from the app-wide US/UK rewrite; without that, US mode showed
+ *  "UK (practice, color)" and UK mode "US (practice, colour)" (BAD-844). */
+export function EnglishVariantHint() {
+  return (
+    <>
+      Spelling for the app's English: US (<span data-english-raw="">practice, color</span>) or
+      UK (<span data-english-raw="">practise, colour</span>).
+    </>
   );
 }
 
@@ -137,7 +149,7 @@ export default function SettingsPage() {
 
             <Row
               label="English"
-              hint="Spelling for the app's English: US (practice, color) or UK (practise, colour)."
+              hint={<EnglishVariantHint />}
             >
               <div className="flex gap-1 rounded-xl bg-fill p-1" role="group" aria-label="English spelling">
                 {(["us", "uk"] as const).map((v) => (

@@ -118,7 +118,7 @@ function FromModuleTest() {
         misses={result.misses}
         moduleId={module.id}
         title={`From your ${label} test`}
-        ctaLabel="Practice these now"
+        ctaLabel="Practise these now"
         queueLink={false}
         note="They sit in the queue below with everything else; this is a pass over just these."
       />
