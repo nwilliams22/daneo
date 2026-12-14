@@ -69,7 +69,7 @@ function AudioStatus() {
 
   if (status === "ready") {
     return (
-      <div className="flex flex-col items-end gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
         {voices.length > 1 ? (
           <select
             aria-label="Korean voice"

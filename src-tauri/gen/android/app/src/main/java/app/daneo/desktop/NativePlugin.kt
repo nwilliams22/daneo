@@ -46,10 +46,17 @@ class NativePlugin(private val activity: Activity) : Plugin(activity) {
     // Installed Korean voices, best first: offline before network, then the
     // engine's own quality rating, then lower latency. Before BAD-843 the first
     // offline voice won, whatever its quality.
-    private fun koreanVoices() = engine?.voices.orEmpty().filter {
-        it.locale.language == "ko" &&
-            !it.features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)
-    }.sortedWith(compareBy({ it.isNetworkConnectionRequired }, { -it.quality }, { it.latency }, { it.name }))
+    // Google TTS also lists "ko-KR-language", an alias of whichever voice is
+    // its default; it is hidden when real voices exist so the picker has no
+    // duplicate entry.
+    private fun koreanVoices(): List<android.speech.tts.Voice> {
+        val installed = engine?.voices.orEmpty().filter {
+            it.locale.language == "ko" &&
+                !it.features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)
+        }
+        val real = installed.filterNot { it.name.endsWith("-language") }.ifEmpty { installed }
+        return real.sortedWith(compareBy({ it.isNetworkConnectionRequired }, { -it.quality }, { it.latency }, { it.name }))
+    }
 
     private fun status(): JSObject {
         check(initialized) { "Android speech is not initialized" }
