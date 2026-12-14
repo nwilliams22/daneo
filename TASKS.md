@@ -2216,3 +2216,15 @@ catalog refresh and installer help; the duplicate speech crate is removed. Kept
 the desktop speech/cancellation and missing-Korean-voice regression tests from
 main. Local checks pass: 481 tests, 16 content checks, and TypeScript build.
 Signed APK and emulator smoke evidence are recorded with the delivery task.
+
+### 2026-12-14 — Clearer Korean speech: voice picker and slow replay (BAD-843)
+
+Owner found short words hard to hear (the final ㄹ of 일). Recorded the real app
+on the API 35 emulator: Google's voice does not clip 일 (smooth 240 ms decay); it
+barely sounds the ㄹ, and every Google voice and an offline MeloTTS voice made 일
+hard for Whisper large-v3. So no bundled clips: no tested voice was clearly better.
+Settings now lists every installed Korean voice (Android and desktop). Android
+ranks them offline first, then by quality, and hides the `ko-KR-language` alias.
+A picked voice that fails falls back to the best installed one. Tapping a play
+button again within 8 s replays at 0.65x the speech rate. `koreanVoice` is
+optional in settings and backups, so stored progress loads unchanged.
