@@ -1,6 +1,5 @@
 import type { ConfusableItem, Module, Sentence, SrsCard, Word } from "../types";
-import { unlockedSentences } from "./gating";
-import { labelable } from "./roleLabel";
+import { pickWordOrderSentences } from "./lessonSentences";
 import { generateWordOptions } from "./distractors";
 import confusablesJson from "../content/confusables.json";
 import { decomposeSyllable, isSyllable, SPLIT_JONG } from "./hangul/jamo";
@@ -106,8 +105,7 @@ export function buildLessonSteps(
     steps.at(-1)!.tileDistractors = jamoDistractors(builder.ko, rng);
   }
   if (own[0]) add("Build", "typing", own[0].id);
-  unlockedSentences(sentences.filter(s => module.sentenceIds.includes(s.id)), after)
-    .filter(labelable).slice(0, 2).forEach(s => add("Use it", "role", s.id));
+  pickWordOrderSentences(sentences, known, lesson.wordIds, mulberry32(fnv1a(lesson.id))).forEach(s => add("Use it", "role", s.id));
   const earlier = module.wordIds.slice(0, module.wordIds.indexOf(lesson.wordIds[0]!))
     .filter(id => known.has(id));
   const due = cards.filter(c => c.due <= now && known.has(c.itemId) && words.has(c.itemId)
@@ -115,6 +113,15 @@ export function buildLessonSteps(
   const mixed = [...new Set([earlier[0], due[0], ...earlier, ...due].filter((id): id is string => !!id))];
   mixed.slice(0, 2).forEach(id => add("Mix-in", "pick", id));
   return assignLessonFaces(steps, known, rng);
+}
+
+/** 32-bit FNV-1a. The older `n * 31 + c` seed above overflows float
+ *  precision on long ids, so neighbouring lessons can share a seed; it is
+ *  kept as is so existing lessons do not change their questions. */
+function fnv1a(text: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+  return h >>> 0;
 }
 
 /** Two syllables from the lesson's other words that are not in `word`. */
