@@ -122,8 +122,8 @@ export default async function (client) {
       await tap(`document.querySelector('a[href="#/learn/m1"]')`);
     await tap(button("Word list"));
     }
-    await until(()=>evaluate(`!!document.querySelector('button[aria-label="Play 나"]')`),'Korean audio button');
-    await tap(`document.querySelector('button[aria-label="Play 나"]')`);
+    await until(()=>evaluate(`!!document.querySelector('button[aria-label="Play 저"]')`),'Korean audio button');
+    await tap(`document.querySelector('button[aria-label="Play 저"]')`);
     await until(()=>adb('logcat','-d','-s','DaneoTTS:I').toString().includes('Korean utterance finished'),'real Korean playback completion');
     await capture('native-speech');
     report.push({speech:'Korean audio button completed real Android TextToSpeech playback',engine:'com.reecedunn.espeak 1.52.0'});
@@ -168,9 +168,11 @@ export default async function (client) {
     await until(()=>evaluate(`document.body.innerText.includes('Restored 3 known words')`),'desktop backup restore');
     await capture('native-import-restored');
     await tap(nav('/dashboard'));
-    await until(()=>evaluate(`document.body.innerText.includes('3/37')`),'three desktop words in Stats');
+    // The backup knows 친구, 저 and 나; since the reordered opening (BAD-845)
+    // 나 belongs to Module 19, so Module 1 shows two of its 35 words.
+    await until(()=>evaluate(`document.body.innerText.includes('2/35')`),'desktop words in Stats');
     await capture('native-stats-after-import');
-    report.push({import:'Unchanged Linux desktop backup restored; Stats shows 3/37 words'});
+    report.push({import:'Unchanged Linux desktop backup restored; Stats shows 2/35 Module 1 words'});
 
     await tap(nav('/settings'));
     // Cancellation must settle the export button without claiming a saved file.
