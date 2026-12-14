@@ -141,12 +141,18 @@ function StruggledSection({ gapPool }: { gapPool: GapPool }) {
   const cards = useLiveQuery(() => db.srsCards.toArray(), []);
   if (!results || !cards) return null;
 
-  const items = struggledItems(results)
-    .map((s) => {
-      const r = resolveItem(s.kind, s.itemId, gapPool);
-      return r ? { ...r, key: struggleKey(s), misses: s.misses, provenDays: s.provenDays } : null;
-    })
-    .filter((x): x is NonNullable<typeof x> => x !== null);
+  // One chip per thing the learner sees: a word missed both as a meaning
+  // question and in typing is one word, with its misses added together.
+  const byShown = new Map<string, { key: string; big: string; small: string; misses: number }>();
+  for (const s of struggledItems(results)) {
+    const r = resolveItem(s.kind, s.itemId, gapPool);
+    if (!r) continue;
+    const shown = `${r.big}\u0000${r.small}`;
+    const prev = byShown.get(shown);
+    if (prev) prev.misses += s.misses;
+    else byShown.set(shown, { ...r, key: struggleKey(s), misses: s.misses });
+  }
+  const items = [...byShown.values()].sort((a, b) => b.misses - a.misses);
   const dueCount = dueNow(cards).length;
 
   return (

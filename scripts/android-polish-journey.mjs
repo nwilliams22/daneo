@@ -52,7 +52,7 @@ export default async function ({ send, evaluate, output }) {
       await capture(`${theme.toLowerCase()}-${route.slice(1)}-scrolled`);
     }
     await tap(nav('/review'));
-    const cta = `[...document.querySelectorAll('a')].find(e=>e.textContent.trim()==='Practise these')`;
+    const cta = `document.querySelector('a[href="#/review/struggled"]')`;
     if(!await evaluate(`!!(${cta})`)) throw Error('No real miss recorded');
     const alignment = await evaluate(`(()=>{const e=${cta};const s=getComputedStyle(e);return {display:s.display,align:s.alignItems,height:e.getBoundingClientRect().height}})()`);
     if(alignment.display!=='flex' && alignment.display!=='inline-flex' || alignment.align!=='center')throw Error('Review CTA not centred');

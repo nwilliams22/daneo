@@ -143,3 +143,12 @@ it("the practise pass asks the most-missed item first", async () => {
   expect(container.textContent).toContain("1 of 2");
   expect(container.textContent).not.toContain(a!.ko);
 });
+
+it("a word missed both as a meaning and in typing is one chip, with the misses added", async () => {
+  const w = wordById.get(lesson.wordIds[0]!)!;
+  const t = Date.now() - DAY;
+  await db.drillResults.bulkAdd([row(w.id, false, t), { kind: "typing", itemId: w.id, correct: false, at: t + 1 }]);
+  await mount();
+  await waitForText("Struggled with · 1");
+  expect(struggledCard()).toContain("×2");
+});
