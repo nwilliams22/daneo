@@ -33,7 +33,12 @@ export default async function({send,evaluate,output}) {
  await evaluate(`location.hash='#/learn/m31'`);
  await until(`!!document.querySelector('ol[aria-label="Lesson path"]')`);
  if(!await evaluate(`!document.querySelector('a[href="#/learn/m31/test"]')`))throw Error('M31 test open before its lessons');
- const words=JSON.parse(await readFile(new URL('../src/content/words.json', import.meta.url),'utf8')).filter(w=>w.moduleId==='m31');
+ // The app teaches what the module lists (splitLessons slices module.wordIds),
+ // not every word whose moduleId says m31: w_p_mada is tagged m31 but listed
+ // in no module, so it is never taught and must not be expected in knownWords.
+ const m31=JSON.parse(await readFile(new URL('../src/content/modules.json', import.meta.url),'utf8')).find(m=>m.id==='m31');
+ const byId=new Map(JSON.parse(await readFile(new URL('../src/content/words.json', import.meta.url),'utf8')).map(w=>[w.id,w]));
+ const words=m31.wordIds.map(id=>byId.get(id));
  const lessons=await evaluate(`document.querySelectorAll('ol[aria-label="Lesson path"] > li').length`);
  if(lessons!==Math.round(words.length/6))throw Error('M31 lesson count '+lessons);
  // Answer the real rendered questions using the shipped vocabulary as the oracle.
@@ -57,6 +62,10 @@ export default async function({send,evaluate,output}) {
  await until(`document.body.innerText.includes('Module Test')`);
  await shot('checkpoint-unlocked');
  const data=await evaluate(`new Promise((resolve,reject)=>{const r=indexedDB.open('daneo');r.onerror=()=>reject(r.error);r.onsuccess=async()=>{const db=r.result;const names=['knownWords','xpEvents','lessonProgress','srsCards','drillResults'];const out={};try{for(const n of names)out[n]=await new Promise((ok,no)=>{const q=db.transaction(n).objectStore(n).getAll();q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});db.close();resolve(out)}catch(e){reject(String(e))}}})`);
- if(data.knownWords.length!==words.length||data.lessonProgress.length!==lessons)throw Error('DB readback mismatch');
+ const want=new Set(m31.wordIds),known=data.knownWords.map(k=>k.wordId);
+ const missing=[...want].filter(id=>!known.includes(id)),extra=known.filter(id=>!want.has(id));
+ const progress=data.lessonProgress.filter(p=>p.moduleId==='m31').length;
+ if(missing.length||extra.length||progress!==lessons||data.lessonProgress.length!==lessons)
+  throw Error('DB readback mismatch: '+JSON.stringify({expectedWords:want.size,knownWords:known.length,missing,extra,expectedLessons:lessons,lessonProgress:data.lessonProgress.length,m31Progress:progress}));
  await writeFile(path.join(output,'path-readback.json'),JSON.stringify({text:await evaluate('document.body.innerText'),...data},null,2));
 }

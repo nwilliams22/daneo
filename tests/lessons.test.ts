@@ -338,3 +338,13 @@ it("drains a backlog of 50 over successive lessons, at most twelve at a time", a
     expect(dueCounts).toEqual([50, 38, 26, 14, 7, 1]);
   } finally { vi.useRealTimers(); }
 });
+
+it("passing every M31 check stores exactly the module's words and one progress row per lesson", async () => {
+  // Mirrors the Android lesson-path journey's DB readback: the app teaches
+  // module.wordIds, not every word tagged moduleId "m31".
+  const { completeLessonCheck } = await import("../src/db/lessons");
+  const lessons = splitLessons(module);
+  for (const l of lessons) expect(await completeLessonCheck(l, Array(6).fill(true))).toBe(true);
+  expect((await db.knownWords.toArray()).map(k => k.wordId).sort()).toEqual([...module.wordIds].sort());
+  expect(await db.lessonProgress.count()).toBe(lessons.length);
+});
