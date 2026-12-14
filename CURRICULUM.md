@@ -56,12 +56,155 @@ Interludes (~) are readings with no vocab checklist, like the Hangul history
 module. Grammar listed per module is the *new* glue it introduces; sentences
 may only use same-or-earlier vocabulary (validator-enforced, as always).
 
-### Band 0 — shipped
+### Band 0 — shipped *(being reordered — see §2a, BAD-842)*
 | # | Module | Words | Glue |
 |---|---|---|---|
 | ~ | The Story of Hangul | — | — *(moved to the front 2026-08-02 — read the design story, then learn the letters)* |
 | M1 | From Letters to Your First Sentences | 37 | 은/는, 이/가, 을/를, 에 · -아/어/해요 |
 | M2 | Numbers, Time, and Talking About Yesterday | 32 | 도, 에서, 하고 · past -았/었어요 |
+
+## 2a. The opening path, reordered *(owner feedback 2026-12-13, BAD-842)*
+
+After a week of daily use the owner reported three problems. Each is true of
+the content as shipped, not just a feeling:
+
+| Owner said | What the content actually does |
+|---|---|
+| "words that will not really be in sentences together" | A lesson is a **positional 6-word slice** of the module's `wordIds` (`splitLessons`), and M1's list is sorted by part of speech. So M1 lesson 1 is 저 나 친구 사람 이름 물 밥 — seven nouns and pronouns, no verb, nothing to say with them. The verbs arrive in lessons 3–4, the greetings last. |
+| "I just got numbers in today's lesson … should have been sooner or in its own module" | Sino numbers 일–십 are the first 10 words of M2, *Numbers, Time, and Talking About Yesterday* — and **none of M2's 12 sentences uses a number**. Native numbers come four modules later in M5, mixed with weekdays and clock words. |
+| "taught the formal and then the informal way" | M1 teaches 감사합니다 then 고마워요 and 저 then 나 in the same lesson run; M4 teaches 어머니/아버지 then 엄마/아빠 and 죄송합니다 then 미안해요, plus a 반말 preview — while M19 *Friends & Casual Speech* already exists as the casual module. |
+
+### The rules (apply to every Ring 1 module; validator-enforced where marked)
+
+1. **Lessons are authored, not sliced.** `modules.json` gains an explicit
+   `lessons` list per module: `{ title, wordIds, phraseIds?, sentenceIds? }`.
+   The title names the situation ("Drinks", "Going places"). Modules without
+   the list keep today's positional slicing, so Rings 2–3 are untouched until
+   they are reordered.
+2. **A lesson is a buildable set.** 4–6 new words that combine on the spot:
+   at least one verb or adjective, plus nouns it takes. *(validator: a word
+   lesson must contain ≥1 `verb`/`adj` and ≥1 phrase using ≥2 of its words.)*
+   Exception: a lesson of fixed set phrases (greetings), which are phrases
+   already.
+3. **Words → phrases → sentences, in that order.**
+   - **Word lessons** end with **phrases**: a 2–3-block chunk built only from
+     this lesson's and earlier words — 물을 마셔요, 커피 좋아해요, 집이 커요.
+     A phrase has one content noun and one predicate at most.
+   - Every 2–3 word lessons, a **"Put it together" lesson** with no new words
+     combines them into full **sentences** (subject + object/place + verb):
+     저는 친구하고 커피를 마셔요. The existing role/word-order exercise lives
+     here, not in word lessons (coordinate with BAD-841, which reworks that
+     exercise).
+4. **One register per meaning in the core path.** The default is polite
+   해요체 for verbs, with the fixed 합니다 courtesy formulas (안녕하세요,
+   감사합니다, 죄송합니다). Where Korean has a friendlier alternative for the
+   same meaning, the core path teaches only the polite one; the alternative
+   is taught in **M19 *Friends & Casual Speech***, which already exists for
+   exactly this and becomes the single home of informal forms. *(validator:
+   no lesson before M19 contains both members of a register pair; pairs are
+   tagged with `registerOf` in `words.json`.)*
+   Moving to M19: 나, 고마워요, 안녕, 엄마, 아빠, 미안해요, and M4's 반말 preview.
+   Only one sentence before M19 uses any of them (`s4_dad_cooks`, 아빠가
+   요리해요 → rewrite with 아버지). Later modules already sit after M19.
+5. **Numbers are their own modules, early, and each one is used at once.**
+   See below.
+
+### Numbers — two systems, two modules, both in the first week
+
+Korean has two number systems and every learner confuses them if they meet
+both together. They get separate modules, back to back, right after the
+first-words module:
+
+| Module | System | Words | Used straight away for |
+|---|---|---|---|
+| **N1 — Numbers 1: 일 이 삼** | Sino-Korean | 일–십, 백, 천, 만, 원, 얼마 | prices (삼천 원이에요, 얼마예요?), phone numbers, counting 1–99,999 |
+| **N2 — Numbers 2: 하나 둘 셋** | native | 하나–열, 스물, 몇, counters 개/명/잔/병/권/살 | counting things and people (커피 두 잔, 친구 세 명), age (스무 살) |
+| *(N2's last lesson)* | both | 시, 분, 반 | **clock time — native hours + Sino minutes** (세 시 삼십 분), the one place the systems meet, taught only once both are solid |
+
+**Why Sino first:** it is the system beginners need first (prices, phone
+numbers, dates and minutes), it is perfectly regular — learn 일–십 and 백/천/만
+and every number to 99,999 is built from them — and it pays off immediately
+with 원/얼마. **Why native second, with counters:** native numbers almost
+never appear alone; they appear with a counter. Teaching them *with* the
+counters gives them an immediate use, and keeping them out of N1's lessons
+avoids 일-vs-하나 interference. 원/얼마/백/천/만 move **earlier** out of M9 and
+the native numbers and counters out of M5; moving words earlier can never
+break a later sentence, so M5 and M9 sentences stay valid as they are.
+
+### The new opening (units → words → phrases → sentences)
+
+Words come from today's M1, M2, M5 and M9; no new vocabulary is needed
+except the copula 이에요/예요 brought forward from M4 as glue (every course
+opens with 저는 ___이에요). Glue stays where M1/M2 introduce it.
+
+| # | Lesson | New words | Phrases (examples) | Sentences |
+|---|---|---|---|---|
+| **M1 — First words that work together** |||||
+| 1.1 | Hello | 안녕하세요, 감사합니다, 네, 아니요 | 네, 감사합니다 · 아니요, 감사합니다 | — |
+| 1.2 | Who's who | 저, 이름, 친구, 사람, 한국 | 한국 사람 · 친구 이름 | — |
+| 1.3 | Drinks | 물, 커피, 마시다, 좋아하다 | 물을 마셔요 · 커피 좋아해요 | — |
+| 1.4 | Food | 밥, 음식, 먹다, 맛있다, 좋다 | 밥을 먹어요 · 음식이 맛있어요 | — |
+| 1.5 | Put it together | — | — | 저는 한국 사람이에요 · 저는 커피를 좋아해요 · 친구가 물을 마셔요 · 밥이 맛있어요 |
+| 1.6 | Going places | 집, 학교, 가게, 가다, 오다, 자다 | 학교에 가요 · 집에 와요 | — |
+| 1.7 | Studying | 한국어, 책, 공부하다, 보다 | 한국어를 공부해요 · 책을 봐요 | — |
+| 1.8 | Having and describing | 시간, 있다, 없다, 크다, 작다, 예쁘다 | 시간이 없어요 · 집이 커요 | — |
+| 1.9 | Put it together | — | — | 친구가 학교에 가요 · 저는 학교에서 한국어를 공부해요 · 친구가 집에 와요 |
+| **N1 — Numbers 1: 일 이 삼** (Sino) |||||
+| N1.1 | One to five | 일, 이, 삼, 사, 오 | counting aloud 일 이 삼 · digits of a number | — |
+| N1.2 | Six to ten | 육, 칠, 팔, 구, 십 | 십일 · 이십 · 구십구 | — |
+| N1.3 | Money | 백, 천, 만, 원, 얼마 | 천 원 · 만 원 · 얼마예요? | — |
+| N1.4 | Put it together | — | — | 커피가 삼천 원이에요 · 책이 얼마예요? · 전화번호가 … (phone numbers read digit by digit) |
+| **N2 — Numbers 2: 하나 둘 셋** (native + counters) |||||
+| N2.1 | One to five, things | 하나, 둘, 셋, 넷, 다섯, 개 | 한 개 · 두 개 (the 한/두/세/네 short forms taught here) | — |
+| N2.2 | Six to twenty, people | 여섯–열, 스물, 명, 몇 | 친구 세 명 · 몇 명? | — |
+| N2.3 | Cups, bottles, books, age | 잔, 병, 권, 살 | 커피 두 잔 · 물 한 병 · 스무 살 | — |
+| N2.4 | Telling time | 시, 분, 반 | 세 시 · 삼십 분 · 두 시 반 | — |
+| N2.5 | Put it together | — | — | 커피 두 잔 마셔요 · 저는 스무 살이에요 · 지금 세 시 삼십 분이에요 (지금 brought forward from M2) |
+| **M2 — Today, yesterday, and what you do** (past tense) |||||
+| 2.1 | When | 오늘, 어제, 내일, 지금, 아침, 저녁, 주말 | 오늘 아침 · 내일 저녁 | — |
+| 2.2 | At the café | 카페, 빵, 우유, 차, 사다 | 빵을 사요 · 카페에서 | — |
+| 2.3 | Free time | 영화, 음악, 듣다, 읽다, 만나다 | 영화를 봐요 · 음악을 들어요 | — |
+| 2.4 | Work and study | 회사, 도서관, 식당, 일하다, 배우다 | 회사에서 일해요 · 도서관에서 | — |
+| 2.5 | Put it together (past) | — | — | the 12 existing M2 sentences, unchanged |
+
+Exact lesson membership is the content ticket's to finalise against the
+validator; the table fixes the units, their order and the rule each follows.
+Then M3 onward, with the M5 and M9 slots shrunk by the words N1/N2 took.
+
+### Ring 1 beyond the opening
+
+M3–M30 keep their themes and glue; their word lists are re-grouped into
+authored lessons under the same rules (the "Food" module becomes Ordering /
+Tastes / Cooking lessons, and so on). Rings 2–3 keep positional slicing
+until each is re-grouped; the validator's cohesion rule runs on them as a
+**warning** with a count, so the remaining debt is measurable.
+
+### Migration — nobody is reset
+
+Everything a learner has is keyed by **word**, except lesson completion,
+which is keyed by `moduleId:lesson:N` — and N now points at different words.
+So:
+
+- `knownWords`, `srsCards`, `drillResults`, XP and module tests are
+  **never touched**: every word keeps its review schedule wherever it moved.
+- A Dexie version bump **recomputes `lessonProgress`** for reordered
+  modules: a new lesson is complete if every one of its words is known (the
+  rule `migrateLegacyLessonProgress` already uses); a "Put it together"
+  lesson is complete if its unit's word lessons are; stars carry over as the
+  best stars of the old lessons that held those words.
+- A lesson with some words known is not complete; the lesson builder already
+  skips the Meet step for known words, so the learner only meets the new ones.
+- A word that moved to M19 (e.g. 나, 고마워요) stays known and keeps its
+  reviews; M19 just finds it already learned.
+- An unfinished `lessonRun` for a lesson whose words changed is closed
+  without granting or removing anything, so no one resumes a lesson whose
+  steps no longer match.
+
+**Owner-like fixture** (test of record): a profile one week in — all of old
+M1 complete, old M2 lesson 1 (일–육) complete, reviews due across both.
+After migration: M1 all complete, N1.1 complete, N1.2 partly known (육 known;
+칠 팔 구 십 new), every SRS card and due date byte-identical, and the path's
+next lesson is N1.2.
 
 ### Band 1 — the grammar engine (M3–M10) — ✅ shipped in full 2026-08-02
 One substantial grammar payload each; themes chosen so the new glue has
@@ -509,3 +652,6 @@ Interludes are the same minus words/sentences/gap items.
   are deliberately independent — they can ship in any order after M10, so
   authoring sessions can follow interest.
 - The slang appendix can ship anytime after M19 (it leans on 반말).
+- *(BAD-842)* Lessons are buildable sets; words → phrases → sentences;
+  numbers live only in N1/N2; informal forms live only in M19 and after.
+  See §2a.
