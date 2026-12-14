@@ -41,9 +41,9 @@ const run = (id: string, lessonId: string, moduleId: string, wordIds: string[]):
   id, lessonId, moduleId, wordIds, steps: [{ id: `${lessonId}:0`, phase: "Meet", kind: "meet", itemId: wordIds[0]!, optionIds: [] }],
   cursor: 0, answers: [], xp: 0, startedAt: T0 + 6 * DAY,
 });
-// Half-way through old M2 lesson 2 when the update arrives; M3's lesson 1 did not change.
+// Half-way through old M2 lesson 2 when the update arrives; Ring 2's S1 lesson 1 did not change.
 const openOld = run("open-m2", "m2:lesson:2", "m2", (legacy as Record<string, string[][]>).m2![1]!);
-const openKept = run("open-m3", "m3:lesson:1", "m3", splitLessons(moduleById.get("m3")!)[0]!.wordIds);
+const openKept = run("open-s1", "s1:lesson:1", "s1", splitLessons(moduleById.get("s1")!)[0]!.wordIds);
 
 const byKey = <T,>(key: (x: T) => string) => (a: T, b: T) => key(a).localeCompare(key(b));
 
@@ -65,7 +65,7 @@ it("migrates an owner-like profile: M1 complete, N1.1 complete, N1.2 next, every
   old.close();
 
   await db.open();
-  expect(db.verno).toBe(5);
+  expect(db.verno).toBe(6);
 
   // Nothing keyed by word, and no XP or test result, moved by a byte.
   expect(JSON.stringify(await db.srsCards.toArray())).toBe(cardsBefore);
@@ -104,5 +104,5 @@ it("migrates an owner-like profile: M1 complete, N1.1 complete, N1.2 next, every
 
   // The open run on a changed lesson is closed, granting nothing; the other is untouched.
   expect(await db.lessonRuns.get("open-m2")).toEqual({ ...openOld, finishedAt: openOld.startedAt, closed: "curriculum" });
-  expect(await db.lessonRuns.get("open-m3")).toEqual(openKept);
+  expect(await db.lessonRuns.get("open-s1")).toEqual(openKept);
 });

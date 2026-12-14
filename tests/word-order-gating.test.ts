@@ -24,8 +24,12 @@ function walk(lessonCount: number) {
   }
   return out;
 }
-const all = walk(80);
+// Ring 1 (M1–M30) is authored since BAD-846, so the gate is measured on the
+// positional lessons that follow it: the first 400 lessons reach ~100 into Ring 2.
+const all = walk(400);
+const authored = new Set(modulesOrdered.filter(m => m.lessons?.length).map(m => m.id));
 const lessons = all.filter(l => !l.together);
+const positional = lessons.filter(l => !authored.has(l.id.split(":")[0]!));
 
 it("keeps the word-order step for the Put it together lessons, on their own learned sentences", () => {
   const together = all.filter(l => l.together);
@@ -56,7 +60,8 @@ it("skips the step when too few sentences are learnable to vary it", () => {
 });
 
 it("appears once phrases give way to sentences, built only from learned words", () => {
-  const later = lessons.filter(l => l.roles.length);
+  expect(lessons.filter(l => authored.has(l.id.split(":")[0]!) && l.roles.length)).toEqual([]);
+  const later = positional.filter(l => l.roles.length);
   expect(later.length).toBeGreaterThanOrEqual(50);
   for (const l of later) {
     expect(l.roles).toHaveLength(2);
@@ -69,7 +74,7 @@ it("appears once phrases give way to sentences, built only from learned words", 
 });
 
 it("varies the sentences: never the same pair twice running, and many distinct over N lessons", () => {
-  const later = lessons.filter(l => l.roles.length);
+  const later = positional.filter(l => l.roles.length);
   for (let i = 1; i < later.length; i++) {
     const a = [...later[i - 1]!.roles].sort().join();
     const b = [...later[i]!.roles].sort().join();

@@ -199,6 +199,15 @@ Tastes / Cooking lessons, and so on). Rings 2–3 keep positional slicing
 until each is re-grouped; the validator's cohesion rule runs on them as a
 **warning** with a count, so the remaining debt is measurable.
 
+*Done 2026-12-14 (BAD-846):* every Ring 1 module has authored lessons and
+passes the cohesion rule as an error. M4's 반말 sentence (지금 가) moved to
+M19 with the rest of the casual forms. Dexie **v6** recomputes lesson
+progress for M3–M30 the same way v5 did for the opening, from the positional
+slices recorded in `src/db/curriculumV6Legacy.json`; a v4 profile is
+recomputed once, against its own pre-v5 layout. Backups carry
+`curriculum: 6`; restoring a v5 or older backup recomputes what changed since.
+Rings 2–3 come back when the owner reaches M30 or asks for them (BAD-303).
+
 ### Migration — nobody is reset
 
 Everything a learner has is keyed by **word**, except lesson completion,

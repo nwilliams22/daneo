@@ -1,27 +1,53 @@
 import type { Transaction } from "dexie";
 import modulesJson from "../content/modules.json";
-import legacyJson from "./curriculumV5Legacy.json";
+import v5LegacyJson from "./curriculumV5Legacy.json";
+import v6LegacyJson from "./curriculumV6Legacy.json";
 import { isTogetherLesson, splitLessons } from "../lib/lessons";
 import type { LessonProgress, LessonRun, Module } from "../types";
 
-// The reordered opening (CURRICULUM.md §2a, BAD-845). Lesson completion is
-// keyed by `moduleId:lesson:N`, and in these modules N now points at other
-// words, so their lesson progress is recomputed from what the learner knows.
-// Everything keyed by word — knownWords, srsCards, drillResults — and XP and
-// module tests are never read for writing, let alone changed.
+// Lesson completion is keyed by `moduleId:lesson:N`. When a curriculum change
+// regroups a module, N points at other words, so that module's lesson progress
+// is recomputed from what the learner knows. Everything keyed by word —
+// knownWords, srsCards, drillResults — and XP and module tests are never read
+// for writing, let alone changed.
+//
+// v5 — the reordered opening (CURRICULUM.md §2a, BAD-845): M1 and M2 authored,
+//      N1/N2 added, casual words moved to M19.
+// v6 — Ring 1 regrouped (BAD-846): M3–M30 authored.
 
 /** The lesson layout this build writes into backups. */
-export const CURRICULUM_VERSION = 5;
+export const CURRICULUM_VERSION = 6;
 
-/** Modules whose lessons changed: new or regrouped, or lost/gained words. */
+/** Each change: the modules it touched, and their lessons just before it. */
+const CHANGES: Record<number, Record<string, string[][]>> = {
+  5: v5LegacyJson as Record<string, string[][]>,
+  6: v6LegacyJson as Record<string, string[][]>,
+};
+
+/** Modules whose lessons changed in v5: new or regrouped, or lost/gained words. */
 export const CURRICULUM_V5_MODULES = ["m1", "n1", "n2", "m2", "m4", "m5", "m9", "m19"];
+/** Modules regrouped in v6. */
+export const CURRICULUM_V6_MODULES = Object.keys(CHANGES[6]!);
 
-/** Each changed module's lessons as they were before (positional slices). */
-const legacy = legacyJson as Record<string, string[][]>;
+/** Modules changed since layout `from`, and each one's lessons as they were
+ *  at `from`: the snapshot taken by the first change after it. Modules that
+ *  did not exist then (N1, N2) have no old lessons. */
+export function layoutSince(from: number) {
+  const changed = new Set<string>(from < 5 ? CURRICULUM_V5_MODULES : []);
+  const legacy: Record<string, string[][]> = {};
+  for (const version of Object.keys(CHANGES).map(Number).sort((a, b) => a - b)) {
+    if (version <= from) continue;
+    for (const [moduleId, lessons] of Object.entries(CHANGES[version]!)) {
+      changed.add(moduleId);
+      legacy[moduleId] ??= lessons;
+    }
+  }
+  return { changed, legacy };
+}
 
 /**
- * Recomputes lessonProgress for the changed modules, inside the caller's
- * transaction:
+ * Recomputes lessonProgress for the modules changed since layout `from`,
+ * inside the caller's transaction:
  * - a word lesson is complete when every one of its words is known;
  * - a "Put it together" lesson is complete when the word lessons of its unit
  *   (those since the previous "Put it together") are;
@@ -30,8 +56,9 @@ const legacy = legacyJson as Record<string, string[][]>;
  * Unfinished lesson runs whose lesson no longer teaches the same words are
  * closed without granting or removing anything.
  */
-export async function migrateCurriculumV5(tx: Transaction, now = Date.now()) {
-  const changed = new Set(CURRICULUM_V5_MODULES);
+export async function migrateCurriculum(tx: Transaction, from: number, now = Date.now()) {
+  const { changed, legacy } = layoutSince(from);
+  if (!changed.size) return;
   const known = new Set<string>((await tx.table("knownWords").toArray()).map(row => row.wordId));
   const progressTable = tx.table<LessonProgress, string>("lessonProgress");
   const old = (await progressTable.toArray()).filter(p => changed.has(p.moduleId));
@@ -54,8 +81,9 @@ export async function migrateCurriculumV5(tx: Transaction, now = Date.now()) {
   };
 
   await progressTable.bulkDelete(old.map(p => p.lessonId));
-  const lessons = (modulesJson as Module[]).filter(m => changed.has(m.id)).flatMap(splitLessons);
-  for (const module of (modulesJson as Module[]).filter(m => changed.has(m.id))) {
+  const modules = (modulesJson as Module[]).filter(m => changed.has(m.id));
+  const lessons = modules.flatMap(splitLessons);
+  for (const module of modules) {
     let unit: { words: string[]; complete: boolean[] } = { words: [], complete: [] };
     for (const lesson of splitLessons(module)) {
       if (isTogetherLesson(lesson)) {

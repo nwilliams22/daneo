@@ -1,6 +1,6 @@
 import { PASS_PCT } from "../lib/moduleTest";
 import { db } from "./db";
-import { CURRICULUM_VERSION, migrateCurriculumV5 } from "./migrateCurriculumV5";
+import { CURRICULUM_VERSION, migrateCurriculum } from "./migrateCurriculum";
 import { migrateLegacyLessonProgress } from "./migrateLegacyLessonProgress";
 import { applyAnswer } from "../lib/srs";
 import { dedupeMisses, withoutMiss } from "../lib/testMisses";
@@ -189,8 +189,9 @@ export async function restore(snap: ExportSnapshot) {
         db.xpEvents.bulkAdd(snap.tables.xpEvents ?? []),
       ]);
       await migrateLegacyLessonProgress(tx);
-      // A backup from before the reordered opening keys lessons the old way.
-      if ((snap.curriculum ?? 0) < CURRICULUM_VERSION) await migrateCurriculumV5(tx);
+      // A backup from an older lesson layout keys lessons the old way; one
+      // without a layout predates the reordered opening (v5).
+      if ((snap.curriculum ?? 4) < CURRICULUM_VERSION) await migrateCurriculum(tx, snap.curriculum ?? 4);
     },
   );
 }

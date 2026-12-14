@@ -2247,3 +2247,20 @@ lesson progress for m1, n1, n2, m2, m4, m5, m9, m19 from known words, closes
 open runs on changed lessons, and touches no word, card, drill, XP or test;
 backups without `curriculum: 5` get the same recompute on restore.
 
+
+### 2026-12-14 — Ring 1 regrouped into authored lessons (BAD-846)
+
+M3–M30 now list authored `lessons` under CURRICULUM §2a, so every Ring 1
+module passes the cohesion rule as an error: 276 lessons (193 word lessons of
+4–6 words, 83 "Put it together" lessons placing each module sentence once)
+and 795 new phrases. Themes and glue are unchanged; only grouping and order
+inside each module moved, and each module's `wordIds` follows its lessons.
+M4's 반말 sentence `s4_banmal_go` (지금 가) moved to M19 with the other casual
+forms, and its practice line left `module-4.md`. Dexie v6 reuses the v5
+recompute (`src/db/migrateCurriculum.ts`) against the positional slices kept
+in `src/db/curriculumV6Legacy.json`; a v4 profile is recomputed once against
+its pre-v5 layout, and backups carry `curriculum: 6`. Test of record:
+`tests/curriculum-v6-migration.test.ts` (a v5 profile five old lessons into
+M3). Rings 2–3 stay positional: the validator reports 766 of 766 positional
+lessons not yet buildable. Positional-lesson tests now use Ring 2 (m31).
+House romanization exceptions added for 맛없어요 and 칫솔을.

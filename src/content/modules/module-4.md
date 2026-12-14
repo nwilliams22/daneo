@@ -96,7 +96,6 @@ Cover the right column and translate; then flip and build the Korean.
 5. Grandmother is eating. *(the swapped verb!)* → 할머니가 밥을 드세요.
 6. My little sibling doesn't know Korean. → 동생은 한국어를 몰라요.
 7. I eat with my family on weekends. → 주말에 가족하고 밥을 먹어요.
-8. I'm going now. *(to a close friend)* → 지금 가.
 
 Register check, no peeking: how do you apologize to a stranger you bumped into? (죄송합니다 — Module 19 adds the version for friends.)
 

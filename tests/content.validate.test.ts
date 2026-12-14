@@ -191,5 +191,11 @@ describe("authored lessons and register pairs (CURRICULUM §2a, BAD-845)", () =>
     expect(debt.lessons).toBeGreaterThan(0);
     expect(debt.failing).toBeLessThanOrEqual(debt.lessons);
   });
+
+  it("keeps all of Ring 1 (through M30) on authored lessons, so cohesion is an error there (BAD-846)", () => {
+    const last = content.modules.find(m => m.id === "m30")!.order;
+    const positional = content.modules.filter(m => m.order <= last && m.wordIds.length && !m.lessons?.length).map(m => m.id);
+    expect(positional).toEqual([]);
+  });
 });
 

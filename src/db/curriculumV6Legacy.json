@@ -1,0 +1,228 @@
+{
+ "m3": [
+  ["w_jeomsim", "w_gimchi", "w_gogi", "w_saengseon", "w_gwail", "w_sagwa", "w_banana"],
+  ["w_chaeso", "w_gyeran", "w_guk", "w_ramyeon", "w_gimbap", "w_bulgogi", "w_bibimbap"],
+  ["w_chikin", "w_banchan", "w_sogeum", "w_seoltang", "w_maekju", "w_soju"],
+  ["w_juseu", "w_menyu", "w_siksa", "w_bae", "w_mateu", "w_sijang"],
+  ["w_maepda", "w_jjada", "w_dalda", "w_madeopda", "w_baegopeuda", "w_baebureuda"],
+  ["w_silta", "w_yorihada", "w_jumunhada", "w_mandeulda", "w_sireohada", "w_sikida"]
+ ],
+ "m4": [
+  ["w_gajok", "w_bumonim", "w_eomeoni", "w_abeoji", "w_eonni", "w_nuna"],
+  ["w_oppa", "w_hyeong", "w_dongsaeng", "w_halmeoni", "w_harabeoji", "w_ai"],
+  ["w_adeul", "w_ttal", "w_namja", "w_yeoja", "w_seonsaengnim", "w_uri"],
+  ["w_haksaeng", "w_uisa", "w_hoesawon", "w_yorisa", "w_gasu", "w_nai"],
+  ["w_mal", "w_salda", "w_malhada", "w_alda", "w_moreuda", "w_deusida"],
+  ["w_gyesida", "w_bappeuda", "w_chinjeolhada", "w_joesong", "w_bangapseumnida"]
+ ],
+ "m5": [
+  ["w_c_mari", "w_ojeon", "w_ohu", "w_maeil", "w_sigye"],
+  ["w_saengil", "w_yaksok", "w_woryoil", "w_hwayoil", "w_suyoil"],
+  ["w_mogyoil", "w_geumyoil", "w_toyoil", "w_iryoil", "w_yoil"]
+ ],
+ "m6": [
+  ["w_wi", "w_arae", "w_ap", "w_dwi", "w_yeop", "w_an_inside", "w_bak"],
+  ["w_sai", "w_yeogi", "w_geogi", "w_jeogi", "w_eodi", "w_oenjjok", "w_oreunjjok"],
+  ["w_eunhaeng", "w_byeongwon", "w_yakguk", "w_gongwon", "w_yeok", "w_hwajangsil"],
+  ["w_pyeonuijeom", "w_baekhwajeom", "w_beoseu", "w_jihacheol", "w_taeksi", "w_chaeksang"],
+  ["w_uija", "w_chimdae", "w_mun", "w_changmun", "w_gabang", "w_haendeupon"],
+  ["w_geotda", "w_tada", "w_naerida", "w_chatda", "w_meolda", "w_gakkapda"]
+ ],
+ "m7": [
+  ["w_saek", "w_ppalgansaek", "w_paransaek", "w_noransaek", "w_geomeunsaek", "w_hayansaek"],
+  ["w_choroksaek", "w_manta", "w_jeokda", "w_bissada", "w_ssada", "w_gilda"],
+  ["w_jjalda", "w_nopda", "w_natda", "w_jaemiitda", "w_jaemieopda", "w_swipda"],
+  ["w_eoryeopda", "w_ttatteuthada", "w_siwonhada", "w_kkaekkeuthada", "w_gibun", "w_haengbokhada"],
+  ["w_seulpeuda", "w_pigonhada", "w_gwaenchanta", "w_simsimhada", "w_saranghada", "w_utda"],
+  ["w_ulda", "w_nalssi", "w_kkot", "w_norae", "w_munje"],
+  ["w_ot", "w_geurigo", "w_geureonde", "w_hajiman", "w_geuraeseo"]
+ ],
+ "m8": [
+  ["w_ireonada", "w_ssitda", "w_dakda", "w_syawohada", "w_ipda", "w_junbihada"],
+  ["w_nagada", "w_sijakhada", "w_kkeunnada", "w_swida", "w_undonghada", "w_cheongsohada"],
+  ["w_ppallaehada", "w_jeonhwahada", "w_gidarida", "w_dochakhada", "w_chulbalhada", "w_neutda"],
+  ["w_haru", "w_bam", "w_ju", "w_daeum", "w_bang", "w_sinmun"],
+  ["w_i_tooth", "w_eolgul", "w_son", "w_meori", "w_tibi"],
+  ["w_geim", "w_gyehoek", "w_kkum", "w_botong", "w_hangsang"],
+  ["w_jaju", "w_gakkeum", "w_iljjik", "w_meonjeo", "w_najung"]
+ ],
+ "m9": [
+  ["w_don", "w_kadeu", "w_hyeongeum", "w_sonnim", "w_sajangnim", "w_yeongsujeung"],
+  ["w_juda", "w_batda", "w_dowajuda", "w_boyeojuda", "w_bakkuda", "w_gyesanhada"],
+  ["w_pojanghada", "w_deurida", "w_anda", "w_eoseooseyo", "w_yeogiyo", "w_jamkkanmanyo"],
+  ["w_da", "w_deo", "w_jogeum", "w_gachi", "w_seonmul"],
+  ["w_seil", "w_seobiseu", "w_gwaja", "w_aiseukeurim", "w_sul"],
+  ["w_mulgeon", "w_sinbal", "w_moja", "w_usan", "w_saijeu"]
+ ],
+ "m10": [
+  ["w_doeda", "w_suyeonghada", "w_unjeonhada", "w_noraehada", "w_ihaehada", "w_sayonghada"],
+  ["w_daedaphada", "w_sseuda", "w_yeonseuphada", "w_iyagihada", "w_saenggakhada", "w_jilmun"],
+  ["w_siheom", "w_sukje", "w_sueop", "w_daneo", "w_munbeop", "w_tteut"],
+  ["w_hoeui", "w_yak", "w_mwo", "w_wae", "w_eonje", "w_nugu"],
+  ["w_eotteoke", "w_museun", "w_cheoncheonhi", "w_dasi", "w_jal", "w_yeolsimhi"],
+  ["w_honja", "w_orae", "w_got", "w_yeongeo", "w_keompyuteo", "w_jajeongeo"]
+ ],
+ "m11": [
+  ["w_gyejeol", "w_bom", "w_yeoreum", "w_gaeul", "w_gyeoul", "w_nal", "w_bi"],
+  ["w_nun_snow", "w_baram", "w_gureum", "w_haneul", "w_hae", "w_misemeonji", "w_jangma"],
+  ["w_taepung", "w_san", "w_bada", "w_beotkkot", "w_danpung", "w_hyuga"],
+  ["w_banghak", "w_yeohaeng", "w_seuki", "w_nunsaram", "w_eeokeon", "w_bulda"],
+  ["w_geuchida", "w_deopda", "w_chupda", "w_heurida", "w_makda", "w_seuphada"],
+  ["w_geonjohada", "w_aju", "w_neomu", "w_jinjja", "w_jeongmal", "w_eolmana"]
+ ],
+ "m12": [
+  ["w_gicha", "w_bihaenggi", "w_gonghang", "w_jeongnyujang", "w_pyo", "w_jido", "w_gil"],
+  ["w_sinae", "w_geuncheo", "w_juso", "w_gisanim", "w_jari", "w_chulgu", "w_ipgu"],
+  ["w_beon", "w_seoul", "w_busan", "w_jjuk", "w_sinhodeung", "w_yogeum"],
+  ["w_gyotong", "w_makcha", "w_got_place", "w_jiha", "w_garatada", "w_geonneoda"],
+  ["w_jinada", "w_seuda_stop", "w_nochida", "w_makhida", "w_geollida", "w_juchahada"],
+  ["w_josimhada", "w_ppareuda", "w_neurida", "w_pyeonhada", "w_wiheomhada", "w_ppalli"]
+ ],
+ "m13": [
+  ["w_apateu", "w_geosil", "w_bueok", "w_chimsil", "w_hyeongwan", "w_beranda"],
+  ["w_byeok", "w_badak", "w_gyedan", "w_ellibeiteo", "w_cheung", "w_sopa"],
+  ["w_naengjanggo", "w_setakgi", "w_geoul", "w_yeolsoe", "w_sseuregi", "w_ibul"],
+  ["w_begae", "w_otjang", "w_bul", "w_jim", "w_kyeoda", "w_kkeuda"],
+  ["w_yeolda", "w_datda", "w_isahada", "w_jeongnihada", "w_beorida"],
+  ["w_gochida", "w_neopda", "w_jopda", "w_bakda", "w_eodupda"],
+  ["w_deoreopda", "w_sikkeureopda", "w_joyonghada", "w_sae", "w_iut"]
+ ],
+ "m14": [
+  ["w_mom", "w_nun_eye", "w_ko", "w_ip", "w_gwi", "w_mok", "w_eokkae"],
+  ["w_pal", "w_dari", "w_bal", "w_mureup", "w_heori", "w_pi", "w_kopi"],
+  ["w_nunmul", "w_gamgi", "w_yeol_fever", "w_gichim", "w_byeong_ill", "w_geongang"],
+  ["w_seuteureseu", "w_maseukeu", "w_jusa", "w_ganhosa", "w_dambae", "w_apeuda"],
+  ["w_natda_recover", "w_dachida", "w_nupda", "w_seoda", "w_piuda", "w_geokjeonghada"],
+  ["w_geonganghada", "w_jukda", "w_mongmareuda", "w_him", "w_puk", "w_ajik"]
+ ],
+ "m15": [
+  ["w_chodeunghakgyo", "w_junghakgyo", "w_godeunghakgyo", "w_daehakgyo", "w_daehaksaeng", "w_hangnyeon", "w_hagwon"],
+  ["w_ban_class", "w_gyosil", "w_gyogwaseo", "w_gongchaek", "w_yeonpil", "w_pen", "w_jongi"],
+  ["w_jiugae", "w_chilpan", "w_gyosunim", "w_suhak", "w_gwahak", "w_yeoksa"],
+  ["w_geurim", "w_oegugeo", "w_jeomsu", "w_dap", "w_cheoeum", "w_majimak"],
+  ["w_gareuchida", "w_oeuda", "w_mureoboda", "w_teullida", "w_matda", "w_ijda"],
+  ["w_geurida", "w_joreophada", "w_ttokttokhada", "w_bujireonhada", "w_geeureuda", "w_himdeulda"]
+ ],
+ "m16": [
+  ["w_samusil", "w_hoeuisil", "w_jigeop", "w_jigwon", "w_dongnyo", "w_tim", "w_bujangnim"],
+  ["w_gyeongchal", "w_gija", "w_byeonhosa", "w_myeongham", "w_seoryu", "w_imeil", "w_wolgeup"],
+  ["w_chuljang", "w_hoesik", "w_pyeongil", "w_ibeon", "w_dal", "w_igeo"],
+  ["w_geugeo", "w_jeogeo", "w_danida", "w_chulgeunhada", "w_toegeunhada", "w_yageunhada"],
+  ["w_bonaeda", "w_butakhada", "w_kkeunnaeda", "w_beolda", "w_sogaehada", "w_boksahada"],
+  ["w_jigakhada", "w_silsuhada", "w_balpyohada", "w_geumanduda", "w_jungyohada", "w_piryohada"]
+ ],
+ "m17": [
+  ["w_chwimi", "w_chukgu", "w_yagu", "w_nonggu", "w_teniseu", "w_suyeong", "w_deungsan"],
+  ["w_noraebang", "w_chum", "w_sajin", "w_gyeonggi", "w_seonsu", "w_gong", "w_piano"],
+  ["w_gita", "w_dokseo", "w_manhwa", "w_deurama", "w_nakksi", "w_chida"],
+  ["w_chuda", "w_jjikda", "w_igida", "w_jida_lose", "w_eungwonhada", "w_dallida"],
+  ["w_sanchaekhada", "w_yeohaenghada", "w_moeuda", "w_jeulgida", "w_jalhada", "w_mothada"],
+  ["w_yumyeonghada", "w_ingi", "w_maeju", "w_mani", "w_byeollo", "w_je"]
+ ],
+ "m18": [
+  ["w_jeotgarak", "w_sutgarak", "w_sujeo", "w_geureut", "w_jeopsi", "w_keop", "w_jjigae"],
+  ["w_doenjang", "w_gochujang", "w_mandu", "w_guksu", "w_tteok", "w_tteokbokki", "w_samgyeopsal"],
+  ["w_dwaejigogi", "w_sogogi", "w_hoe", "w_gim", "w_dubu", "w_yachae"],
+  ["w_yeyakhada", "w_chucheonhada", "w_baedal", "w_eumnyosu", "w_dijeoteu", "w_matjip"],
+  ["w_mat", "w_singgeopda", "w_tteugeopda", "w_chagapda", "w_gupda", "w_bokda"],
+  ["w_kkeurida", "w_bibida", "w_anju", "w_geonbae", "w_hansik", "w_oesikhada"]
+ ],
+ "m19": [
+  ["w_na", "w_gomawoyo", "w_annyeong", "w_eomma", "w_appa", "w_mianhaeyo", "w_neo"],
+  ["w_nae", "w_ne_your", "w_banmal", "w_jondaenmal", "w_anida", "w_byeolmyeong", "w_choego"],
+  ["w_seonggyeok", "w_nongdam", "w_geojinmal", "w_bimil", "w_pati", "w_keikeu"],
+  ["w_oraenman", "w_ujeong", "w_maeum", "w_sori", "w_moksori", "w_chueok"],
+  ["w_donggap", "w_nolda", "w_sagwida", "w_heeojida", "w_ssauda", "w_hwanada"],
+  ["w_utgida", "w_chukhahada", "w_chodaehada", "w_yeollakhada", "w_chinhada", "w_bureuda"],
+  ["w_insahada", "w_gieokhada", "w_mitda", "w_deiteu", "w_keopeul", "w_sollo"]
+ ],
+ "m20": [
+  ["w_jeonhwa", "w_munja", "w_inteonet", "w_waipai", "w_aep", "w_baeteori", "w_hwamyeon"],
+  ["w_beonho", "w_yeongsang", "w_selka", "w_kamera", "w_noteubuk", "w_dapjang", "w_tonghwa"],
+  ["w_yeongsangtonghwa", "w_bimilbeonho", "w_mesiji", "w_seumateupon", "w_saiteu", "w_daetgeul"],
+  ["w_imotikon", "w_allam", "w_jindong", "w_sosik", "w_muryo", "w_yeoboseyo"],
+  ["w_chungjeonhada", "w_nureuda", "w_geomsaekhada", "w_ollida", "w_jiuda", "w_jeojanghada"],
+  ["w_ireobeorida", "w_kkeunta", "w_hwaginhada", "w_geolda", "w_eseueneseu", "w_joayo_like"]
+ ],
+ "m21": [
+  ["w_baji", "w_cheongbaji", "w_chima", "w_tisyeocheu", "w_syeocheu", "w_koteu", "w_seuweteo"],
+  ["w_wonpiseu", "w_jamot", "w_gyobok", "w_suyeongbok", "w_hanbok", "w_undonghwa", "w_gudu"],
+  ["w_yangmal", "w_angyeong", "w_mokgeori", "w_gwigeori", "w_banji", "w_jigap"],
+  ["w_janggap", "w_mokdori", "w_jumeoni", "w_saekkkal", "w_yuhaeng", "w_seutail"],
+  ["w_gagyeok", "w_nektai", "w_sinda", "w_kkida", "w_beotda", "w_garaipda"],
+  ["w_eoullida", "w_kkakda", "w_meositda", "w_eorida", "w_gabyeopda", "w_mugeopda"]
+ ],
+ "m22": [
+  ["w_dosi", "w_sigol", "w_dongne", "w_geonmul", "w_gang", "w_hangang", "w_golmok"],
+  ["w_noriteo", "w_maeul", "w_namu", "w_pul", "w_ttang", "w_seom", "w_jejudo"],
+  ["w_hosu", "w_sup", "w_dol", "w_sae_bird", "w_byeol", "w_gonggi"],
+  ["w_jayeon", "w_gyeongchi", "w_dongmul", "w_gangaji", "w_goyangi", "w_mulgogi"],
+  ["w_mujigae", "w_sesang", "w_beolle", "w_sopung", "w_yagyeong", "w_gipda"],
+  ["w_areumdapda", "w_bokjaphada", "w_gugyeonghada", "w_oreuda", "w_pida", "w_jeil"]
+ ],
+ "m23": [
+  ["w_yeogwon", "w_bija", "w_gwangwang", "w_gwangwanggaek", "w_gwangwangji", "w_oeguk", "w_oegugin"],
+  ["w_ginyeompum", "w_nara", "w_hotel", "w_bangmulgwan", "w_misulgwan", "w_gung"],
+  ["w_badatga", "w_oncheon", "w_annaeso", "w_gwangjang", "w_seong", "w_jjok"],
+  ["w_geonneopyeon", "w_ttokbaro", "w_sageori", "w_hoengdanbodo", "w_ganpan", "w_iljeong"],
+  ["w_yuryo", "w_segye", "w_jayu", "w_danche", "w_tteonada", "w_doraoda"],
+  ["w_doragada", "w_hwanjeonhada", "w_jinaeda", "w_mukda", "w_beolsseo", "w_geoui"]
+ ],
+ "m24": [
+  ["w_uigyeon", "w_iyu", "w_sasil", "w_nyuseu", "w_somun", "w_iyagi", "w_daehwa"],
+  ["w_gwansim", "w_jinsim", "w_ohae", "w_bandae", "w_yennal", "w_eoreun", "w_eotteon"],
+  ["w_ireon", "w_geureon", "w_jeoreon", "w_gatda_same", "w_ttokgatda", "w_dareuda"],
+  ["w_biseuthada", "w_eotteota", "w_gunggeumhada", "w_chakhada", "w_isanghada", "w_teukbyeolhada"],
+  ["w_museopda", "w_daedanhada", "w_bureopda", "w_jeomda", "w_soljikhada", "w_seolmyeonghada"],
+  ["w_geunyang", "w_ama", "w_mullon", "w_hoksi", "w_seoro", "w_geulsseyo"]
+ ],
+ "m25": [
+  ["w_nyeon", "w_wol", "w_il_day", "w_naljja", "w_dallyeok", "w_myeochil", "w_jangnyeon"],
+  ["w_olhae", "w_naenyeon", "w_ttae", "w_geuttae", "w_jinanju", "w_myeongjeol", "w_seollal"],
+  ["w_tteokguk", "w_chuseok", "w_songpyeon", "w_yeonhyu", "w_keuriseumaseu", "w_ginyeomil"],
+  ["w_gyeolhonsik", "w_janchi", "w_saehae", "w_chukje", "w_agi", "w_bubu"],
+  ["w_taeeonada", "w_gyeolhonhada", "w_moida", "w_mirae", "w_insaeng", "w_apeuro"],
+  ["w_miyeokguk", "w_bok", "w_cho_candle", "w_hangeullal", "w_eobeoinal", "w_sinhonyeohaeng"]
+ ],
+ "m26": [
+  ["w_munhwa", "w_jeontong", "w_sidae", "w_joseon", "w_wang", "w_sejongdaewang", "w_taegeukgi"],
+  ["w_mugunghwa", "w_hangeul", "w_taegwondo", "w_hallyu", "w_keipap", "w_arirang", "w_yeui"],
+  ["w_jeol_bow", "w_gimjang", "w_jeong_word", "w_cheonnun", "w_ije", "w_yojeum"],
+  ["w_sajeon", "w_eoneo", "w_bareum", "w_sillyeok", "w_bunwigi", "w_gyeongbokgung"],
+  ["w_makgeolli", "w_mokpyo", "w_jasin", "w_nori", "w_jikida", "w_nollada"],
+  ["w_byeonhada", "w_noryeokhada", "w_jongyeonghada", "w_singihada", "w_dayanghada", "w_jarangseureopda"]
+ ],
+ "m27": [
+  ["w_miguk", "w_ilbon", "w_jungguk", "w_yeongguk", "w_dogil", "w_peurangseu"],
+  ["w_reosia", "w_kanada", "w_hoju", "w_dongjjok", "w_seojjok", "w_namjjok"],
+  ["w_bukjjok", "w_gohyang", "w_nampyeon", "w_anae", "w_buin", "w_ajeossi"],
+  ["w_ajumma", "w_juin", "w_gyosu", "w_hwanja", "w_gunin", "w_yeoreobun"],
+  ["w_malsseum", "w_daek", "w_gyohoe", "w_geukjang", "w_seojeom", "w_ucheguk"],
+  ["w_daesagwan", "w_gisuksa", "w_geori", "w_jangso", "w_ki"],
+  ["w_pyeonji", "w_hanja_word", "w_urinara", "w_eoneu", "w_bangapda"]
+ ],
+ "m28": [
+  ["w_deureogada", "w_deureooda", "w_naoda", "w_ollagada", "w_naeryeogada", "w_naeryeooda", "w_georeogada"],
+  ["w_georeooda", "w_danyeooda", "w_gajyeooda", "w_deulda", "w_naeda", "w_gajida", "w_japda"],
+  ["w_neota", "w_nota", "w_palda", "w_anda_hug", "w_mutda_ask", "w_ilta"],
+  ["w_ttwida", "w_nalda", "w_saenggida", "w_dopda", "w_nada", "w_sok"],
+  ["w_mit", "w_gaunde", "w_kkeut", "w_jam", "w_nat", "w_dongan"],
+  ["w_songarak", "w_gapjagi", "w_baro", "w_gyesok", "w_hanbeon", "w_jamkkan"]
+ ],
+ "m29": [
+  ["w_geureota", "w_geureona", "w_geureomyeon", "w_geureom", "w_geureonikka", "w_geureochiman", "w_waenyahamyeon"],
+  ["w_ttaemun", "w_i_det", "w_geu_det", "w_jeo_det", "w_modeun", "w_yeoreo", "w_amu"],
+  ["w_dareun", "w_geugeot", "w_igot", "w_gajang", "w_maeu", "w_modu"],
+  ["w_hamkke", "w_tto", "w_kkok", "w_eonjena", "w_cham", "w_jamsi"],
+  ["w_eoseo", "w_mueot", "w_a_interj", "w_geurae", "w_ani_interj", "w_aigo"],
+  ["w_nappeuda", "w_jeulgeopda", "w_geokjeong", "w_saenghwal", "w_geunal", "w_geudongan"]
+ ],
+ "m30": [
+  ["w_seoreun", "w_maheun", "w_swin", "w_yesun", "w_ilheun", "w_yeodeun", "w_aheun"],
+  ["w_cheotjjae", "w_duljjae", "w_setjjae", "w_miteo", "w_peosenteu", "w_dalleo", "w_gaewol"],
+  ["w_c_jang", "w_kal", "w_siktak", "w_sugeon", "w_binu", "w_chiyak"],
+  ["w_chissol", "w_hyuji", "w_subak", "w_ttalgi", "w_podo", "w_orenji"],
+  ["w_dak", "w_dwaeji", "w_galbi", "w_naengmyeon", "w_satang", "w_chokollit"],
+  ["w_saendeuwichi", "w_haembeogeo", "w_pija", "w_kolla", "w_huinsaek", "w_gaseum"]
+ ]
+}

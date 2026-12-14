@@ -117,14 +117,14 @@
     "order": 6,
     "contentMd": "modules/module-3.md",
     "wordIds": [
-      "w_jeomsim", "w_gimchi", "w_gogi", "w_saengseon", "w_gwail",
-      "w_sagwa", "w_banana", "w_chaeso", "w_gyeran", "w_guk",
-      "w_ramyeon", "w_gimbap", "w_bulgogi", "w_bibimbap", "w_chikin",
-      "w_banchan", "w_sogeum", "w_seoltang", "w_maekju", "w_soju",
-      "w_juseu", "w_menyu", "w_siksa", "w_bae", "w_mateu", "w_sijang",
-      "w_maepda", "w_jjada", "w_dalda", "w_madeopda", "w_baegopeuda",
-      "w_baebureuda", "w_silta",
-      "w_yorihada", "w_jumunhada", "w_mandeulda", "w_sireohada", "w_sikida"
+      "w_jeomsim", "w_siksa", "w_bae", "w_baegopeuda", "w_baebureuda",
+      "w_gimchi", "w_bibimbap", "w_bulgogi", "w_banchan", "w_maepda",
+      "w_guk", "w_sogeum", "w_seoltang", "w_jjada", "w_dalda",
+      "w_madeopda", "w_gogi", "w_saengseon", "w_gwail", "w_sagwa",
+      "w_banana", "w_sireohada", "w_maekju", "w_soju", "w_juseu",
+      "w_silta", "w_mateu", "w_sijang", "w_chaeso", "w_gyeran",
+      "w_yorihada", "w_mandeulda", "w_menyu", "w_chikin", "w_gimbap",
+      "w_ramyeon", "w_jumunhada", "w_sikida"
     ],
     "sentenceIds": [
       "s3_kimchi_spicy", "s3_not_eat_meat", "s3_cant_drink",
@@ -132,6 +132,18 @@
       "s3_friend_bulgogi", "s3_order_chicken_want", "s3_no_sugar",
       "s3_soup_salty", "s3_hungry_now", "s3_dislike_fish",
       "s3_order_bibimbap", "s3_full"
+    ],
+    "lessons": [
+      {"title": "Hungry and full", "wordIds": ["w_jeomsim", "w_siksa", "w_bae", "w_baegopeuda", "w_baebureuda"], "phraseIds": ["p3_eat_lunch", "p3_its_lunch", "p3_im_hungry", "p3_belly_full"]},
+      {"title": "Korean dishes", "wordIds": ["w_gimchi", "w_bibimbap", "w_bulgogi", "w_banchan", "w_maepda"], "phraseIds": ["p3_spicy_kimchi", "p3_like_bulgogi", "p3_eat_bibimbap", "p3_side_dishes_tasty"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s3_kimchi_spicy", "s3_hungry_now", "s3_full"]},
+      {"title": "Tastes", "wordIds": ["w_guk", "w_sogeum", "w_seoltang", "w_jjada", "w_dalda", "w_madeopda"], "phraseIds": ["p3_soup_bad", "p3_kimchi_salty", "p3_coffee_sweet", "p3_salt_there"]},
+      {"title": "Meat, fish, and fruit", "wordIds": ["w_gogi", "w_saengseon", "w_gwail", "w_sagwa", "w_banana", "w_sireohada"], "phraseIds": ["p3_dislike_meat", "p3_like_apples", "p3_eat_banana", "p3_fruit_tasty"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s3_soup_salty", "s3_not_eat_meat", "s3_dislike_fish", "s3_no_sugar"]},
+      {"title": "Drinks", "wordIds": ["w_maekju", "w_soju", "w_juseu", "w_silta"], "phraseIds": ["p3_no_beer", "p3_drink_juice", "p3_like_soju"]},
+      {"title": "Shopping and cooking", "wordIds": ["w_mateu", "w_sijang", "w_chaeso", "w_gyeran", "w_yorihada", "w_mandeulda"], "phraseIds": ["p3_cook_veg", "p3_go_market", "p3_buy_eggs", "p3_make_food"]},
+      {"title": "Ordering", "wordIds": ["w_menyu", "w_chikin", "w_gimbap", "w_ramyeon", "w_jumunhada", "w_sikida"], "phraseIds": ["p3_order_chicken", "p3_order_gimbap", "p3_menu_there", "p3_eat_ramyeon"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s3_cant_drink", "s3_want_gimbap", "s3_lunch_ramyeon", "s3_mart_fruit", "s3_friend_bulgogi", "s3_order_chicken_want", "s3_order_bibimbap"]}
     ]
   },
   {
@@ -140,20 +152,31 @@
     "order": 7,
     "contentMd": "modules/module-4.md",
     "wordIds": [
-      "w_gajok", "w_bumonim", "w_eomeoni", "w_abeoji", "w_eonni",
-      "w_nuna", "w_oppa", "w_hyeong", "w_dongsaeng", "w_halmeoni",
-      "w_harabeoji", "w_ai", "w_adeul", "w_ttal", "w_namja",
-      "w_yeoja", "w_seonsaengnim", "w_uri", "w_haksaeng", "w_uisa",
-      "w_hoesawon", "w_yorisa", "w_gasu", "w_nai", "w_mal",
-      "w_salda", "w_malhada", "w_alda", "w_moreuda", "w_deusida",
-      "w_gyesida", "w_bappeuda", "w_chinjeolhada", "w_joesong", "w_bangapseumnida"
+      "w_uri", "w_gajok", "w_bumonim", "w_eomeoni", "w_abeoji",
+      "w_salda", "w_eonni", "w_nuna", "w_oppa", "w_hyeong",
+      "w_dongsaeng", "w_bappeuda", "w_halmeoni", "w_harabeoji", "w_ai",
+      "w_deusida", "w_gyesida", "w_adeul", "w_ttal", "w_namja",
+      "w_yeoja", "w_chinjeolhada", "w_moreuda", "w_seonsaengnim", "w_haksaeng",
+      "w_uisa", "w_hoesawon", "w_yorisa", "w_gasu", "w_nai",
+      "w_mal", "w_malhada", "w_alda", "w_joesong", "w_bangapseumnida"
     ],
     "sentenceIds": [
       "s4_family_korea", "s4_mother_teacher", "s4_im_student",
       "s4_teacher_comes", "s4_grandma_eats", "s4_father_busy",
       "s4_sibling_no_korean", "s4_work_formal", "s4_oppa_singer",
-      "s4_dad_cooks", "s4_banmal_go", "s4_eonni_doctor",
+      "s4_dad_cooks", "s4_eonni_doctor",
       "s4_family_meal", "s4_grandpa_home"
+    ],
+    "lessons": [
+      {"title": "My family", "wordIds": ["w_uri", "w_gajok", "w_bumonim", "w_eomeoni", "w_abeoji", "w_salda"], "phraseIds": ["p4_our_family", "p4_mother_father", "p4_parents_house", "p4_live_korea"]},
+      {"title": "Brothers and sisters", "wordIds": ["w_eonni", "w_nuna", "w_oppa", "w_hyeong", "w_dongsaeng", "w_bappeuda"], "phraseIds": ["p4_sister_busy", "p4_brother_busy", "p4_oppa_sibling", "p4_noona_friend"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s4_family_korea", "s4_family_meal", "s4_father_busy", "s4_dad_cooks", "s4_work_formal"]},
+      {"title": "Grandparents", "wordIds": ["w_halmeoni", "w_harabeoji", "w_ai", "w_deusida", "w_gyesida"], "phraseIds": ["p4_grandma_eats", "p4_grandpa_here", "p4_child_sleeps"]},
+      {"title": "Sons and daughters", "wordIds": ["w_adeul", "w_ttal", "w_namja", "w_yeoja", "w_chinjeolhada", "w_moreuda"], "phraseIds": ["p4_son_daughter", "p4_daughter_kind", "p4_man_kind", "p4_woman_friend", "p4_dont_know_name"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s4_grandma_eats", "s4_grandpa_home", "s4_sibling_no_korean"]},
+      {"title": "Jobs", "wordIds": ["w_seonsaengnim", "w_haksaeng", "w_uisa", "w_hoesawon", "w_yorisa", "w_gasu"], "phraseIds": ["p4_im_student", "p4_doctor_respect", "p4_dad_chef", "p4_friend_office"]},
+      {"title": "Meeting people", "wordIds": ["w_nai", "w_mal", "w_malhada", "w_alda", "w_joesong", "w_bangapseumnida"], "phraseIds": ["p4_know_age", "p4_speak_korean", "p4_talk", "p4_yes_sorry", "p4_nice_to_meet"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s4_mother_teacher", "s4_im_student", "s4_teacher_comes", "s4_oppa_singer", "s4_eonni_doctor"]}
     ]
   },
   {
@@ -170,9 +193,9 @@
     "order": 9,
     "contentMd": "modules/module-5.md",
     "wordIds": [
-      "w_c_mari", "w_ojeon", "w_ohu", "w_maeil", "w_sigye",
-      "w_saengil", "w_yaksok", "w_woryoil", "w_hwayoil", "w_suyoil",
-      "w_mogyoil", "w_geumyoil", "w_toyoil", "w_iryoil", "w_yoil"
+      "w_yoil", "w_woryoil", "w_hwayoil", "w_suyoil", "w_mogyoil",
+      "w_geumyoil", "w_toyoil", "w_iryoil", "w_yaksok", "w_saengil",
+      "w_ojeon", "w_ohu", "w_maeil", "w_sigye", "w_c_mari"
     ],
     "sentenceIds": [
       "s5_what_time", "s5_ten_past", "s5_half_past",
@@ -180,6 +203,12 @@
       "s5_family_four", "s5_fish_two", "s5_beer_two",
       "s5_books_three", "s5_monday_school", "s5_birthday_friday",
       "s5_saturday_plans", "s5_milk_daily"
+    ],
+    "lessons": [
+      {"title": "Days of the week", "wordIds": ["w_yoil", "w_woryoil", "w_hwayoil", "w_suyoil", "w_mogyoil"], "phraseIds": ["p5_tomorrow_tuesday", "p5_today_monday", "p5_mon_tue", "p5_meet_wednesday", "p5_thursday_study"]},
+      {"title": "The weekend", "wordIds": ["w_geumyoil", "w_toyoil", "w_iryoil", "w_yaksok", "w_saengil"], "phraseIds": ["p5_fri_sat", "p5_have_plans", "p5_sunday_sleep", "p5_birthday_today", "p5_plans_saturday"]},
+      {"title": "Morning and afternoon", "wordIds": ["w_ojeon", "w_ohu", "w_maeil", "w_sigye", "w_c_mari"], "phraseIds": ["p5_am_pm", "p5_ten_am", "p5_study_daily", "p5_no_watch", "p5_two_fish"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s5_monday_school", "s5_birthday_friday", "s5_saturday_plans", "s5_coffee_two", "s5_sibling_ten", "s5_how_old", "s5_family_four", "s5_what_time", "s5_ten_past", "s5_half_past", "s5_milk_daily", "s5_fish_two", "s5_beer_two", "s5_books_three"]}
     ]
   },
   {
@@ -188,22 +217,32 @@
     "order": 10,
     "contentMd": "modules/module-6.md",
     "wordIds": [
-      "w_wi", "w_arae", "w_ap", "w_dwi", "w_yeop", "w_an_inside", "w_bak", "w_sai",
-      "w_yeogi", "w_geogi", "w_jeogi", "w_eodi",
-      "w_oenjjok", "w_oreunjjok",
-      "w_eunhaeng", "w_byeongwon", "w_yakguk", "w_gongwon", "w_yeok",
-      "w_hwajangsil", "w_pyeonuijeom", "w_baekhwajeom",
-      "w_beoseu", "w_jihacheol", "w_taeksi",
-      "w_chaeksang", "w_uija", "w_chimdae", "w_mun", "w_changmun",
-      "w_gabang", "w_haendeupon",
-      "w_geotda", "w_tada", "w_naerida", "w_chatda",
-      "w_meolda", "w_gakkapda"
+      "w_yeogi", "w_geogi", "w_jeogi", "w_eodi", "w_hwajangsil",
+      "w_chatda", "w_wi", "w_arae", "w_ap", "w_dwi",
+      "w_yeop", "w_chaeksang", "w_an_inside", "w_bak", "w_sai",
+      "w_gabang", "w_haendeupon", "w_eunhaeng", "w_byeongwon", "w_yakguk",
+      "w_gongwon", "w_pyeonuijeom", "w_gakkapda", "w_yeok", "w_beoseu",
+      "w_jihacheol", "w_taeksi", "w_tada", "w_naerida", "w_oenjjok",
+      "w_oreunjjok", "w_geotda", "w_meolda", "w_baekhwajeom", "w_chimdae",
+      "w_uija", "w_mun", "w_changmun"
     ],
     "sentenceIds": [
       "s6_bathroom_where", "s6_bank_next", "s6_phone_bag", "s6_book_desk",
       "s6_go_left", "s6_subway_work", "s6_work_hours", "s6_walk_school",
       "s6_park_front", "s6_store_behind", "s6_pharmacy_near",
       "s6_get_off_here", "s6_cafe_between", "s6_take_bus"
+    ],
+    "lessons": [
+      {"title": "Where is it?", "wordIds": ["w_yeogi", "w_geogi", "w_jeogi", "w_eodi", "w_hwajangsil", "w_chatda"], "phraseIds": ["p6_bathroom_where", "p6_look_bathroom", "p6_here_it_is", "p6_is_it_there"]},
+      {"title": "Positions", "wordIds": ["w_wi", "w_arae", "w_ap", "w_dwi", "w_yeop", "w_chaeksang"], "phraseIds": ["p6_on_desk", "p6_under_desk", "p6_front_house", "p6_behind_school", "p6_next_to_friend"]},
+      {"title": "Inside and out", "wordIds": ["w_an_inside", "w_bak", "w_sai", "w_gabang", "w_haendeupon"], "phraseIds": ["p6_in_bag", "p6_no_phone", "p6_between_home_school", "p6_outside_house"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s6_bathroom_where", "s6_book_desk", "s6_phone_bag"]},
+      {"title": "Around town", "wordIds": ["w_eunhaeng", "w_byeongwon", "w_yakguk", "w_gongwon", "w_pyeonuijeom", "w_gakkapda"], "phraseIds": ["p6_bank_near", "p6_hospital_where", "p6_pharmacy_front", "p6_go_store", "p6_park_near"]},
+      {"title": "Getting there", "wordIds": ["w_yeok", "w_beoseu", "w_jihacheol", "w_taeksi", "w_tada", "w_naerida"], "phraseIds": ["p6_take_bus", "p6_take_taxi", "p6_get_off_station", "p6_subway_station"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s6_bank_next", "s6_park_front", "s6_store_behind", "s6_pharmacy_near", "s6_get_off_here", "s6_take_bus"]},
+      {"title": "Which way", "wordIds": ["w_oenjjok", "w_oreunjjok", "w_geotda", "w_meolda", "w_baekhwajeom"], "phraseIds": ["p6_go_left", "p6_walk_right", "p6_dept_far", "p6_house_far"]},
+      {"title": "In the room", "wordIds": ["w_chimdae", "w_uija", "w_mun", "w_changmun"], "phraseIds": ["p6_bed_chair", "p6_no_chair", "p6_by_window", "p6_door_front"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s6_go_left", "s6_walk_school", "s6_work_hours", "s6_subway_work", "s6_cafe_between"]}
     ]
   },
   {
@@ -212,16 +251,14 @@
     "order": 11,
     "contentMd": "modules/module-7.md",
     "wordIds": [
-      "w_saek", "w_ppalgansaek", "w_paransaek", "w_noransaek",
-      "w_geomeunsaek", "w_hayansaek", "w_choroksaek",
-      "w_manta", "w_jeokda", "w_bissada", "w_ssada", "w_gilda", "w_jjalda",
-      "w_nopda", "w_natda", "w_jaemiitda", "w_jaemieopda", "w_swipda",
-      "w_eoryeopda", "w_ttatteuthada", "w_siwonhada", "w_kkaekkeuthada",
-      "w_gibun", "w_haengbokhada", "w_seulpeuda", "w_pigonhada",
-      "w_gwaenchanta", "w_simsimhada",
-      "w_saranghada", "w_utda", "w_ulda",
-      "w_nalssi", "w_kkot", "w_norae", "w_munje", "w_ot",
-      "w_geurigo", "w_geureonde", "w_hajiman", "w_geuraeseo"
+      "w_saek", "w_ppalgansaek", "w_paransaek", "w_noransaek", "w_geomeunsaek",
+      "w_hayansaek", "w_bissada", "w_ssada", "w_manta", "w_jeokda",
+      "w_ot", "w_geurigo", "w_gilda", "w_jjalda", "w_nopda",
+      "w_natda", "w_norae", "w_hajiman", "w_jaemiitda", "w_jaemieopda",
+      "w_swipda", "w_eoryeopda", "w_munje", "w_geureonde", "w_nalssi",
+      "w_ttatteuthada", "w_siwonhada", "w_kkaekkeuthada", "w_kkot", "w_choroksaek",
+      "w_gibun", "w_haengbokhada", "w_seulpeuda", "w_pigonhada", "w_gwaenchanta",
+      "w_simsimhada", "w_saranghada", "w_utda", "w_ulda", "w_geuraeseo"
     ],
     "sentenceIds": [
       "s7_weather_warm", "s7_coffee_expensive_but", "s7_tired_so_home",
@@ -229,6 +266,18 @@
       "s7_flower_red", "s7_clothes_cheap_pretty", "s7_love",
       "s7_mood_good", "s7_movie_sad_cried", "s7_song_long_but",
       "s7_okay_q", "s7_time_many"
+    ],
+    "lessons": [
+      {"title": "Colors", "wordIds": ["w_saek", "w_ppalgansaek", "w_paransaek", "w_noransaek", "w_geomeunsaek", "w_hayansaek"], "phraseIds": ["p7_red_blue", "p7_bag_red", "p7_black_phone", "p7_yellow_bag", "p7_like_white"]},
+      {"title": "Prices", "wordIds": ["w_bissada", "w_ssada", "w_manta", "w_jeokda", "w_ot", "w_geurigo"], "phraseIds": ["p7_clothes_expensive", "p7_clothes_cheap", "p7_many_people", "p7_little_water", "p7_and_cheap"]},
+      {"title": "Long and short", "wordIds": ["w_gilda", "w_jjalda", "w_nopda", "w_natda", "w_norae", "w_hajiman"], "phraseIds": ["p7_song_long", "p7_song_short", "p7_chair_high", "p7_desk_low", "p7_but_short"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s7_coffee_expensive_but", "s7_time_many", "s7_clothes_cheap_pretty", "s7_song_long_but"]},
+      {"title": "Fun and hard", "wordIds": ["w_jaemiitda", "w_jaemieopda", "w_swipda", "w_eoryeopda", "w_munje", "w_geureonde"], "phraseIds": ["p7_problem_hard", "p7_korean_easy", "p7_movie_fun", "p7_book_boring", "p7_but_hard"]},
+      {"title": "Weather and flowers", "wordIds": ["w_nalssi", "w_ttatteuthada", "w_siwonhada", "w_kkaekkeuthada", "w_kkot", "w_choroksaek"], "phraseIds": ["p7_weather_cool", "p7_tea_warm", "p7_house_clean", "p7_green_flower", "p7_flower_pretty"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s7_korean_fun_hard", "s7_weather_warm", "s7_flower_red", "s7_songs_and_movies"]},
+      {"title": "Feelings", "wordIds": ["w_gibun", "w_haengbokhada", "w_seulpeuda", "w_pigonhada", "w_gwaenchanta", "w_simsimhada"], "phraseIds": ["p7_feel_okay", "p7_im_happy", "p7_movie_sad", "p7_tired_today", "p7_bored_weekend"]},
+      {"title": "Laughing and crying", "wordIds": ["w_saranghada", "w_utda", "w_ulda", "w_geuraeseo"], "phraseIds": ["p7_so_laugh", "p7_friend_laughs", "p7_child_cries", "p7_love_family"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s7_tired_so_home", "s7_busy_but_happy", "s7_love", "s7_mood_good", "s7_movie_sad_cried", "s7_okay_q"]}
     ]
   },
   {
@@ -237,21 +286,32 @@
     "order": 12,
     "contentMd": "modules/module-8.md",
     "wordIds": [
-      "w_ireonada", "w_ssitda", "w_dakda", "w_syawohada", "w_ipda",
-      "w_junbihada", "w_nagada", "w_sijakhada", "w_kkeunnada", "w_swida",
-      "w_undonghada", "w_cheongsohada", "w_ppallaehada", "w_jeonhwahada",
-      "w_gidarida", "w_dochakhada", "w_chulbalhada", "w_neutda",
-      "w_haru", "w_bam", "w_ju", "w_daeum", "w_bang", "w_sinmun",
-      "w_i_tooth", "w_eolgul", "w_son", "w_meori", "w_tibi", "w_geim",
-      "w_gyehoek", "w_kkum",
-      "w_botong", "w_hangsang", "w_jaju", "w_gakkeum", "w_iljjik",
-      "w_meonjeo", "w_najung"
+      "w_ireonada", "w_ssitda", "w_syawohada", "w_eolgul", "w_son",
+      "w_iljjik", "w_dakda", "w_i_tooth", "w_meori", "w_ipda",
+      "w_junbihada", "w_nagada", "w_haru", "w_bam", "w_ju",
+      "w_daeum", "w_sijakhada", "w_kkeunnada", "w_bang", "w_cheongsohada",
+      "w_ppallaehada", "w_swida", "w_tibi", "w_geim", "w_chulbalhada",
+      "w_dochakhada", "w_gidarida", "w_neutda", "w_jeonhwahada", "w_meonjeo",
+      "w_botong", "w_hangsang", "w_jaju", "w_undonghada", "w_najung",
+      "w_gakkeum", "w_sinmun", "w_gyehoek", "w_kkum"
     ],
     "sentenceIds": [
       "s8_get_up", "s8_wash_hands", "s8_brush_teeth", "s8_eating_now",
       "s8_waiting", "s8_tomorrow_rest", "s8_weekend_clean",
       "s8_dinner_bulgogi", "s8_usually_subway", "s8_exercise_often",
       "s8_movie_ends", "s8_plans_q", "s8_next_week_busy", "s8_game_now"
+    ],
+    "lessons": [
+      {"title": "Waking up", "wordIds": ["w_ireonada", "w_ssitda", "w_syawohada", "w_eolgul", "w_son", "w_iljjik"], "phraseIds": ["p8_get_up_early", "p8_wash_face", "p8_morning_shower"]},
+      {"title": "Getting ready", "wordIds": ["w_dakda", "w_i_tooth", "w_meori", "w_ipda", "w_junbihada", "w_nagada"], "phraseIds": ["p8_brush_teeth", "p8_hair_long", "p8_put_on_clothes", "p8_make_breakfast", "p8_leave_home"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s8_get_up", "s8_wash_hands", "s8_eating_now", "s8_dinner_bulgogi"]},
+      {"title": "Day and night", "wordIds": ["w_haru", "w_bam", "w_ju", "w_daeum", "w_sijakhada", "w_kkeunnada"], "phraseIds": ["p8_next_week", "p8_ends_at_night", "p8_movie_starts", "p8_day_long"]},
+      {"title": "Chores and rest", "wordIds": ["w_bang", "w_cheongsohada", "w_ppallaehada", "w_swida", "w_tibi", "w_geim"], "phraseIds": ["p8_clean_room", "p8_weekend_laundry", "p8_rest_home", "p8_watch_tv", "p8_play_game"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s8_brush_teeth", "s8_tomorrow_rest", "s8_weekend_clean", "s8_movie_ends", "s8_game_now", "s8_next_week_busy"]},
+      {"title": "Coming and going", "wordIds": ["w_chulbalhada", "w_dochakhada", "w_gidarida", "w_neutda", "w_jeonhwahada", "w_meonjeo"], "phraseIds": ["p8_leave_first", "p8_wait_friend", "p8_arrive_home", "p8_late_today", "p8_call_friend"]},
+      {"title": "How often", "wordIds": ["w_botong", "w_hangsang", "w_jaju", "w_undonghada", "w_najung"], "phraseIds": ["p8_exercise_often", "p8_exercise_later", "p8_usually_walk", "p8_always_busy"]},
+      {"title": "Plans and dreams", "wordIds": ["w_gakkeum", "w_sinmun", "w_gyehoek", "w_kkum"], "phraseIds": ["p8_read_paper_sometimes", "p8_have_plan", "p8_have_dream"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s8_waiting", "s8_usually_subway", "s8_exercise_often", "s8_plans_q"]}
     ]
   },
   {
@@ -268,13 +328,13 @@
     "order": 14,
     "contentMd": "modules/module-9.md",
     "wordIds": [
-      "w_don", "w_kadeu", "w_hyeongeum", "w_sonnim", "w_sajangnim",
-      "w_yeongsujeung", "w_juda", "w_batda", "w_dowajuda", "w_boyeojuda",
-      "w_bakkuda", "w_gyesanhada", "w_pojanghada", "w_deurida", "w_anda",
-      "w_eoseooseyo", "w_yeogiyo", "w_jamkkanmanyo", "w_da", "w_deo",
-      "w_jogeum", "w_gachi", "w_seonmul", "w_seil", "w_seobiseu",
-      "w_gwaja", "w_aiseukeurim", "w_sul", "w_mulgeon", "w_sinbal",
-      "w_moja", "w_usan", "w_saijeu"
+      "w_sonnim", "w_sajangnim", "w_anda", "w_eoseooseyo", "w_yeogiyo",
+      "w_jamkkanmanyo", "w_juda", "w_batda", "w_deurida", "w_seonmul",
+      "w_yeongsujeung", "w_deo", "w_don", "w_kadeu", "w_hyeongeum",
+      "w_gyesanhada", "w_bakkuda", "w_da", "w_dowajuda", "w_boyeojuda",
+      "w_pojanghada", "w_gachi", "w_jogeum", "w_seil", "w_seobiseu",
+      "w_mulgeon", "w_saijeu", "w_sinbal", "w_moja", "w_usan",
+      "w_gwaja", "w_aiseukeurim", "w_sul"
     ],
     "sentenceIds": [
       "s9_water_please", "s9_gimbap_two", "s9_how_much",
@@ -282,6 +342,17 @@
       "s9_show_bag", "s9_togo", "s9_lunch_together",
       "s9_lets_go", "s9_more_please", "s9_got_gift",
       "s9_shall_i_give", "s9_umbrella_store"
+    ],
+    "lessons": [
+      {"title": "In the shop", "wordIds": ["w_sonnim", "w_sajangnim", "w_anda", "w_eoseooseyo", "w_yeogiyo", "w_jamkkanmanyo"], "phraseIds": ["p9_welcome_guest", "p9_boss_over_here", "p9_sit_chair", "p9_yes_moment"]},
+      {"title": "Give and take", "wordIds": ["w_juda", "w_batda", "w_deurida", "w_seonmul", "w_yeongsujeung", "w_deo"], "phraseIds": ["p9_receipt_please", "p9_get_gift", "p9_give_gift_hon", "p9_more_water"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s9_water_please", "s9_gimbap_two", "s9_sit_here", "s9_more_please", "s9_got_gift", "s9_shall_i_give"]},
+      {"title": "Paying", "wordIds": ["w_don", "w_kadeu", "w_hyeongeum", "w_gyesanhada", "w_bakkuda", "w_da"], "phraseIds": ["p9_pay_card", "p9_no_cash", "p9_change_money", "p9_all_how_much"]},
+      {"title": "Can you help?", "wordIds": ["w_dowajuda", "w_boyeojuda", "w_pojanghada", "w_gachi", "w_jogeum"], "phraseIds": ["p9_wrap_together", "p9_show_menu", "p9_help_friend", "p9_a_little_please"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s9_how_much", "s9_help_me", "s9_show_bag", "s9_togo", "s9_lunch_together"]},
+      {"title": "Sales and sizes", "wordIds": ["w_seil", "w_seobiseu", "w_mulgeon", "w_saijeu", "w_sinbal"], "phraseIds": ["p9_shoe_size", "p9_sale_today", "p9_many_goods", "p9_buy_shoes"]},
+      {"title": "Things to buy", "wordIds": ["w_moja", "w_usan", "w_gwaja", "w_aiseukeurim", "w_sul"], "phraseIds": ["p9_hat_umbrella", "p9_snacks_free", "p9_eat_ice_cream", "p9_no_umbrella", "p9_drink_alcohol"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s9_umbrella_store", "s9_five_thousand", "s9_lets_go"]}
     ]
   },
   {
@@ -290,15 +361,14 @@
     "order": 15,
     "contentMd": "modules/module-10.md",
     "wordIds": [
-      "w_doeda", "w_suyeonghada", "w_unjeonhada", "w_noraehada",
-      "w_ihaehada", "w_sayonghada", "w_daedaphada", "w_sseuda",
-      "w_yeonseuphada", "w_iyagihada", "w_saenggakhada",
-      "w_jilmun", "w_siheom", "w_sukje", "w_sueop", "w_daneo",
-      "w_munbeop", "w_tteut", "w_hoeui", "w_yak",
-      "w_mwo", "w_wae", "w_eonje", "w_nugu", "w_eotteoke", "w_museun",
-      "w_cheoncheonhi", "w_dasi", "w_jal", "w_yeolsimhi", "w_honja",
-      "w_orae", "w_got",
-      "w_yeongeo", "w_keompyuteo", "w_jajeongeo"
+      "w_suyeonghada", "w_unjeonhada", "w_noraehada", "w_jajeongeo", "w_jal",
+      "w_honja", "w_siheom", "w_sukje", "w_sueop", "w_yeonseuphada",
+      "w_yeolsimhi", "w_dasi", "w_daneo", "w_munbeop", "w_tteut",
+      "w_ihaehada", "w_sseuda", "w_cheoncheonhi", "w_jilmun", "w_daedaphada",
+      "w_mwo", "w_wae", "w_museun", "w_eotteoke", "w_nugu",
+      "w_eonje", "w_got", "w_orae", "w_saenggakhada", "w_iyagihada",
+      "w_hoeui", "w_yak", "w_yeongeo", "w_keompyuteo", "w_sayonghada",
+      "w_doeda"
     ],
     "sentenceIds": [
       "s10_can_swim", "s10_korean_little", "s10_cant_drive",
@@ -306,6 +376,17 @@
       "s10_busy_call_later", "s10_speak_slowly", "s10_understand_q",
       "s10_what_mean", "s10_why", "s10_when_arrive", "s10_no_way",
       "s10_alone_can"
+    ],
+    "lessons": [
+      {"title": "Things you can do", "wordIds": ["w_suyeonghada", "w_unjeonhada", "w_noraehada", "w_jajeongeo", "w_jal", "w_honja"], "phraseIds": ["p10_sing_well", "p10_drive_alone", "p10_ride_bike", "p10_swim_daily"]},
+      {"title": "Class and homework", "wordIds": ["w_siheom", "w_sukje", "w_sueop", "w_yeonseuphada", "w_yeolsimhi", "w_dasi"], "phraseIds": ["p10_practice_hard", "p10_practice_again", "p10_do_homework", "p10_class_ends", "p10_test_hard"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s10_can_swim", "s10_korean_little", "s10_cant_drive", "s10_must_study", "s10_homework_must", "s10_alone_can"]},
+      {"title": "Words and meaning", "wordIds": ["w_daneo", "w_munbeop", "w_tteut", "w_ihaehada", "w_sseuda", "w_cheoncheonhi"], "phraseIds": ["p10_write_word", "p10_understand_grammar", "p10_know_meaning", "p10_write_slowly"]},
+      {"title": "Questions", "wordIds": ["w_jilmun", "w_daedaphada", "w_mwo", "w_wae", "w_museun", "w_eotteoke"], "phraseIds": ["p10_answer_question", "p10_doing_what", "p10_why_cry", "p10_which_song", "p10_how_go"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s10_speak_slowly", "s10_understand_q", "s10_what_mean"]},
+      {"title": "Who and when", "wordIds": ["w_nugu", "w_eonje", "w_got", "w_orae", "w_saenggakhada", "w_iyagihada"], "phraseIds": ["p10_think_long", "p10_wait_who", "p10_when_come", "p10_arrive_soon", "p10_talk_friend"]},
+      {"title": "Work tools", "wordIds": ["w_hoeui", "w_yak", "w_yeongeo", "w_keompyuteo", "w_sayonghada", "w_doeda"], "phraseIds": ["p10_use_computer", "p10_take_medicine", "p10_learn_english", "p10_have_meeting", "p10_card_ok"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s10_why", "s10_when_arrive", "s10_no_way", "s10_late_sorry", "s10_busy_call_later"]}
     ]
   },
   {
@@ -314,22 +395,32 @@
     "order": 16,
     "contentMd": "modules/module-11.md",
     "wordIds": [
-      "w_gyejeol", "w_bom", "w_yeoreum", "w_gaeul", "w_gyeoul",
-      "w_nal", "w_bi", "w_nun_snow", "w_baram", "w_gureum", "w_haneul",
-      "w_hae", "w_misemeonji", "w_jangma", "w_taepung",
-      "w_san", "w_bada", "w_beotkkot", "w_danpung",
-      "w_hyuga", "w_banghak", "w_yeohaeng", "w_seuki", "w_nunsaram",
-      "w_eeokeon",
-      "w_bulda", "w_geuchida",
-      "w_deopda", "w_chupda", "w_heurida", "w_makda", "w_seuphada",
-      "w_geonjohada",
-      "w_aju", "w_neomu", "w_jinjja", "w_jeongmal", "w_eolmana"
+      "w_yeoreum", "w_gyeoul", "w_deopda", "w_chupda", "w_aju",
+      "w_neomu", "w_bom", "w_gaeul", "w_beotkkot", "w_danpung",
+      "w_san", "w_jeongmal", "w_bi", "w_nun_snow", "w_geuchida",
+      "w_nal", "w_jangma", "w_baram", "w_gureum", "w_haneul",
+      "w_hae", "w_bulda", "w_makda", "w_heurida", "w_seuphada",
+      "w_geonjohada", "w_misemeonji", "w_taepung", "w_jinjja", "w_bada",
+      "w_eeokeon", "w_hyuga", "w_yeohaeng", "w_gyejeol", "w_banghak",
+      "w_seuki", "w_nunsaram", "w_eolmana"
     ],
     "sentenceIds": [
       "s11_summer_hot", "s11_winter_cold", "s11_raining", "s11_snowed",
       "s11_wind_blows", "s11_sky_clear", "s11_dust", "s11_spring_blossoms",
       "s11_fall_mountain", "s11_summer_swim", "s11_winter_ski",
       "s11_snowman", "s11_rain_taxi", "s11_vacation_next_week"
+    ],
+    "lessons": [
+      {"title": "Hot and cold", "wordIds": ["w_yeoreum", "w_gyeoul", "w_deopda", "w_chupda", "w_aju", "w_neomu"], "phraseIds": ["p11_very_hot", "p11_too_cold", "p11_like_summer", "p11_winter_cold"]},
+      {"title": "Spring and fall", "wordIds": ["w_bom", "w_gaeul", "w_beotkkot", "w_danpung", "w_san", "w_jeongmal"], "phraseIds": ["p11_blossoms_pretty", "p11_fall_foliage", "p11_go_mountain", "p11_spring_good"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s11_summer_hot", "s11_winter_cold", "s11_spring_blossoms", "s11_fall_mountain"]},
+      {"title": "Rain and snow", "wordIds": ["w_bi", "w_nun_snow", "w_geuchida", "w_nal", "w_jangma"], "phraseIds": ["p11_rain_comes", "p11_rain_stopped", "p11_snow_stopped", "p11_rainy_season_now", "p11_cold_day"]},
+      {"title": "Wind and sky", "wordIds": ["w_baram", "w_gureum", "w_haneul", "w_hae", "w_bulda", "w_makda"], "phraseIds": ["p11_sky_clear", "p11_many_clouds", "p11_today_wind"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s11_raining", "s11_snowed", "s11_wind_blows", "s11_sky_clear"]},
+      {"title": "Bad weather", "wordIds": ["w_heurida", "w_seuphada", "w_geonjohada", "w_misemeonji", "w_taepung", "w_jinjja"], "phraseIds": ["p11_really_humid", "p11_day_cloudy", "p11_typhoon_comes", "p11_winter_dry", "p11_much_dust"]},
+      {"title": "Summer plans", "wordIds": ["w_bada", "w_eeokeon", "w_hyuga", "w_yeohaeng", "w_gyejeol"], "phraseIds": ["p11_sea_trip", "p11_travel_season", "p11_no_aircon", "p11_vacation_sea"]},
+      {"title": "Winter fun", "wordIds": ["w_banghak", "w_seuki", "w_nunsaram", "w_eolmana"], "phraseIds": ["p11_ski_vacation", "p11_snowman_big", "p11_make_snowman"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s11_dust", "s11_summer_swim", "s11_vacation_next_week", "s11_rain_taxi", "s11_winter_ski", "s11_snowman"]}
     ]
   },
   {
@@ -338,15 +429,14 @@
     "order": 17,
     "contentMd": "modules/module-12.md",
     "wordIds": [
-      "w_gicha", "w_bihaenggi", "w_gonghang", "w_jeongnyujang", "w_pyo",
-      "w_jido", "w_gil", "w_sinae", "w_geuncheo", "w_juso", "w_gisanim",
-      "w_jari", "w_chulgu", "w_ipgu", "w_beon", "w_seoul", "w_busan",
-      "w_jjuk", "w_sinhodeung", "w_yogeum", "w_gyotong", "w_makcha",
-      "w_got_place", "w_jiha",
-      "w_garatada", "w_geonneoda", "w_jinada", "w_seuda_stop", "w_nochida",
-      "w_makhida", "w_geollida", "w_juchahada", "w_josimhada",
-      "w_ppareuda", "w_neurida", "w_pyeonhada", "w_wiheomhada",
-      "w_ppalli"
+      "w_gicha", "w_pyo", "w_seoul", "w_busan", "w_ppareuda",
+      "w_bihaenggi", "w_gonghang", "w_jari", "w_pyeonhada", "w_neurida",
+      "w_jeongnyujang", "w_gisanim", "w_seuda_stop", "w_nochida", "w_makcha",
+      "w_yogeum", "w_gil", "w_gyotong", "w_makhida", "w_geollida",
+      "w_ppalli", "w_wiheomhada", "w_jido", "w_juso", "w_geuncheo",
+      "w_sinae", "w_jjuk", "w_jinada", "w_sinhodeung", "w_geonneoda",
+      "w_juchahada", "w_josimhada", "w_jiha", "w_garatada", "w_chulgu",
+      "w_ipgu", "w_beon", "w_got_place"
     ],
     "sentenceIds": [
       "s12_how_to_station", "s12_how_long", "s12_transfer", "s12_exit_three",
@@ -354,6 +444,18 @@
       "s12_buy_ticket", "s12_out_for_lunch", "s12_missed_bus",
       "s12_cross_light", "s12_airport_meet", "s12_last_train",
       "s12_snow_careful"
+    ],
+    "lessons": [
+      {"title": "Trains", "wordIds": ["w_gicha", "w_pyo", "w_seoul", "w_busan", "w_ppareuda"], "phraseIds": ["p12_train_fast", "p12_train_ticket", "p12_go_busan", "p12_seoul_home"]},
+      {"title": "Flying", "wordIds": ["w_bihaenggi", "w_gonghang", "w_jari", "w_pyeonhada", "w_neurida"], "phraseIds": ["p12_take_plane", "p12_seat_comfy", "p12_go_airport", "p12_bus_slow"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s12_subway_fast", "s12_buy_ticket", "s12_airport_meet", "s12_how_to_station", "s12_out_for_lunch"]},
+      {"title": "Bus and taxi", "wordIds": ["w_jeongnyujang", "w_gisanim", "w_seuda_stop", "w_nochida", "w_makcha", "w_yogeum"], "phraseIds": ["p12_missed_last", "p12_get_off_stop", "p12_fare_pricey", "p12_stop_taxi", "p12_thanks_driver"]},
+      {"title": "Traffic", "wordIds": ["w_gil", "w_gyotong", "w_makhida", "w_geollida", "w_ppalli", "w_wiheomhada"], "phraseIds": ["p12_road_jammed", "p12_takes_time", "p12_go_quickly", "p12_road_dangerous", "p12_transit_easy"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s12_how_long", "s12_traffic_bad", "s12_missed_bus", "s12_pull_over", "s12_last_train"]},
+      {"title": "Finding the way", "wordIds": ["w_jido", "w_juso", "w_geuncheo", "w_sinae", "w_jjuk", "w_jinada"], "phraseIds": ["p12_look_map", "p12_pass_downtown", "p12_go_straight", "p12_its_nearby", "p12_dont_know_address"]},
+      {"title": "Crossing and parking", "wordIds": ["w_sinhodeung", "w_geonneoda", "w_juchahada", "w_josimhada", "w_jiha"], "phraseIds": ["p12_cross_road", "p12_park_underground", "p12_cross_at_light", "p12_careful_road"]},
+      {"title": "Transfers and exits", "wordIds": ["w_garatada", "w_chulgu", "w_ipgu", "w_beon", "w_got_place"], "phraseIds": ["p12_where_transfer", "p12_which_exit", "p12_exit_where", "p12_entrance_there"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s12_exit_three", "s12_transfer", "s12_cross_light", "s12_snow_careful"]}
     ]
   },
   {
@@ -362,17 +464,14 @@
     "order": 18,
     "contentMd": "modules/module-13.md",
     "wordIds": [
-      "w_apateu", "w_geosil", "w_bueok", "w_chimsil",
-      "w_hyeongwan", "w_beranda", "w_byeok", "w_badak",
-      "w_gyedan", "w_ellibeiteo", "w_cheung",
-      "w_sopa", "w_naengjanggo", "w_setakgi", "w_geoul",
-      "w_yeolsoe", "w_sseuregi", "w_ibul", "w_begae",
-      "w_otjang", "w_bul", "w_jim",
-      "w_kyeoda", "w_kkeuda", "w_yeolda", "w_datda",
-      "w_isahada", "w_jeongnihada", "w_beorida", "w_gochida",
-      "w_neopda", "w_jopda", "w_bakda", "w_eodupda",
-      "w_deoreopda", "w_sikkeureopda", "w_joyonghada",
-      "w_sae", "w_iut"
+      "w_apateu", "w_isahada", "w_sae", "w_jim", "w_badak",
+      "w_cheung", "w_gyedan", "w_ellibeiteo", "w_hyeongwan", "w_yeolsoe",
+      "w_yeolda", "w_geosil", "w_bueok", "w_chimsil", "w_beranda",
+      "w_neopda", "w_jopda", "w_bul", "w_kyeoda", "w_kkeuda",
+      "w_bakda", "w_eodupda", "w_iut", "w_sikkeureopda", "w_joyonghada",
+      "w_byeok", "w_datda", "w_naengjanggo", "w_setakgi", "w_gochida",
+      "w_sopa", "w_ibul", "w_begae", "w_otjang", "w_jeongnihada",
+      "w_sseuregi", "w_beorida", "w_deoreopda", "w_geoul"
     ],
     "sentenceIds": [
       "s13_sleep_before", "s13_party_clean", "s13_guests_after",
@@ -380,6 +479,19 @@
       "s13_fifth_floor", "s13_fridge_chicken", "s13_see_house",
       "s13_trash_out", "s13_station_five", "s13_small_clean",
       "s13_noisy_window", "s13_warm_floor"
+    ],
+    "lessons": [
+      {"title": "Moving in", "wordIds": ["w_apateu", "w_isahada", "w_sae", "w_jim", "w_badak"], "phraseIds": ["p13_new_apartment", "p13_move_apartment", "p13_lots_of_stuff", "p13_stuff_on_floor"]},
+      {"title": "Stairs and keys", "wordIds": ["w_cheung", "w_gyedan", "w_ellibeiteo", "w_hyeongwan", "w_yeolsoe", "w_yeolda"], "phraseIds": ["p13_no_elevator", "p13_take_stairs", "p13_open_front_door", "p13_no_key", "p13_which_floor"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s13_move_new", "s13_what_floor", "s13_fifth_floor", "s13_see_house", "s13_party_clean", "s13_class_rest"]},
+      {"title": "Rooms", "wordIds": ["w_geosil", "w_bueok", "w_chimsil", "w_beranda", "w_neopda", "w_jopda"], "phraseIds": ["p13_living_spacious", "p13_kitchen_cramped", "p13_has_balcony", "p13_bedroom_small"]},
+      {"title": "Lights", "wordIds": ["w_bul", "w_kyeoda", "w_kkeuda", "w_bakda", "w_eodupda"], "phraseIds": ["p13_light_on", "p13_light_off", "p13_room_dark", "p13_living_bright"]},
+      {"title": "Neighbors", "wordIds": ["w_iut", "w_sikkeureopda", "w_joyonghada", "w_byeok", "w_datda"], "phraseIds": ["p13_neighbor_noisy", "p13_bedroom_quiet", "p13_close_window", "p13_neighbor_kind"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s13_small_clean", "s13_sleep_before", "s13_warm_floor", "s13_noisy_window"]},
+      {"title": "Appliances", "wordIds": ["w_naengjanggo", "w_setakgi", "w_gochida", "w_sopa"], "phraseIds": ["p13_fix_washer", "p13_fridge_big", "p13_sofa_comfy"]},
+      {"title": "Bedding", "wordIds": ["w_ibul", "w_begae", "w_otjang", "w_jeongnihada"], "phraseIds": ["p13_tidy_blanket", "p13_tidy_wardrobe", "p13_pillow_comfy"]},
+      {"title": "Trash and dirt", "wordIds": ["w_sseuregi", "w_beorida", "w_deoreopda", "w_geoul"], "phraseIds": ["p13_throw_trash", "p13_mirror_dirty", "p13_floor_dirty"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s13_fridge_chicken", "s13_guests_after", "s13_trash_out", "s13_station_five"]}
     ]
   },
   {
@@ -388,16 +500,14 @@
     "order": 19,
     "contentMd": "modules/module-14.md",
     "wordIds": [
-      "w_mom", "w_nun_eye", "w_ko", "w_ip", "w_gwi",
-      "w_mok", "w_eokkae", "w_pal", "w_dari", "w_bal",
-      "w_mureup", "w_heori", "w_pi", "w_kopi", "w_nunmul",
-      "w_gamgi", "w_yeol_fever", "w_gichim", "w_byeong_ill",
-      "w_geongang", "w_seuteureseu", "w_maseukeu", "w_jusa",
-      "w_ganhosa", "w_dambae",
-      "w_apeuda", "w_natda_recover", "w_dachida", "w_nupda", "w_seoda",
-      "w_piuda", "w_geokjeonghada", "w_geonganghada", "w_jukda",
-      "w_mongmareuda",
-      "w_him", "w_puk", "w_ajik"
+      "w_apeuda", "w_mom", "w_mok", "w_nun_eye", "w_gwi",
+      "w_heori", "w_pal", "w_dari", "w_bal", "w_mureup",
+      "w_eokkae", "w_dachida", "w_gamgi", "w_yeol_fever", "w_gichim",
+      "w_natda_recover", "w_ajik", "w_mongmareuda", "w_him", "w_puk",
+      "w_nupda", "w_ko", "w_ip", "w_kopi", "w_pi",
+      "w_maseukeu", "w_ganhosa", "w_jusa", "w_byeong_ill", "w_geongang",
+      "w_geokjeonghada", "w_geonganghada", "w_dambae", "w_piuda", "w_seuteureseu",
+      "w_nunmul", "w_jukda", "w_seoda"
     ],
     "sentenceIds": [
       "s14_dont_worry", "s14_head_throat", "s14_caught_cold",
@@ -405,6 +515,18 @@
       "s14_no_smoking", "s14_lie_down", "s14_dont_late",
       "s14_stress_energy", "s14_get_well", "s14_water_after",
       "s14_eyes_sleep", "s14_body_bad"
+    ],
+    "lessons": [
+      {"title": "Where it hurts", "wordIds": ["w_apeuda", "w_mom", "w_mok", "w_nun_eye", "w_gwi", "w_heori"], "phraseIds": ["p14_throat_hurts", "p14_eyes_hurt", "p14_ear_hurts", "p14_back_hurts"]},
+      {"title": "Arms and legs", "wordIds": ["w_pal", "w_dari", "w_bal", "w_mureup", "w_eokkae", "w_dachida"], "phraseIds": ["p14_hurt_leg", "p14_hurt_foot", "p14_knee_hurts", "p14_shoulder_hurts", "p14_hurt_arm"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s14_head_throat", "s14_eyes_sleep", "s14_body_bad", "s14_brush_teeth", "s14_dont_late", "s14_water_after"]},
+      {"title": "A cold", "wordIds": ["w_gamgi", "w_yeol_fever", "w_gichim", "w_natda_recover"], "phraseIds": ["p14_cold_better", "p14_have_fever", "p14_coughing"]},
+      {"title": "Resting", "wordIds": ["w_ajik", "w_mongmareuda", "w_him", "w_puk", "w_nupda"], "phraseIds": ["p14_still_thirsty", "p14_no_energy", "p14_rest_well", "p14_lie_in_bed"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s14_caught_cold", "s14_medicine_rest", "s14_fever_hospital", "s14_get_well", "s14_lie_down"]},
+      {"title": "Nose and mouth", "wordIds": ["w_ko", "w_ip", "w_kopi", "w_pi", "w_maseukeu"], "phraseIds": ["p14_nose_mouth_hurt", "p14_wear_mask", "p14_wipe_mouth"]},
+      {"title": "Health", "wordIds": ["w_ganhosa", "w_jusa", "w_byeong_ill", "w_geongang", "w_geokjeonghada", "w_geonganghada"], "phraseIds": ["p14_worry_health", "p14_nurse_kind", "p14_shot_hurts", "p14_very_healthy", "p14_illness_better"]},
+      {"title": "Habits", "wordIds": ["w_dambae", "w_piuda", "w_seuteureseu", "w_nunmul", "w_jukda", "w_seoda"], "phraseIds": ["p14_smoke", "p14_much_stress", "p14_cries_easily", "p14_stand_here"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s14_dont_worry", "s14_no_smoking", "s14_stress_energy"]}
     ]
   },
   {
@@ -413,17 +535,14 @@
     "order": 20,
     "contentMd": "modules/module-15.md",
     "wordIds": [
-      "w_chodeunghakgyo", "w_junghakgyo", "w_godeunghakgyo",
-      "w_daehakgyo", "w_daehaksaeng", "w_hangnyeon", "w_hagwon",
-      "w_ban_class",
-      "w_gyosil", "w_gyogwaseo", "w_gongchaek", "w_yeonpil",
-      "w_pen", "w_jongi", "w_jiugae", "w_chilpan",
-      "w_gyosunim",
-      "w_suhak", "w_gwahak", "w_yeoksa", "w_geurim", "w_oegugeo",
-      "w_jeomsu", "w_dap", "w_cheoeum", "w_majimak",
-      "w_gareuchida", "w_oeuda", "w_mureoboda", "w_teullida",
-      "w_matda", "w_ijda", "w_geurida", "w_joreophada",
-      "w_ttokttokhada", "w_bujireonhada", "w_geeureuda", "w_himdeulda"
+      "w_chodeunghakgyo", "w_junghakgyo", "w_godeunghakgyo", "w_daehakgyo", "w_joreophada",
+      "w_hangnyeon", "w_ban_class", "w_gyosil", "w_chilpan", "w_gareuchida",
+      "w_gyosunim", "w_suhak", "w_gwahak", "w_yeoksa", "w_oegugeo",
+      "w_geurim", "w_geurida", "w_gyogwaseo", "w_gongchaek", "w_yeonpil",
+      "w_pen", "w_jiugae", "w_ijda", "w_dap", "w_matda",
+      "w_teullida", "w_mureoboda", "w_jongi", "w_jeomsu", "w_oeuda",
+      "w_cheoeum", "w_majimak", "w_himdeulda", "w_daehaksaeng", "w_hagwon",
+      "w_ttokttokhada", "w_bujireonhada", "w_geeureuda"
     ],
     "sentenceIds": [
       "s15_start_korean", "s15_rain_start", "s15_class_sleep",
@@ -431,6 +550,18 @@
       "s15_teacher_science", "s15_had_question", "s15_wrong_again",
       "s15_test_well", "s15_math_fun", "s15_start_tomorrow",
       "s15_eyes_book", "s15_pencil_write"
+    ],
+    "lessons": [
+      {"title": "Schools", "wordIds": ["w_chodeunghakgyo", "w_junghakgyo", "w_godeunghakgyo", "w_daehakgyo", "w_joreophada"], "phraseIds": ["p15_graduated_uni", "p15_graduated_high", "p15_go_middle", "p15_elementary_near"]},
+      {"title": "In class", "wordIds": ["w_hangnyeon", "w_ban_class", "w_gyosil", "w_chilpan", "w_gareuchida", "w_gyosunim"], "phraseIds": ["p15_third_grade", "p15_professor_teaches", "p15_look_board", "p15_classroom_big", "p15_our_class"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s15_class_sleep", "s15_what_grade", "s15_start_korean", "s15_rain_start", "s15_test_well", "s15_start_tomorrow"]},
+      {"title": "Subjects", "wordIds": ["w_suhak", "w_gwahak", "w_yeoksa", "w_oegugeo", "w_geurim", "w_geurida"], "phraseIds": ["p15_draw_picture", "p15_learn_math", "p15_study_history", "p15_teach_language", "p15_like_science"]},
+      {"title": "School supplies", "wordIds": ["w_gyogwaseo", "w_gongchaek", "w_yeonpil", "w_pen", "w_jiugae", "w_ijda"], "phraseIds": ["p15_forgot_textbook", "p15_no_pencil", "p15_write_pen", "p15_have_eraser", "p15_write_notebook"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s15_dont_forget", "s15_teacher_science", "s15_math_fun", "s15_pencil_write", "s15_eyes_book"]},
+      {"title": "Right or wrong", "wordIds": ["w_dap", "w_matda", "w_teullida", "w_mureoboda", "w_jongi", "w_jeomsu"], "phraseIds": ["p15_answer_right", "p15_got_wrong", "p15_good_score", "p15_ask_teacher", "p15_write_paper"]},
+      {"title": "Memorizing", "wordIds": ["w_oeuda", "w_cheoeum", "w_majimak", "w_himdeulda"], "phraseIds": ["p15_hard_at_first", "p15_memorize_words", "p15_last_exam"]},
+      {"title": "Students", "wordIds": ["w_daehaksaeng", "w_hagwon", "w_ttokttokhada", "w_bujireonhada", "w_geeureuda"], "phraseIds": ["p15_student_diligent", "p15_im_student", "p15_go_academy", "p15_sibling_smart", "p15_im_lazy"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s15_wrong_again", "s15_had_question", "s15_exam_memorize"]}
     ]
   },
   {
@@ -439,17 +570,14 @@
     "order": 21,
     "contentMd": "modules/module-16.md",
     "wordIds": [
-      "w_samusil", "w_hoeuisil", "w_jigeop", "w_jigwon",
-      "w_dongnyo", "w_tim", "w_bujangnim",
-      "w_gyeongchal", "w_gija", "w_byeonhosa",
-      "w_myeongham", "w_seoryu", "w_imeil", "w_wolgeup",
-      "w_chuljang", "w_hoesik", "w_pyeongil", "w_ibeon", "w_dal",
-      "w_igeo", "w_geugeo", "w_jeogeo",
-      "w_danida", "w_chulgeunhada", "w_toegeunhada", "w_yageunhada",
-      "w_bonaeda", "w_butakhada", "w_kkeunnaeda", "w_beolda",
-      "w_sogaehada", "w_boksahada", "w_jigakhada", "w_silsuhada",
-      "w_balpyohada", "w_geumanduda",
-      "w_jungyohada", "w_piryohada"
+      "w_igeo", "w_geugeo", "w_jeogeo", "w_piryohada", "w_chulgeunhada",
+      "w_toegeunhada", "w_danida", "w_pyeongil", "w_jigakhada", "w_samusil",
+      "w_hoeuisil", "w_dongnyo", "w_tim", "w_sogaehada", "w_seoryu",
+      "w_imeil", "w_bonaeda", "w_boksahada", "w_myeongham", "w_kkeunnaeda",
+      "w_jigeop", "w_gyeongchal", "w_gija", "w_byeonhosa", "w_bujangnim",
+      "w_yageunhada", "w_butakhada", "w_hoesik", "w_jigwon", "w_wolgeup",
+      "w_beolda", "w_geumanduda", "w_silsuhada", "w_ibeon", "w_dal",
+      "w_chuljang", "w_jungyohada", "w_balpyohada"
     ],
     "sentenceIds": [
       "s16_try_this", "s16_try_speak", "s16_try_memorize",
@@ -457,6 +585,20 @@
       "s16_meeting_ontime", "s16_email_docs", "s16_sibling_start",
       "s16_mistake_okay", "s16_earn_spend", "s16_no_copy",
       "s16_busy_month", "s16_vacation_next"
+    ],
+    "lessons": [
+      {"title": "This and that", "wordIds": ["w_igeo", "w_geugeo", "w_jeogeo", "w_piryohada"], "phraseIds": ["p16_need_this", "p16_give_that", "p16_what_that"]},
+      {"title": "Commuting", "wordIds": ["w_chulgeunhada", "w_toegeunhada", "w_danida", "w_pyeongil", "w_jigakhada"], "phraseIds": ["p16_weekday_work", "p16_leave_early", "p16_late_today", "p16_attend_school"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s16_try_this", "s16_commute", "s16_leave_six", "s16_try_speak", "s16_try_memorize", "s16_sibling_start"]},
+      {"title": "At the office", "wordIds": ["w_samusil", "w_hoeuisil", "w_dongnyo", "w_tim", "w_sogaehada"], "phraseIds": ["p16_introduce_colleague", "p16_go_meeting_room", "p16_office_spacious", "p16_team_good"]},
+      {"title": "Paperwork", "wordIds": ["w_seoryu", "w_imeil", "w_bonaeda", "w_boksahada", "w_myeongham", "w_kkeunnaeda"], "phraseIds": ["p16_send_email", "p16_copy_docs", "p16_finish_docs", "p16_have_card"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s16_email_docs"]},
+      {"title": "Jobs", "wordIds": ["w_jigeop", "w_gyeongchal", "w_gija", "w_byeonhosa"], "phraseIds": ["p16_job_reporter", "p16_friend_police", "p16_im_lawyer"]},
+      {"title": "The boss", "wordIds": ["w_bujangnim", "w_yageunhada", "w_butakhada", "w_hoesik"], "phraseIds": ["p16_boss_overtime", "p16_ask_boss", "p16_company_dinner"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s16_no_copy", "s16_overtime_tired"]},
+      {"title": "Pay and mistakes", "wordIds": ["w_jigwon", "w_wolgeup", "w_beolda", "w_geumanduda", "w_silsuhada"], "phraseIds": ["p16_staff_mistake", "p16_earn_money", "p16_salary_big", "p16_quit_company"]},
+      {"title": "This month", "wordIds": ["w_ibeon", "w_dal", "w_chuljang", "w_jungyohada", "w_balpyohada"], "phraseIds": ["p16_trip_this_month", "p16_meeting_important", "p16_present_tomorrow"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s16_mistake_okay", "s16_earn_spend", "s16_meeting_ontime", "s16_busy_month", "s16_vacation_next"]}
     ]
   },
   {
@@ -465,15 +607,14 @@
     "order": 22,
     "contentMd": "modules/module-17.md",
     "wordIds": [
-      "w_chwimi", "w_chukgu", "w_yagu", "w_nonggu", "w_teniseu",
-      "w_suyeong", "w_deungsan", "w_noraebang", "w_chum", "w_sajin",
-      "w_gyeonggi", "w_seonsu", "w_gong", "w_piano", "w_gita",
-      "w_dokseo", "w_manhwa", "w_deurama", "w_nakksi",
-      "w_chida", "w_chuda", "w_jjikda", "w_igida", "w_jida_lose",
-      "w_eungwonhada", "w_dallida", "w_sanchaekhada",
-      "w_yeohaenghada", "w_moeuda", "w_jeulgida",
-      "w_jalhada", "w_mothada", "w_yumyeonghada",
-      "w_ingi", "w_maeju", "w_mani", "w_byeollo", "w_je"
+      "w_chwimi", "w_sajin", "w_jjikda", "w_je", "w_dokseo",
+      "w_chukgu", "w_yagu", "w_nonggu", "w_gyeonggi", "w_eungwonhada",
+      "w_piano", "w_gita", "w_chida", "w_noraebang", "w_chum",
+      "w_chuda", "w_igida", "w_jida_lose", "w_seonsu", "w_teniseu",
+      "w_gong", "w_jalhada", "w_deungsan", "w_suyeong", "w_nakksi",
+      "w_dallida", "w_sanchaekhada", "w_maeju", "w_manhwa", "w_deurama",
+      "w_moeuda", "w_jeulgida", "w_ingi", "w_yumyeonghada", "w_yeohaenghada",
+      "w_mothada", "w_mani", "w_byeollo"
     ],
     "sentenceIds": [
       "s17_hobby_what", "s17_like_cooking", "s17_photo_hobby",
@@ -481,6 +622,18 @@
       "s17_hoesik_norae", "s17_try_guitar", "s17_piano_sing",
       "s17_cheer_korea", "s17_photos_mountain", "s17_not_really",
       "s17_walk_park", "s17_drama_popular"
+    ],
+    "lessons": [
+      {"title": "Hobbies", "wordIds": ["w_chwimi", "w_sajin", "w_jjikda", "w_je", "w_dokseo"], "phraseIds": ["p17_take_photo", "p17_my_hobby", "p17_hobby_reading"]},
+      {"title": "Ball games", "wordIds": ["w_chukgu", "w_yagu", "w_nonggu", "w_gyeonggi", "w_eungwonhada"], "phraseIds": ["p17_cheer_baseball", "p17_play_basketball", "p17_watch_soccer", "p17_game_fun"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s17_hobby_what", "s17_photo_hobby", "s17_weekend_soccer", "s17_cheer_korea", "s17_like_cooking", "s17_learn_swim"]},
+      {"title": "Music and dance", "wordIds": ["w_piano", "w_gita", "w_chida", "w_noraebang", "w_chum", "w_chuda"], "phraseIds": ["p17_play_piano", "p17_play_guitar", "p17_dance", "p17_go_karaoke"]},
+      {"title": "Winning and losing", "wordIds": ["w_igida", "w_jida_lose", "w_seonsu", "w_teniseu", "w_gong", "w_jalhada"], "phraseIds": ["p17_good_tennis", "p17_player_won", "p17_hit_ball", "p17_lost_game"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s17_try_guitar", "s17_lost_won", "s17_hoesik_norae"]},
+      {"title": "Outdoors", "wordIds": ["w_deungsan", "w_suyeong", "w_nakksi", "w_dallida", "w_sanchaekhada", "w_maeju"], "phraseIds": ["p17_walk_weekly", "p17_like_hiking", "p17_go_fishing", "p17_run_park", "p17_learn_swimming"]},
+      {"title": "Fans and collectors", "wordIds": ["w_manhwa", "w_deurama", "w_moeuda", "w_jeulgida", "w_ingi", "w_yumyeonghada"], "phraseIds": ["p17_collect_comics", "p17_drama_famous", "p17_very_popular", "p17_enjoy_music"]},
+      {"title": "Good and bad at", "wordIds": ["w_yeohaenghada", "w_mothada", "w_mani", "w_byeollo"], "phraseIds": ["p17_travel_lots", "p17_bad_singing", "p17_not_really_like"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s17_piano_sing", "s17_photos_mountain", "s17_not_really", "s17_walk_park", "s17_drama_popular"]}
     ]
   },
   {
@@ -489,16 +642,14 @@
     "order": 23,
     "contentMd": "modules/module-18.md",
     "wordIds": [
-      "w_jeotgarak", "w_sutgarak", "w_sujeo", "w_geureut",
-      "w_jeopsi", "w_keop",
-      "w_jjigae", "w_doenjang", "w_gochujang", "w_mandu",
-      "w_guksu", "w_tteok", "w_tteokbokki", "w_samgyeopsal",
-      "w_dwaejigogi", "w_sogogi", "w_hoe", "w_gim", "w_dubu", "w_yachae",
-      "w_yeyakhada", "w_chucheonhada", "w_baedal", "w_eumnyosu",
-      "w_dijeoteu", "w_matjip", "w_mat",
-      "w_singgeopda", "w_tteugeopda", "w_chagapda",
-      "w_gupda", "w_bokda", "w_kkeurida", "w_bibida",
-      "w_anju", "w_geonbae", "w_hansik", "w_oesikhada"
+      "w_sujeo", "w_jeotgarak", "w_sutgarak", "w_jeopsi", "w_geureut",
+      "w_tteugeopda", "w_keop", "w_eumnyosu", "w_chagapda", "w_geonbae",
+      "w_anju", "w_jjigae", "w_doenjang", "w_gochujang", "w_dubu",
+      "w_kkeurida", "w_tteok", "w_tteokbokki", "w_mandu", "w_guksu",
+      "w_gim", "w_bokda", "w_samgyeopsal", "w_dwaejigogi", "w_sogogi",
+      "w_gupda", "w_yachae", "w_mat", "w_singgeopda", "w_hoe",
+      "w_bibida", "w_dijeoteu", "w_yeyakhada", "w_chucheonhada", "w_baedal",
+      "w_matjip", "w_hansik", "w_oesikhada"
     ],
     "sentenceIds": [
       "s18_formula_before", "s18_formula_after", "s18_recommend",
@@ -506,6 +657,18 @@
       "s18_ramyeon_hungry", "s18_tteok_spicy", "s18_bowl_hot",
       "s18_hansik_banchan", "s18_matjip", "s18_eat_out",
       "s18_cheers", "s18_solo_okay"
+    ],
+    "lessons": [
+      {"title": "At the table", "wordIds": ["w_sujeo", "w_jeotgarak", "w_sutgarak", "w_jeopsi", "w_geureut", "w_tteugeopda"], "phraseIds": ["p18_bowl_hot", "p18_chopsticks_please", "p18_no_spoon", "p18_plate_hot"]},
+      {"title": "Drinks", "wordIds": ["w_keop", "w_eumnyosu", "w_chagapda", "w_geonbae", "w_anju"], "phraseIds": ["p18_drink_cold", "p18_one_cup", "p18_order_anju", "p18_beer_cold"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s18_formula_before", "s18_formula_after", "s18_bowl_hot", "s18_cheers", "s18_solo_okay", "s18_chicken_match"]},
+      {"title": "Stew", "wordIds": ["w_jjigae", "w_doenjang", "w_gochujang", "w_dubu", "w_kkeurida"], "phraseIds": ["p18_boil_stew", "p18_doenjang_stew", "p18_gochujang_spicy", "p18_like_tofu"]},
+      {"title": "Street food", "wordIds": ["w_tteok", "w_tteokbokki", "w_mandu", "w_guksu", "w_gim", "w_bokda"], "phraseIds": ["p18_stirfry_tteok", "p18_eat_mandu", "p18_noodles_good", "p18_tteokbokki_spicy"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s18_ramyeon_hungry", "s18_tteok_spicy"]},
+      {"title": "Barbecue", "wordIds": ["w_samgyeopsal", "w_dwaejigogi", "w_sogogi", "w_gupda", "w_yachae"], "phraseIds": ["p18_grill_samgyeopsal", "p18_beef_pricey", "p18_like_pork", "p18_eat_veg"]},
+      {"title": "Tastes", "wordIds": ["w_mat", "w_singgeopda", "w_hoe", "w_bibida", "w_dijeoteu"], "phraseIds": ["p18_bland", "p18_mix_rice", "p18_dessert_sweet", "p18_like_hoe"]},
+      {"title": "Eating out", "wordIds": ["w_yeyakhada", "w_chucheonhada", "w_baedal", "w_matjip", "w_hansik", "w_oesikhada"], "phraseIds": ["p18_book_restaurant", "p18_recommend_matjip", "p18_order_delivery", "p18_like_hansik"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s18_grill_family", "s18_bibim_important", "s18_recommend", "s18_hansik_banchan", "s18_matjip", "s18_eat_out"]}
     ]
   },
   {
@@ -514,22 +677,36 @@
     "order": 24,
     "contentMd": "modules/module-19.md",
     "wordIds": [
-      "w_na", "w_gomawoyo", "w_annyeong", "w_eomma", "w_appa",
-      "w_mianhaeyo", "w_neo", "w_nae", "w_ne_your", "w_banmal",
-      "w_jondaenmal", "w_anida", "w_byeolmyeong", "w_choego", "w_seonggyeok",
-      "w_nongdam", "w_geojinmal", "w_bimil", "w_pati", "w_keikeu",
-      "w_oraenman", "w_ujeong", "w_maeum", "w_sori", "w_moksori",
-      "w_chueok", "w_donggap", "w_nolda", "w_sagwida", "w_heeojida",
-      "w_ssauda", "w_hwanada", "w_utgida", "w_chukhahada", "w_chodaehada",
-      "w_yeollakhada", "w_chinhada", "w_bureuda", "w_insahada", "w_gieokhada",
-      "w_mitda", "w_deiteu", "w_keopeul", "w_sollo"
+      "w_annyeong", "w_gomawoyo", "w_mianhaeyo", "w_oraenman", "w_insahada",
+      "w_na", "w_neo", "w_nae", "w_ne_your", "w_anida",
+      "w_banmal", "w_jondaenmal", "w_byeolmyeong", "w_bureuda", "w_eomma",
+      "w_appa", "w_nolda", "w_chinhada", "w_donggap", "w_ujeong",
+      "w_choego", "w_seonggyeok", "w_pati", "w_keikeu", "w_chukhahada",
+      "w_chodaehada", "w_bimil", "w_nongdam", "w_geojinmal", "w_utgida",
+      "w_ssauda", "w_hwanada", "w_mitda", "w_sagwida", "w_heeojida",
+      "w_deiteu", "w_keopeul", "w_sollo", "w_yeollakhada", "w_gieokhada",
+      "w_chueok", "w_maeum", "w_sori", "w_moksori"
     ],
     "sentenceIds": [
       "s19_hi_longtime", "s19_whatcha_doing", "s19_tteok_let's",
       "s19_party_come", "s19_happy_birthday", "s19_sorry_mad",
       "s19_no_fine", "s19_best", "s19_joke_laugh",
       "s19_dont_lie", "s19_weekend_play", "s19_secret",
-      "s19_matjip_really", "s19_eat_out_casual"
+      "s19_matjip_really", "s19_eat_out_casual",
+      "s4_banmal_go"
+    ],
+    "lessons": [
+      {"title": "Hi and thanks", "wordIds": ["w_annyeong", "w_gomawoyo", "w_mianhaeyo", "w_oraenman", "w_insahada"], "phraseIds": ["p19_greet_longtime", "p19_really_thanks", "p19_really_sorry", "p19_greet_friend"]},
+      {"title": "Me and you", "wordIds": ["w_na", "w_neo", "w_nae", "w_ne_your", "w_anida"], "phraseIds": ["p19_not_my_friend", "p19_my_friend", "p19_your_name", "p19_me_student"]},
+      {"title": "Ways of speaking", "wordIds": ["w_banmal", "w_jondaenmal", "w_byeolmyeong", "w_bureuda", "w_eomma", "w_appa"], "phraseIds": ["p19_speak_banmal", "p19_use_jondaenmal", "p19_call_nickname", "p19_mom_calls", "p19_dad_cooks"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s19_hi_longtime", "s19_whatcha_doing", "s19_no_fine", "s19_tteok_let's", "s19_eat_out_casual", "s19_matjip_really"]},
+      {"title": "Hanging out", "wordIds": ["w_nolda", "w_chinhada", "w_donggap", "w_ujeong", "w_choego", "w_seonggyeok"], "phraseIds": ["p19_friendship_best", "p19_hang_out", "p19_same_age_friend", "p19_we_close", "p19_nice_personality"]},
+      {"title": "Party", "wordIds": ["w_pati", "w_keikeu", "w_chukhahada", "w_chodaehada", "w_bimil"], "phraseIds": ["p19_invite_party", "p19_secret_party", "p19_happy_bday", "p19_buy_cake"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s19_party_come", "s19_happy_birthday", "s19_best", "s19_weekend_play", "s19_secret"]},
+      {"title": "Jokes and fights", "wordIds": ["w_nongdam", "w_geojinmal", "w_utgida", "w_ssauda", "w_hwanada", "w_mitda"], "phraseIds": ["p19_joke_funny", "p19_believe_lie", "p19_fight_friend", "p19_really_angry"]},
+      {"title": "Dating", "wordIds": ["w_sagwida", "w_heeojida", "w_deiteu", "w_keopeul", "w_sollo"], "phraseIds": ["p19_couple_broke_up", "p19_go_on_date", "p19_we_couple", "p19_im_single", "p19_date_friend"]},
+      {"title": "Keeping in touch", "wordIds": ["w_yeollakhada", "w_gieokhada", "w_chueok", "w_maeum", "w_sori", "w_moksori"], "phraseIds": ["p19_remember_voice", "p19_contact_often", "p19_many_memories", "p19_loud_sound", "p19_kind_heart"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s19_sorry_mad", "s19_joke_laugh", "s19_dont_lie", "s4_banmal_go"]}
     ]
   },
   {
@@ -538,17 +715,14 @@
     "order": 25,
     "contentMd": "modules/module-20.md",
     "wordIds": [
-      "w_jeonhwa", "w_munja", "w_inteonet", "w_waipai", "w_aep",
-      "w_baeteori", "w_hwamyeon", "w_beonho", "w_yeongsang",
-      "w_selka", "w_kamera", "w_noteubuk", "w_dapjang",
-      "w_tonghwa", "w_yeongsangtonghwa", "w_bimilbeonho",
-      "w_mesiji", "w_seumateupon", "w_saiteu", "w_daetgeul",
-      "w_imotikon", "w_allam", "w_jindong", "w_sosik", "w_muryo",
-      "w_yeoboseyo",
-      "w_chungjeonhada", "w_nureuda", "w_geomsaekhada",
-      "w_ollida", "w_jiuda", "w_jeojanghada", "w_ireobeorida",
-      "w_kkeunta", "w_hwaginhada", "w_geolda",
-      "w_eseueneseu", "w_joayo_like"
+      "w_jeonhwa", "w_yeoboseyo", "w_tonghwa", "w_beonho", "w_geolda",
+      "w_kkeunta", "w_munja", "w_mesiji", "w_dapjang", "w_imotikon",
+      "w_hwaginhada", "w_seumateupon", "w_baeteori", "w_chungjeonhada", "w_jindong",
+      "w_allam", "w_inteonet", "w_waipai", "w_saiteu", "w_geomsaekhada",
+      "w_muryo", "w_aep", "w_bimilbeonho", "w_nureuda", "w_jeojanghada",
+      "w_jiuda", "w_hwamyeon", "w_ireobeorida", "w_kamera", "w_selka",
+      "w_yeongsang", "w_yeongsangtonghwa", "w_noteubuk", "w_eseueneseu", "w_daetgeul",
+      "w_joayo_like", "w_sosik", "w_ollida"
     ],
     "sentenceIds": [
       "s20_hello_who", "s20_if_time", "s20_if_unknown",
@@ -556,6 +730,18 @@
       "s20_your_number", "s20_text_reply", "s20_selfie_post",
       "s20_if_contact", "s20_forgot_password", "s20_free_wifi",
       "s20_alarm_again", "s20_dont_press"
+    ],
+    "lessons": [
+      {"title": "On the phone", "wordIds": ["w_jeonhwa", "w_yeoboseyo", "w_tonghwa", "w_beonho", "w_geolda", "w_kkeunta"], "phraseIds": ["p20_make_call", "p20_hang_up", "p20_number_right", "p20_long_call"]},
+      {"title": "Texting", "wordIds": ["w_munja", "w_mesiji", "w_dapjang", "w_imotikon", "w_hwaginhada"], "phraseIds": ["p20_check_text", "p20_check_message", "p20_send_reply", "p20_send_emoticon"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s20_hello_who", "s20_if_time", "s20_if_rain", "s20_your_number", "s20_text_reply", "s20_if_contact"]},
+      {"title": "Battery and alarms", "wordIds": ["w_seumateupon", "w_baeteori", "w_chungjeonhada", "w_jindong", "w_allam"], "phraseIds": ["p20_charge_battery", "p20_charge_phone", "p20_set_alarm", "p20_vibrate"]},
+      {"title": "Online", "wordIds": ["w_inteonet", "w_waipai", "w_saiteu", "w_geomsaekhada", "w_muryo", "w_aep"], "phraseIds": ["p20_search_online", "p20_wifi_free", "p20_app_free", "p20_find_site"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s20_if_unknown", "s20_battery_dead", "s20_free_wifi", "s20_alarm_again"]},
+      {"title": "Passwords", "wordIds": ["w_bimilbeonho", "w_nureuda", "w_jeojanghada", "w_jiuda", "w_hwamyeon", "w_ireobeorida"], "phraseIds": ["p20_save_password", "p20_press_screen", "p20_delete_photo", "p20_lost_card"]},
+      {"title": "Photos and video", "wordIds": ["w_kamera", "w_selka", "w_yeongsang", "w_yeongsangtonghwa", "w_noteubuk"], "phraseIds": ["p20_selfie_camera", "p20_watch_video", "p20_video_call", "p20_laptop_pricey"]},
+      {"title": "Social media", "wordIds": ["w_eseueneseu", "w_daetgeul", "w_joayo_like", "w_sosik", "w_ollida"], "phraseIds": ["p20_post_sns", "p20_post_comment", "p20_get_likes", "p20_good_news"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s20_dont_press", "s20_forgot_password", "s20_lost_phone", "s20_selfie_post"]}
     ]
   },
   {
@@ -564,17 +750,14 @@
     "order": 26,
     "contentMd": "modules/module-21.md",
     "wordIds": [
-      "w_baji", "w_cheongbaji", "w_chima", "w_tisyeocheu",
-      "w_syeocheu", "w_koteu", "w_seuweteo", "w_wonpiseu",
-      "w_jamot", "w_gyobok", "w_suyeongbok", "w_hanbok",
-      "w_undonghwa", "w_gudu", "w_yangmal", "w_angyeong",
-      "w_mokgeori", "w_gwigeori", "w_banji", "w_jigap",
-      "w_janggap", "w_mokdori", "w_jumeoni",
-      "w_saekkkal", "w_yuhaeng", "w_seutail", "w_gagyeok",
-      "w_nektai",
-      "w_sinda", "w_kkida", "w_beotda", "w_garaipda",
-      "w_eoullida", "w_kkakda",
-      "w_meositda", "w_eorida", "w_gabyeopda", "w_mugeopda"
+      "w_baji", "w_cheongbaji", "w_chima", "w_tisyeocheu", "w_syeocheu",
+      "w_beotda", "w_koteu", "w_seuweteo", "w_mokdori", "w_janggap",
+      "w_kkida", "w_mugeopda", "w_wonpiseu", "w_jamot", "w_gyobok",
+      "w_suyeongbok", "w_hanbok", "w_garaipda", "w_undonghwa", "w_gudu",
+      "w_yangmal", "w_sinda", "w_gabyeopda", "w_angyeong", "w_mokgeori",
+      "w_gwigeori", "w_banji", "w_nektai", "w_meositda", "w_jigap",
+      "w_jumeoni", "w_gagyeok", "w_kkakda", "w_saekkkal", "w_yuhaeng",
+      "w_seutail", "w_eoullida", "w_eorida"
     ],
     "sentenceIds": [
       "s21_look_cool", "s21_look_tired", "s21_look_young",
@@ -582,6 +765,18 @@
       "s21_change_home", "s21_suits_you", "s21_discount",
       "s21_if_expensive", "s21_hanbok_pretty", "s21_wrong_size",
       "s21_uniform", "s21_online_cheap"
+    ],
+    "lessons": [
+      {"title": "Tops and bottoms", "wordIds": ["w_baji", "w_cheongbaji", "w_chima", "w_tisyeocheu", "w_syeocheu", "w_beotda"], "phraseIds": ["p21_take_off_jeans", "p21_wear_pants", "p21_skirt_pretty", "p21_shirt_small", "p21_buy_tshirt"]},
+      {"title": "Warm clothes", "wordIds": ["w_koteu", "w_seuweteo", "w_mokdori", "w_janggap", "w_kkida", "w_mugeopda"], "phraseIds": ["p21_wear_gloves", "p21_coat_heavy", "p21_sweater_warm", "p21_buy_scarf"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s21_try_on", "s21_look_tired", "s21_winter_coat", "s21_jeans_comfy", "s21_if_expensive", "s21_wrong_size", "s21_online_cheap"]},
+      {"title": "Clothes for the occasion", "wordIds": ["w_wonpiseu", "w_jamot", "w_gyobok", "w_suyeongbok", "w_hanbok", "w_garaipda"], "phraseIds": ["p21_change_pajamas", "p21_wear_hanbok", "p21_uniform_comfy", "p21_buy_swimsuit", "p21_dress_pretty"]},
+      {"title": "Shoes and socks", "wordIds": ["w_undonghwa", "w_gudu", "w_yangmal", "w_sinda", "w_gabyeopda"], "phraseIds": ["p21_wear_sneakers", "p21_sneakers_light", "p21_wear_socks", "p21_shoes_pricey"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s21_change_home", "s21_hanbok_pretty", "s21_uniform"]},
+      {"title": "Accessories", "wordIds": ["w_angyeong", "w_mokgeori", "w_gwigeori", "w_banji", "w_nektai", "w_meositda"], "phraseIds": ["p21_glasses_cool", "p21_tie_cool", "p21_earrings_pretty", "p21_buy_ring", "p21_necklace_gift"]},
+      {"title": "The price", "wordIds": ["w_jigap", "w_jumeoni", "w_gagyeok", "w_kkakda"], "phraseIds": ["p21_cut_price", "p21_wallet_pocket", "p21_no_wallet", "p21_price_cheap"]},
+      {"title": "Style", "wordIds": ["w_saekkkal", "w_yuhaeng", "w_seutail", "w_eoullida", "w_eorida"], "phraseIds": ["p21_color_suits", "p21_style_suits", "p21_trend_fast", "p21_sibling_young"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s21_look_cool", "s21_look_young", "s21_suits_you", "s21_discount"]}
     ]
   },
   {
@@ -590,16 +785,14 @@
     "order": 27,
     "contentMd": "modules/module-22.md",
     "wordIds": [
-      "w_dosi", "w_sigol", "w_dongne", "w_geonmul", "w_gang",
-      "w_hangang", "w_golmok", "w_noriteo", "w_maeul",
-      "w_namu", "w_pul", "w_ttang", "w_seom", "w_jejudo",
-      "w_hosu", "w_sup", "w_dol", "w_sae_bird", "w_byeol",
-      "w_gonggi", "w_jayeon", "w_gyeongchi", "w_dongmul",
-      "w_gangaji", "w_goyangi", "w_mulgogi", "w_mujigae",
-      "w_sesang", "w_beolle", "w_sopung", "w_yagyeong",
-      "w_gipda", "w_areumdapda", "w_bokjaphada",
-      "w_gugyeonghada", "w_oreuda", "w_pida",
-      "w_jeil"
+      "w_dosi", "w_dongne", "w_geonmul", "w_golmok", "w_bokjaphada",
+      "w_jeil", "w_sigol", "w_maeul", "w_gonggi", "w_ttang",
+      "w_pul", "w_gang", "w_hangang", "w_hosu", "w_seom",
+      "w_jejudo", "w_gipda", "w_sup", "w_namu", "w_sae_bird",
+      "w_beolle", "w_dol", "w_oreuda", "w_byeol", "w_mujigae",
+      "w_pida", "w_areumdapda", "w_gyeongchi", "w_dongmul", "w_gangaji",
+      "w_goyangi", "w_mulgogi", "w_jayeon", "w_sopung", "w_noriteo",
+      "w_yagyeong", "w_gugyeonghada", "w_sesang"
     ],
     "sentenceIds": [
       "s22_seoul_bigger", "s22_subway_faster", "s22_jeju_beautiful",
@@ -607,6 +800,18 @@
       "s22_cat_quieter", "s22_flowers_bloom", "s22_country_air",
       "s22_autumn_sky", "s22_climb_sneakers", "s22_our_neighborhood",
       "s22_moms_cooking", "s22_rainbow"
+    ],
+    "lessons": [
+      {"title": "The city", "wordIds": ["w_dosi", "w_dongne", "w_geonmul", "w_golmok", "w_bokjaphada", "w_jeil"], "phraseIds": ["p22_city_crowded", "p22_neighborhood_best", "p22_building_tall", "p22_alley_narrow"]},
+      {"title": "The countryside", "wordIds": ["w_sigol", "w_maeul", "w_gonggi", "w_ttang", "w_pul"], "phraseIds": ["p22_country_air", "p22_village_quiet", "p22_lots_grass", "p22_land_wide"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s22_seoul_bigger", "s22_subway_faster", "s22_winter_clothes", "s22_our_neighborhood", "s22_country_air"]},
+      {"title": "Rivers and islands", "wordIds": ["w_gang", "w_hangang", "w_hosu", "w_seom", "w_jejudo", "w_gipda"], "phraseIds": ["p22_jeju_island", "p22_river_deep", "p22_lake_deep", "p22_go_hangang"]},
+      {"title": "In the forest", "wordIds": ["w_sup", "w_namu", "w_sae_bird", "w_beolle", "w_dol", "w_oreuda"], "phraseIds": ["p22_forest_trees", "p22_climb_mountain", "p22_many_birds", "p22_hate_bugs", "p22_big_stone"]},
+      {"title": "Flowers and stars", "wordIds": ["w_byeol", "w_mujigae", "w_pida", "w_areumdapda", "w_gyeongchi"], "phraseIds": ["p22_view_beautiful", "p22_flowers_bloom", "p22_many_stars", "p22_see_rainbow"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s22_jeju_beautiful", "s22_hangang_chicken", "s22_flowers_bloom", "s22_autumn_sky", "s22_climb_sneakers", "s22_rainbow"]},
+      {"title": "Animals", "wordIds": ["w_dongmul", "w_gangaji", "w_goyangi", "w_mulgogi", "w_jayeon"], "phraseIds": ["p22_cat_animal", "p22_like_puppy", "p22_fish_small", "p22_like_nature"]},
+      {"title": "Going out", "wordIds": ["w_sopung", "w_noriteo", "w_yagyeong", "w_gugyeonghada", "w_sesang"], "phraseIds": ["p22_see_night_view", "p22_go_picnic", "p22_play_playground", "p22_world_wide"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s22_cat_quieter", "s22_night_view", "s22_moms_cooking"]}
     ]
   },
   {
@@ -615,17 +820,13 @@
     "order": 28,
     "contentMd": "modules/module-23.md",
     "wordIds": [
-      "w_yeogwon", "w_bija", "w_gwangwang", "w_gwangwanggaek",
-      "w_gwangwangji", "w_oeguk", "w_oegugin", "w_ginyeompum",
-      "w_nara",
-      "w_hotel", "w_bangmulgwan", "w_misulgwan", "w_gung",
-      "w_badatga", "w_oncheon", "w_annaeso", "w_gwangjang",
-      "w_seong",
-      "w_jjok", "w_geonneopyeon", "w_ttokbaro", "w_sageori",
-      "w_hoengdanbodo", "w_ganpan",
-      "w_iljeong", "w_yuryo", "w_segye", "w_jayu", "w_danche",
-      "w_tteonada", "w_doraoda", "w_doragada", "w_hwanjeonhada",
-      "w_jinaeda", "w_mukda",
+      "w_yeogwon", "w_bija", "w_oeguk", "w_oegugin", "w_nara",
+      "w_tteonada", "w_hotel", "w_hwanjeonhada", "w_mukda", "w_yuryo",
+      "w_danche", "w_gwangwang", "w_gwangwanggaek", "w_gwangwangji", "w_ginyeompum",
+      "w_gung", "w_badatga", "w_oncheon", "w_seong", "w_bangmulgwan",
+      "w_jinaeda", "w_annaeso", "w_jjok", "w_geonneopyeon", "w_ttokbaro",
+      "w_sageori", "w_hoengdanbodo", "w_misulgwan", "w_gwangjang", "w_ganpan",
+      "w_iljeong", "w_doragada", "w_segye", "w_jayu", "w_doraoda",
       "w_beolsseo", "w_geoui"
     ],
     "sentenceIds": [
@@ -634,6 +835,18 @@
       "s23_heavy_luggage", "s23_busan_beach", "s23_palace_tour",
       "s23_souvenir_market", "s23_lost", "s23_plane_pricier",
       "s23_home_best", "s23_almost_there"
+    ],
+    "lessons": [
+      {"title": "Going abroad", "wordIds": ["w_yeogwon", "w_bija", "w_oeguk", "w_oegugin", "w_nara", "w_tteonada"], "phraseIds": ["p23_leave_abroad", "p23_no_passport", "p23_get_visa", "p23_im_foreigner", "p23_country_wide"]},
+      {"title": "Staying", "wordIds": ["w_hotel", "w_hwanjeonhada", "w_mukda", "w_yuryo", "w_danche"], "phraseIds": ["p23_stay_hotel", "p23_exchange_money", "p23_wifi_paid", "p23_group_trip"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s23_passport", "s23_airport_early", "s23_heavy_luggage", "s23_plane_pricier", "s23_just_subway", "s23_is_it_far", "s23_turn_left", "s23_lost"]},
+      {"title": "Sightseeing", "wordIds": ["w_gwangwang", "w_gwangwanggaek", "w_gwangwangji", "w_ginyeompum", "w_gung"], "phraseIds": ["p23_palace_attraction", "p23_see_palace", "p23_many_tourists", "p23_buy_souvenir", "p23_tourism_famous"]},
+      {"title": "Places to go", "wordIds": ["w_badatga", "w_oncheon", "w_seong", "w_bangmulgwan", "w_jinaeda"], "phraseIds": ["p23_beach_stay", "p23_hot_spring_good", "p23_museum_free", "p23_see_castle"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s23_where_museum", "s23_busan_beach", "s23_palace_tour", "s23_souvenir_market"]},
+      {"title": "Asking the way", "wordIds": ["w_annaeso", "w_jjok", "w_geonneopyeon", "w_ttokbaro", "w_sageori", "w_hoengdanbodo"], "phraseIds": ["p23_info_across", "p23_go_straight", "p23_cross_crosswalk", "p23_this_way", "p23_intersection_near"]},
+      {"title": "In the city", "wordIds": ["w_misulgwan", "w_gwangjang", "w_ganpan", "w_iljeong", "w_doragada"], "phraseIds": ["p23_square_museum", "p23_busy_schedule", "p23_big_sign", "p23_back_to_hotel"]},
+      {"title": "Coming home", "wordIds": ["w_segye", "w_jayu", "w_doraoda", "w_beolsseo", "w_geoui"], "phraseIds": ["p23_already_back", "p23_world_trip", "p23_free_travel", "p23_almost_no_money"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s23_home_best", "s23_almost_there"]}
     ]
   },
   {
@@ -642,17 +855,14 @@
     "order": 29,
     "contentMd": "modules/module-24.md",
     "wordIds": [
-      "w_uigyeon", "w_iyu", "w_sasil", "w_nyuseu", "w_somun",
-      "w_iyagi", "w_daehwa", "w_gwansim", "w_jinsim", "w_ohae",
-      "w_bandae", "w_yennal", "w_eoreun",
-      "w_eotteon", "w_ireon", "w_geureon", "w_jeoreon",
-      "w_gatda_same", "w_ttokgatda", "w_dareuda", "w_biseuthada",
-      "w_eotteota", "w_gunggeumhada", "w_chakhada", "w_isanghada",
-      "w_teukbyeolhada", "w_museopda", "w_daedanhada", "w_bureopda",
-      "w_jeomda", "w_soljikhada",
-      "w_seolmyeonghada",
-      "w_geunyang", "w_ama", "w_mullon", "w_hoksi", "w_seoro",
-      "w_geulsseyo"
+      "w_uigyeon", "w_iyu", "w_seolmyeonghada", "w_soljikhada", "w_mullon",
+      "w_gatda_same", "w_ttokgatda", "w_dareuda", "w_biseuthada", "w_seoro",
+      "w_iyagi", "w_nyuseu", "w_somun", "w_daehwa", "w_sasil",
+      "w_isanghada", "w_eotteon", "w_ireon", "w_geureon", "w_jeoreon",
+      "w_eotteota", "w_eoreun", "w_chakhada", "w_jeomda", "w_daedanhada",
+      "w_bureopda", "w_gunggeumhada", "w_museopda", "w_teukbyeolhada", "w_jinsim",
+      "w_gwansim", "w_ohae", "w_bandae", "w_yennal", "w_geunyang",
+      "w_ama", "w_hoksi", "w_geulsseyo"
     ],
     "sentenceIds": [
       "s24_good_idea", "s24_cafe_often", "s24_favorite_song",
@@ -660,6 +870,18 @@
       "s24_just_ask", "s24_dont_believe", "s24_exactly_same",
       "s24_actually_different", "s24_what_music", "s24_curious",
       "s24_movie_how", "s24_why_just"
+    ],
+    "lessons": [
+      {"title": "Opinions", "wordIds": ["w_uigyeon", "w_iyu", "w_seolmyeonghada", "w_soljikhada", "w_mullon"], "phraseIds": ["p24_explain_reason", "p24_say_opinion", "p24_of_course_good", "p24_friend_honest"]},
+      {"title": "Same or different", "wordIds": ["w_gatda_same", "w_ttokgatda", "w_dareuda", "w_biseuthada", "w_seoro"], "phraseIds": ["p24_similar_each_other", "p24_same_name", "p24_same_clothes", "p24_different_opinion"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s24_good_idea", "s24_cafe_often", "s24_favorite_song", "s24_souvenir_bought", "s24_just_ask", "s24_tourist_places", "s24_exactly_same"]},
+      {"title": "Stories and news", "wordIds": ["w_iyagi", "w_nyuseu", "w_somun", "w_daehwa", "w_sasil", "w_isanghada"], "phraseIds": ["p24_rumor_strange", "p24_watch_news", "p24_tell_story", "p24_fun_talk", "p24_thats_fact"]},
+      {"title": "What kind?", "wordIds": ["w_eotteon", "w_ireon", "w_geureon", "w_jeoreon", "w_eotteota"], "phraseIds": ["p24_weather_like_this", "p24_what_music", "p24_that_kind_person", "p24_that_bag_pricey"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s24_dont_believe", "s24_actually_different", "s24_what_music", "s24_movie_how"]},
+      {"title": "People", "wordIds": ["w_eoreun", "w_chakhada", "w_jeomda", "w_daedanhada", "w_bureopda"], "phraseIds": ["p24_envy_adults", "p24_sibling_kind", "p24_teacher_young", "p24_really_amazing"]},
+      {"title": "Feelings", "wordIds": ["w_gunggeumhada", "w_museopda", "w_teukbyeolhada", "w_jinsim", "w_gwansim", "w_ohae"], "phraseIds": ["p24_curious_heart", "p24_have_interest", "p24_scary_movie", "p24_today_special", "p24_misunderstanding"]},
+      {"title": "Little words", "wordIds": ["w_bandae", "w_yennal", "w_geunyang", "w_ama", "w_hoksi", "w_geulsseyo"], "phraseIds": ["p24_probably_against", "p24_by_chance_student", "p24_just_good", "p24_old_story", "p24_well_dunno"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s24_kind_best", "s24_curious", "s24_why_just"]}
     ]
   },
   {
@@ -668,17 +890,14 @@
     "order": 30,
     "contentMd": "modules/module-25.md",
     "wordIds": [
-      "w_nyeon", "w_wol", "w_il_day", "w_naljja", "w_dallyeok",
-      "w_myeochil", "w_jangnyeon", "w_olhae", "w_naenyeon",
-      "w_ttae", "w_geuttae", "w_jinanju",
-      "w_myeongjeol", "w_seollal", "w_tteokguk", "w_chuseok",
-      "w_songpyeon", "w_yeonhyu", "w_keuriseumaseu", "w_ginyeomil",
-      "w_gyeolhonsik", "w_janchi", "w_saehae", "w_chukje",
-      "w_agi", "w_bubu",
-      "w_taeeonada", "w_gyeolhonhada", "w_moida",
-      "w_mirae", "w_insaeng", "w_apeuro", "w_miyeokguk", "w_bok",
-      "w_cho_candle", "w_hangeullal", "w_eobeoinal",
-      "w_sinhonyeohaeng"
+      "w_nyeon", "w_wol", "w_il_day", "w_myeochil", "w_naljja",
+      "w_taeeonada", "w_jangnyeon", "w_olhae", "w_naenyeon", "w_jinanju",
+      "w_gyeolhonhada", "w_dallyeok", "w_myeongjeol", "w_seollal", "w_tteokguk",
+      "w_chuseok", "w_songpyeon", "w_moida", "w_ttae", "w_geuttae",
+      "w_apeuro", "w_mirae", "w_insaeng", "w_keuriseumaseu", "w_saehae",
+      "w_bok", "w_chukje", "w_hangeullal", "w_gyeolhonsik", "w_bubu",
+      "w_ginyeomil", "w_agi", "w_miyeokguk", "w_cho_candle", "w_yeonhyu",
+      "w_eobeoinal", "w_sinhonyeohaeng", "w_janchi"
     ],
     "sentenceIds": [
       "s25_what_date", "s25_my_birthday", "s25_born_2000",
@@ -686,6 +905,18 @@
       "s25_call_when_free", "s25_happy_birthday", "s25_much_todo",
       "s25_new_year", "s25_special_day", "s25_wedding_how",
       "s25_next_year_trip", "s25_travel_young"
+    ],
+    "lessons": [
+      {"title": "Dates", "wordIds": ["w_nyeon", "w_wol", "w_il_day", "w_myeochil", "w_naljja", "w_taeeonada"], "phraseIds": ["p25_what_date", "p25_may_fifth", "p25_born_year", "p25_todays_date"]},
+      {"title": "Last year, next year", "wordIds": ["w_jangnyeon", "w_olhae", "w_naenyeon", "w_jinanju", "w_gyeolhonhada", "w_dallyeok"], "phraseIds": ["p25_marry_this_year", "p25_married_last_year", "p25_next_year_calendar", "p25_met_last_week"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s25_what_date", "s25_my_birthday", "s25_born_2000", "s25_much_todo", "s25_next_year_trip"]},
+      {"title": "Holidays", "wordIds": ["w_myeongjeol", "w_seollal", "w_tteokguk", "w_chuseok", "w_songpyeon", "w_moida"], "phraseIds": ["p25_seollal_tteokguk", "p25_gather_chuseok", "p25_gather_holiday", "p25_make_songpyeon"]},
+      {"title": "Then and from now on", "wordIds": ["w_ttae", "w_geuttae", "w_apeuro", "w_mirae", "w_insaeng"], "phraseIds": ["p25_when_eating", "p25_happy_then", "p25_life_ahead", "p25_future_matters"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s25_seollal_soup", "s25_chuseok_gather", "s25_young_busan", "s25_call_when_free", "s25_travel_young"]},
+      {"title": "New Year and festivals", "wordIds": ["w_keuriseumaseu", "w_saehae", "w_bok", "w_chukje", "w_hangeullal"], "phraseIds": ["p25_hangul_day_festival", "p25_new_year_luck", "p25_go_festival", "p25_meet_christmas"]},
+      {"title": "Weddings and babies", "wordIds": ["w_gyeolhonsik", "w_bubu", "w_ginyeomil", "w_agi", "w_miyeokguk", "w_cho_candle"], "phraseIds": ["p25_go_wedding", "p25_couple_anniversary", "p25_baby_born", "p25_light_candle"]},
+      {"title": "Time off", "wordIds": ["w_yeonhyu", "w_eobeoinal", "w_sinhonyeohaeng", "w_janchi"], "phraseIds": ["p25_honeymoon_holiday", "p25_call_parents_day", "p25_have_feast"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s25_happy_birthday", "s25_new_year", "s25_special_day", "s25_wedding_how"]}
     ]
   },
   {
@@ -694,16 +925,14 @@
     "order": 31,
     "contentMd": "modules/module-26.md",
     "wordIds": [
-      "w_munhwa", "w_jeontong", "w_sidae", "w_joseon", "w_wang",
-      "w_sejongdaewang", "w_taegeukgi", "w_mugunghwa", "w_hangeul",
-      "w_taegwondo", "w_hallyu", "w_keipap", "w_arirang",
-      "w_yeui", "w_jeol_bow", "w_gimjang", "w_jeong_word",
-      "w_cheonnun", "w_ije", "w_yojeum", "w_sajeon", "w_eoneo",
-      "w_bareum", "w_sillyeok", "w_bunwigi", "w_gyeongbokgung",
-      "w_makgeolli", "w_mokpyo", "w_jasin", "w_nori",
-      "w_jikida", "w_nollada", "w_byeonhada", "w_noryeokhada",
-      "w_jongyeonghada",
-      "w_singihada", "w_dayanghada", "w_jarangseureopda"
+      "w_joseon", "w_sidae", "w_wang", "w_sejongdaewang", "w_jongyeonghada",
+      "w_hangeul", "w_taegeukgi", "w_mugunghwa", "w_jeontong", "w_jarangseureopda",
+      "w_munhwa", "w_hallyu", "w_keipap", "w_taegwondo", "w_arirang",
+      "w_dayanghada", "w_yeui", "w_jeol_bow", "w_jeong_word", "w_jikida",
+      "w_nollada", "w_gimjang", "w_cheonnun", "w_gyeongbokgung", "w_makgeolli",
+      "w_bunwigi", "w_singihada", "w_ije", "w_yojeum", "w_byeonhada",
+      "w_nori", "w_mokpyo", "w_sajeon", "w_eoneo", "w_bareum",
+      "w_sillyeok", "w_jasin", "w_noryeokhada"
     ],
     "sentenceIds": [
       "s26_speak_well", "s26_first_snow", "s26_seollal_hanbok",
@@ -711,6 +940,18 @@
       "s26_sejong", "s26_traditions", "s26_scenery",
       "s26_hallyu", "s26_jeong", "s26_rainy_makgeolli",
       "s26_can_converse", "s26_just_beginning"
+    ],
+    "lessons": [
+      {"title": "Kings and eras", "wordIds": ["w_joseon", "w_sidae", "w_wang", "w_sejongdaewang", "w_jongyeonghada"], "phraseIds": ["p26_joseon_era", "p26_joseon_king", "p26_respect_sejong"]},
+      {"title": "Symbols", "wordIds": ["w_hangeul", "w_taegeukgi", "w_mugunghwa", "w_jeontong", "w_jarangseureopda"], "phraseIds": ["p26_proud_hangul", "p26_proud_flag", "p26_pretty_flower"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s26_sejong", "s26_speak_well", "s26_december_already", "s26_scenery"]},
+      {"title": "Culture worldwide", "wordIds": ["w_munhwa", "w_hallyu", "w_keipap", "w_taegwondo", "w_arirang", "w_dayanghada"], "phraseIds": ["p26_diverse_culture", "p26_hallyu_culture", "p26_like_kpop", "p26_sing_arirang"]},
+      {"title": "Manners", "wordIds": ["w_yeui", "w_jeol_bow", "w_jeong_word", "w_jikida", "w_nollada"], "phraseIds": ["p26_keep_manners", "p26_keep_tradition", "p26_deep_bow", "p26_really_surprised"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s26_traditions", "s26_taekwondo", "s26_jeong", "s26_seollal_hanbok"]},
+      {"title": "Seasons and places", "wordIds": ["w_gimjang", "w_cheonnun", "w_gyeongbokgung", "w_makgeolli", "w_bunwigi", "w_singihada"], "phraseIds": ["p26_fascinating_vibe", "p26_palace_vibe", "p26_drink_makgeolli", "p26_make_kimchi_season"]},
+      {"title": "These days", "wordIds": ["w_ije", "w_yojeum", "w_byeonhada", "w_nori", "w_mokpyo"], "phraseIds": ["p26_changed_lately", "p26_know_now", "p26_traditional_games", "p26_have_goal"]},
+      {"title": "Learning a language", "wordIds": ["w_sajeon", "w_eoneo", "w_bareum", "w_sillyeok", "w_jasin", "w_noryeokhada"], "phraseIds": ["p26_language_skill", "p26_try_hard", "p26_good_pronunciation", "p26_look_up_dictionary"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s26_first_snow", "s26_gimjang", "s26_hallyu", "s26_rainy_makgeolli", "s26_can_converse", "s26_just_beginning"]}
     ]
   },
   {
@@ -719,16 +960,14 @@
     "order": 32,
     "contentMd": "modules/module-27.md",
     "wordIds": [
-      "w_miguk", "w_ilbon", "w_jungguk", "w_yeongguk", "w_dogil",
-      "w_peurangseu", "w_reosia", "w_kanada", "w_hoju",
-      "w_dongjjok", "w_seojjok", "w_namjjok", "w_bukjjok",
-      "w_gohyang", "w_nampyeon", "w_anae", "w_buin",
-      "w_ajeossi", "w_ajumma", "w_juin", "w_gyosu", "w_hwanja",
-      "w_gunin", "w_yeoreobun", "w_malsseum", "w_daek",
-      "w_gyohoe", "w_geukjang", "w_seojeom", "w_ucheguk",
-      "w_daesagwan", "w_gisuksa", "w_geori", "w_jangso",
-      "w_ki", "w_pyeonji", "w_hanja_word", "w_urinara",
-      "w_eoneu", "w_bangapda"
+      "w_ilbon", "w_jungguk", "w_dongjjok", "w_seojjok", "w_eoneu",
+      "w_bukjjok", "w_namjjok", "w_kanada", "w_miguk", "w_hoju",
+      "w_yeongguk", "w_dogil", "w_peurangseu", "w_reosia", "w_gohyang",
+      "w_bangapda", "w_nampyeon", "w_anae", "w_buin", "w_pyeonji",
+      "w_ajeossi", "w_ajumma", "w_juin", "w_yeoreobun", "w_malsseum",
+      "w_daek", "w_gyosu", "w_hwanja", "w_gunin", "w_ki",
+      "w_hanja_word", "w_geukjang", "w_seojeom", "w_ucheguk", "w_jangso",
+      "w_geori", "w_daesagwan", "w_gisuksa", "w_gyohoe", "w_urinara"
     ],
     "sentenceIds": [
       "s27_which_country", "s27_from_america", "s27_hometown",
@@ -736,6 +975,19 @@
       "s27_wife_letter", "s27_busan_south", "s27_kpop_france",
       "s27_meet_theater", "s27_nice_meet", "s27_russia_big",
       "s27_everyone_culture", "s27_professor_hanja"
+    ],
+    "lessons": [
+      {"title": "East and west", "wordIds": ["w_ilbon", "w_jungguk", "w_dongjjok", "w_seojjok", "w_eoneu"], "phraseIds": ["p27_japan_east", "p27_china_west", "p27_which_country"]},
+      {"title": "North and south", "wordIds": ["w_bukjjok", "w_namjjok", "w_kanada", "w_miguk", "w_hoju"], "phraseIds": ["p27_canada_north", "p27_australia_south", "p27_american"]},
+      {"title": "Europe and home", "wordIds": ["w_yeongguk", "w_dogil", "w_peurangseu", "w_reosia", "w_gohyang", "w_bangapda"], "phraseIds": ["p27_hometown_germany", "p27_british", "p27_france_far", "p27_really_glad"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s27_which_country", "s27_from_america", "s27_hometown", "s27_busan_south", "s27_kpop_france", "s27_nice_meet", "s27_russia_big"]},
+      {"title": "Husband and wife", "wordIds": ["w_nampyeon", "w_anae", "w_buin", "w_pyeonji"], "phraseIds": ["p27_letter_wife", "p27_have_husband", "p27_your_wife_name"]},
+      {"title": "Calling people", "wordIds": ["w_ajeossi", "w_ajumma", "w_juin", "w_yeoreobun", "w_malsseum", "w_daek"], "phraseIds": ["p27_owner_lady", "p27_home_where", "p27_hello_everyone", "p27_thanks_mister"]},
+      {"title": "Jobs and people", "wordIds": ["w_gyosu", "w_hwanja", "w_gunin", "w_ki", "w_hanja_word"], "phraseIds": ["p27_professor_hanja", "p27_tall", "p27_many_patients", "p27_brother_soldier"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s27_husband_german", "s27_wife_letter", "s27_everyone_culture", "s27_professor_hanja"]},
+      {"title": "Around town", "wordIds": ["w_geukjang", "w_seojeom", "w_ucheguk", "w_jangso", "w_geori"], "phraseIds": ["p27_post_by_bookstore", "p27_movie_theater", "p27_meeting_place", "p27_walk_street"]},
+      {"title": "Living abroad", "wordIds": ["w_daesagwan", "w_gisuksa", "w_gyohoe", "w_urinara"], "phraseIds": ["p27_our_embassy", "p27_live_dorm", "p27_go_church"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s27_meet_theater", "s27_friends_presents", "s27_call_parents"]}
     ]
   },
   {
@@ -744,15 +996,14 @@
     "order": 33,
     "contentMd": "modules/module-28.md",
     "wordIds": [
-      "w_deureogada", "w_deureooda", "w_naoda", "w_ollagada",
-      "w_naeryeogada", "w_naeryeooda", "w_georeogada", "w_georeooda",
-      "w_danyeooda", "w_gajyeooda",
-      "w_deulda", "w_naeda", "w_gajida", "w_japda", "w_neota",
-      "w_nota", "w_palda", "w_anda_hug", "w_mutda_ask", "w_ilta",
-      "w_ttwida", "w_nalda", "w_saenggida", "w_dopda", "w_nada",
-      "w_sok", "w_mit", "w_gaunde", "w_kkeut", "w_jam", "w_nat",
-      "w_dongan", "w_songarak",
-      "w_gapjagi", "w_baro", "w_gyesok", "w_hanbeon", "w_jamkkan"
+      "w_deureogada", "w_deureooda", "w_naoda", "w_sok", "w_neota",
+      "w_ollagada", "w_naeryeogada", "w_naeryeooda", "w_mit", "w_kkeut",
+      "w_georeogada", "w_georeooda", "w_danyeooda", "w_dongan", "w_nat",
+      "w_gajyeooda", "w_deulda", "w_gajida", "w_japda", "w_songarak",
+      "w_nota", "w_palda", "w_naeda", "w_ilta", "w_mutda_ask",
+      "w_gyesok", "w_ttwida", "w_nalda", "w_saenggida", "w_nada",
+      "w_gapjagi", "w_gaunde", "w_dopda", "w_anda_hug", "w_jam",
+      "w_baro", "w_hanbeon", "w_jamkkan"
     ],
     "sentenceIds": [
       "s28_sun_east", "s28_no_entry", "s28_not_spicy",
@@ -760,6 +1011,18 @@
       "s28_bring_passport", "s28_grandma_visit", "s28_sudden_rain_ran",
       "s28_post_between", "s28_night_no_sleep", "s28_walk_here",
       "s28_help_each", "s28_to_the_end"
+    ],
+    "lessons": [
+      {"title": "In and out", "wordIds": ["w_deureogada", "w_deureooda", "w_naoda", "w_sok", "w_neota"], "phraseIds": ["p28_put_in_bag", "p28_go_into_room", "p28_come_inside", "p28_come_out"]},
+      {"title": "Up and down", "wordIds": ["w_ollagada", "w_naeryeogada", "w_naeryeooda", "w_mit", "w_kkeut"], "phraseIds": ["p28_climb_to_top", "p28_go_down_stairs", "p28_come_down_mountain", "p28_under_desk"]},
+      {"title": "Walking there and back", "wordIds": ["w_georeogada", "w_georeooda", "w_danyeooda", "w_dongan", "w_nat"], "phraseIds": ["p28_during_day", "p28_walk_to_school", "p28_walked_home", "p28_have_good_trip"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s28_sun_east", "s28_no_entry", "s28_book_in_bag", "s28_walk_here", "s28_grandma_visit", "s28_to_the_end"]},
+      {"title": "Hold and place", "wordIds": ["w_gajyeooda", "w_deulda", "w_gajida", "w_japda", "w_songarak", "w_nota"], "phraseIds": ["p28_grab_with_fingers", "p28_bring_water", "p28_put_on_desk", "p28_carry_bag"]},
+      {"title": "Selling, paying, asking", "wordIds": ["w_palda", "w_naeda", "w_ilta", "w_mutda_ask", "w_gyesok"], "phraseIds": ["p28_keep_asking", "p28_ask_way", "p28_sell_market", "p28_pay_money"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s28_bring_passport", "s28_not_spicy", "s28_no_meat_formal"]},
+      {"title": "All of a sudden", "wordIds": ["w_ttwida", "w_nalda", "w_saenggida", "w_nada", "w_gapjagi", "w_gaunde"], "phraseIds": ["p28_suddenly_run", "p28_bird_flies", "p28_sound_comes", "p28_in_the_middle"]},
+      {"title": "Help and rest", "wordIds": ["w_dopda", "w_anda_hug", "w_jam", "w_baro", "w_hanbeon", "w_jamkkan"], "phraseIds": ["p28_help_right_away", "p28_hug_child", "p28_sleepy", "p28_hug_once"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s28_problem_arose", "s28_sudden_rain_ran", "s28_post_between", "s28_night_no_sleep", "s28_help_each"]}
     ]
   },
   {
@@ -768,17 +1031,14 @@
     "order": 34,
     "contentMd": "modules/module-29.md",
     "wordIds": [
-      "w_geureota", "w_geureona", "w_geureomyeon", "w_geureom",
-      "w_geureonikka", "w_geureochiman", "w_waenyahamyeon",
-      "w_ttaemun",
-      "w_i_det", "w_geu_det", "w_jeo_det", "w_modeun", "w_yeoreo",
-      "w_amu", "w_dareun", "w_geugeot", "w_igot",
-      "w_gajang", "w_maeu", "w_modu", "w_hamkke", "w_tto",
-      "w_kkok", "w_eonjena", "w_cham", "w_jamsi", "w_eoseo",
-      "w_mueot",
-      "w_a_interj", "w_geurae", "w_ani_interj", "w_aigo",
-      "w_nappeuda", "w_jeulgeopda",
-      "w_geokjeong", "w_saenghwal", "w_geunal", "w_geudongan"
+      "w_geureota", "w_a_interj", "w_geurae", "w_ani_interj", "w_aigo",
+      "w_geureomyeon", "w_geureom", "w_geureonikka", "w_geureochiman", "w_geureona",
+      "w_waenyahamyeon", "w_i_det", "w_geu_det", "w_jeo_det", "w_geugeot",
+      "w_igot", "w_mueot", "w_modeun", "w_yeoreo", "w_amu",
+      "w_dareun", "w_modu", "w_hamkke", "w_gajang", "w_maeu",
+      "w_tto", "w_kkok", "w_jamsi", "w_nappeuda", "w_jeulgeopda",
+      "w_geokjeong", "w_saenghwal", "w_ttaemun", "w_eoseo", "w_geunal",
+      "w_geudongan", "w_cham", "w_eonjena"
     ],
     "sentenceIds": [
       "s29_really_didnt_know", "s29_then_tomorrow", "s29_hard_but_fun",
@@ -786,6 +1046,18 @@
       "s29_everyone_knows", "s29_bad_dream", "s29_late_taxi",
       "s29_together_trip", "s29_weather_cham", "s29_favorite_season",
       "s29_already_end", "s29_life_how"
+    ],
+    "lessons": [
+      {"title": "Reactions", "wordIds": ["w_geureota", "w_a_interj", "w_geurae", "w_ani_interj", "w_aigo"], "phraseIds": ["p29_ah_really", "p29_oh_dear_busy", "p29_no_why", "p29_yeah_ok"]},
+      {"title": "Linking words", "wordIds": ["w_geureomyeon", "w_geureom", "w_geureonikka", "w_geureochiman", "w_geureona", "w_waenyahamyeon"], "kind": "set", "phraseIds": ["p29_then_good", "p29_well_then_see", "p29_but_fun", "p29_because_busy"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s29_really_didnt_know", "s29_then_tomorrow", "s29_hard_but_fun", "s29_winter_but", "s29_late_taxi"]},
+      {"title": "This and that", "wordIds": ["w_i_det", "w_geu_det", "w_jeo_det", "w_geugeot", "w_igot", "w_mueot"], "phraseIds": ["p29_what_is_that", "p29_this_place_where", "p29_that_person", "p29_this_book_good"]},
+      {"title": "All, some, other", "wordIds": ["w_modeun", "w_yeoreo", "w_amu", "w_dareun", "w_modu", "w_hamkke"], "phraseIds": ["p29_all_go_together", "p29_other_person", "p29_several_countries", "p29_all_food"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s29_nobody_here", "s29_everyone_knows", "s29_together_trip"]},
+      {"title": "Most, very, again", "wordIds": ["w_gajang", "w_maeu", "w_tto", "w_kkok", "w_jamsi"], "phraseIds": ["p29_like_most", "p29_very_big", "p29_surely_again", "p29_wait_moment"]},
+      {"title": "Feelings", "wordIds": ["w_nappeuda", "w_jeulgeopda", "w_geokjeong", "w_saenghwal", "w_ttaemun", "w_eoseo"], "phraseIds": ["p29_life_pleasant", "p29_weather_bad", "p29_because_of_worry", "p29_welcome"]},
+      {"title": "That day", "wordIds": ["w_geunal", "w_geudongan", "w_cham", "w_eonjena"], "phraseIds": ["p29_that_day_fun", "p29_always_pleasant", "p29_how_have_you_been"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s29_dont_worry", "s29_bad_dream", "s29_weather_cham", "s29_favorite_season", "s29_already_end", "s29_life_how"]}
     ]
   },
   {
@@ -795,16 +1067,13 @@
     "contentMd": "modules/module-30.md",
     "wordIds": [
       "w_seoreun", "w_maheun", "w_swin", "w_yesun", "w_ilheun",
-      "w_yeodeun", "w_aheun",
-      "w_cheotjjae", "w_duljjae", "w_setjjae",
+      "w_yeodeun", "w_aheun", "w_cheotjjae", "w_duljjae", "w_setjjae",
       "w_miteo", "w_peosenteu", "w_dalleo", "w_gaewol", "w_c_jang",
-      "w_kal", "w_siktak", "w_sugeon", "w_binu", "w_chiyak",
-      "w_chissol", "w_hyuji",
-      "w_subak", "w_ttalgi", "w_podo", "w_orenji",
-      "w_dak", "w_dwaeji",
-      "w_galbi", "w_naengmyeon", "w_satang", "w_chokollit",
-      "w_saendeuwichi", "w_haembeogeo", "w_pija", "w_kolla",
-      "w_huinsaek", "w_gaseum"
+      "w_sugeon", "w_binu", "w_chiyak", "w_chissol", "w_hyuji",
+      "w_huinsaek", "w_kal", "w_siktak", "w_dak", "w_dwaeji",
+      "w_galbi", "w_subak", "w_ttalgi", "w_podo", "w_orenji",
+      "w_satang", "w_chokollit", "w_naengmyeon", "w_saendeuwichi", "w_haembeogeo",
+      "w_pija", "w_kolla", "w_gaseum"
     ],
     "sentenceIds": [
       "s30_age_thirty", "s30_first_daughter", "s30_just_one",
@@ -812,6 +1081,18 @@
       "s30_three_months", "s30_twenty_percent", "s30_rooster",
       "s30_naengmyeon_hot", "s30_toothbrush_paste", "s30_pizza_big",
       "s30_burger_cola", "s30_thousand_words"
+    ],
+    "lessons": [
+      {"title": "Thirty to sixty", "wordIds": ["w_seoreun", "w_maheun", "w_swin", "w_yesun"], "kind": "set", "phraseIds": ["p30_thirty_years", "p30_forty_years", "p30_fifty_people", "p30_sixty_years"]},
+      {"title": "Seventy to ninety, first to third", "wordIds": ["w_ilheun", "w_yeodeun", "w_aheun", "w_cheotjjae", "w_duljjae", "w_setjjae"], "kind": "set", "phraseIds": ["p30_second_son", "p30_third_daughter", "p30_eighty_years", "p30_ninety_years"]},
+      {"title": "Units", "wordIds": ["w_miteo", "w_peosenteu", "w_dalleo", "w_gaewol", "w_c_jang"], "kind": "set", "phraseIds": ["p30_ten_dollars", "p30_fifty_percent", "p30_hundred_meters", "p30_three_months"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s30_age_thirty", "s30_first_daughter", "s30_three_months", "s30_twenty_percent", "s30_two_photos"]},
+      {"title": "In the bathroom", "wordIds": ["w_sugeon", "w_binu", "w_chiyak", "w_chissol", "w_hyuji", "w_huinsaek"], "phraseIds": ["p30_white_towel", "p30_no_soap", "p30_buy_toothbrush", "p30_tissue_please"]},
+      {"title": "In the kitchen", "wordIds": ["w_kal", "w_siktak", "w_dak", "w_dwaeji", "w_galbi"], "phraseIds": ["p30_knife_on_table", "p30_pork_ribs", "p30_eat_galbi", "p30_have_chickens"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s30_toothbrush_paste", "s30_rooster", "s30_just_one", "s30_thousand_words"]},
+      {"title": "Fruit and sweets", "wordIds": ["w_subak", "w_ttalgi", "w_podo", "w_orenji", "w_satang", "w_chokollit"], "phraseIds": ["p30_strawberry_candy", "p30_sweet_watermelon", "p30_like_chocolate", "p30_buy_oranges"]},
+      {"title": "Quick meals", "wordIds": ["w_naengmyeon", "w_saendeuwichi", "w_haembeogeo", "w_pija", "w_kolla", "w_gaseum"], "phraseIds": ["p30_pizza_and_cola", "p30_naengmyeon_tasty", "p30_eat_sandwich", "p30_chest_hurts"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s30_strawberry_grapes", "s30_watermelon_best", "s30_naengmyeon_hot", "s30_pizza_big", "s30_burger_cola"]}
     ]
   },
   {

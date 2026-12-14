@@ -10,9 +10,10 @@ import { DEFAULT_SETTINGS } from "../src/state/settings";
 import type { SrsCard } from "../src/types";
 import { applyAnswer } from "../src/lib/srs";
 
-// A module that still slices its lessons by position (M1 has authored
-// lessons since BAD-845; see the authored-lesson tests at the end).
-const module = moduleById.get("m3")!;
+// A module that still slices its lessons by position: Ring 1 has authored
+// lessons since BAD-845/BAD-846 (see the authored-lesson tests at the end),
+// so this is Ring 2's first module, whose lesson 1 is seven words like old M3's.
+const module = moduleById.get("m31")!;
 const lesson = splitLessons(module)[0]!;
 function newRun(): LessonRun {
   return { id: "test-run", lessonId: lesson.id, moduleId: module.id, wordIds: lesson.wordIds,
