@@ -80,7 +80,7 @@ export function MatchPairsQuestion({ words, face, faceWordIds = [], onAnswer, on
     </div>
     <p aria-live="polite" className="sr-only">{flash ? flash.kind === "right" ? "Matched." : "Not a pair. Try again." : ""}</p>
     {done && <AnswerFeedback correct={misses === 0}>
-      <p className={`mt-4 ${misses ? "text-ink" : "text-jade"}`}>All pairs matched{misses ? ` with ${misses} wrong ${misses === 1 ? "try" : "tries"}. Practise these again at the end.` : "."}</p>
+      <p className={`mt-4 ${misses ? "text-ink" : "text-jade"}`}>All pairs matched{misses ? ` with ${misses} wrong ${misses === 1 ? "try" : "tries"}. You'll see these again.` : "."}</p>
       <NextButton onClick={onNext} /></AnswerFeedback>}
   </section>;
 }
@@ -120,7 +120,7 @@ export function SyllableTilesQuestion({ word, distractors, face, onAnswer, onNex
       className="mt-4 min-h-12 w-full rounded-xl bg-teal py-3 font-bold text-on-accent disabled:opacity-40">Check</button>
       : <AnswerFeedback correct={correct}><div aria-live="polite">{correct ? <p className="mt-4 text-jade"><span className="font-korean">{word.ko}</span> — {word.en}</p> : <WhyWrong
         picked={{ title: answer, body: "These syllables do not spell the requested word in this order." }}
-        answer={{ title: word.ko, body: `${word.ko} means ${word.en}. This step will return at the end.` }} />}</div><NextButton onClick={onNext} /></AnswerFeedback>}
+        answer={{ title: word.ko, body: `${word.ko} means ${word.en}. You'll see this again.` }} />}</div><NextButton onClick={onNext} /></AnswerFeedback>}
   </section>;
 }
 
@@ -166,7 +166,7 @@ export function JamoTilesQuestion({ word, distractors, face, onAnswer, onNext }:
       className="mt-4 min-h-12 w-full rounded-xl bg-teal py-3 font-bold text-on-accent disabled:opacity-40">Check</button>
       : <AnswerFeedback correct={correct}><div aria-live="polite">{correct ? <p className="mt-4 text-jade">{spelled} → <span className="font-korean">{word.ko}</span></p> : <WhyWrong
         picked={{ title: built || "—", body: "These letters do not build the requested word in this order." }}
-        answer={{ title: word.ko, body: `${spelled} → ${word.ko}, which means ${word.en}. This step will return at the end.` }} />}</div><NextButton onClick={onNext} /></AnswerFeedback>}
+        answer={{ title: word.ko, body: `${spelled} → ${word.ko}, which means ${word.en}. You'll see this again.` }} />}</div><NextButton onClick={onNext} /></AnswerFeedback>}
   </section>;
 }
 
@@ -236,6 +236,6 @@ export function BlockBuildQuestion({ kind, en, ko, rom, blocks, distractors, onA
       : <AnswerFeedback correct={correct}><div aria-live="polite">{correct
         ? <div className="mt-4 text-jade"><p className="flex items-center gap-2"><span className="font-korean text-xl">{ko}</span><AudioButton text={ko} /></p>{rom && <Rom text={rom} />}</div>
         : <WhyWrong picked={{ title: answer || "—", body: "These blocks are not in Korean order, or one of them does not belong." }}
-          answer={{ title: ko, body: `${ko} means "${en}". Korean puts the verb last. This step will return at the end.` }} />}</div><NextButton onClick={onNext} /></AnswerFeedback>}
+          answer={{ title: ko, body: `${ko} means "${en}". Korean puts the verb last. You'll see this again.` }} />}</div><NextButton onClick={onNext} /></AnswerFeedback>}
   </section>;
 }

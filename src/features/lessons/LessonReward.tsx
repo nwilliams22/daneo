@@ -65,11 +65,15 @@ export default function LessonReward({ run, bestCombo = 0 }: { run: LessonRun; b
   const stars = run.stars ?? (run.answers.every(a => a.correct) ? 2 : 1);
   const perfect = run.answers.every(a => a.correct);
   const back = comingBack(run);
+  const missedWords = new Set(lessonMisses(run).filter(m => m.kind === "word" || m.kind === "typing").map(m => m.itemId));
   const accuracy = lessonAccuracy(run);
   const stats: [string, string][] = [
     ["Accuracy", `${accuracy}%`],
     ["Time", formatLessonTime((run.finishedAt ?? Date.now()) - run.startedAt)],
-    [run.hardMode ? "Words practised" : "Words learned", String(run.wordIds.length)],
+    // Words missed in this run are still being learned (BAD-852), and the
+    // list below names them, so they are not counted here.
+    [run.hardMode ? "Words practised" : "Words learned", String(run.hardMode ? run.wordIds.length
+      : run.wordIds.filter(id => !missedWords.has(id)).length)],
     ["Day streak", streak === undefined ? "–" : `${streak} ${streak === 1 ? "day" : "days"}`],
   ];
   return <section aria-label="Lesson complete" className="lesson-summary relative flex flex-1 flex-col py-6 text-center">

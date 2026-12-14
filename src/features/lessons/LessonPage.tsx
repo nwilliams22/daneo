@@ -83,7 +83,7 @@ export function WordStep({ step, onAnswer, onNext, retryMistakes = true, hardMod
     explainWrong={id => {
       const picked = wordById.get(id)!;
       return <WhyWrong picked={{ title: `${picked.ko} means ${picked.en}`, body: <Rom text={picked.rom} /> }}
-        answer={{ title: `${word.ko} means ${word.en}`, body: retryMistakes ? "This step will return at the end. Take your time." : "Review this word before trying the check again." }} />;
+        answer={{ title: `${word.ko} means ${word.en}`, body: retryMistakes ? "You'll see this again. Take your time." : "Review this word before trying the check again." }} />;
     }}
     onAnswer={onAnswer} onNext={onNext}
   />;
@@ -109,6 +109,7 @@ function stepHeading(run: LessonRun, step: LessonStep): { text: string; retry?: 
   if (step.kind === "build" && !step.review) return { text: phraseFor(step.itemId) ? "Words into phrases" : "Put it together" };
   if (step.kind === "role" && !step.review) return { text: "Who does what?" };
   if (step.intro && word) return { text: `Practise ${word.ko}` };
+  if (step.review && step.struggled) return { text: "Review · still learning" };
   if (step.review) return { text: "Review · due now" };
   if (step.phase === "Mix-in") return { text: "Review an earlier word" };
   if (run.hardMode) return { text: "Listening and typing" };

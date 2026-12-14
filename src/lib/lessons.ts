@@ -166,6 +166,7 @@ export function buildLessonSteps(
         glyphOptionIds: generateConfusableOptions(glyph, confusables, rng).map(c => c.id) });
     }
     steps.at(-1)!.review = true;
+    if (taken.has(`${card.kind}:${card.itemId}`)) steps.at(-1)!.struggled = true;
   });
   // With fewer than two due, earlier words of the module fill the gap, as
   // before: every lesson revisits at least two things already learned.

@@ -121,6 +121,6 @@ it("reports a wrong build once so the lesson retries it at the end", async () =>
   await tap("ㄴ");
   await act(async () => [...host.querySelectorAll("button")].find(b => b.textContent === "Check")!.click());
   expect(answer).toHaveBeenCalledExactlyOnceWith(false);
-  expect(host.textContent).toContain("This step will return at the end");
+  expect(host.textContent).toContain("You'll see this again");
   expect(letters().every(b => b.disabled)).toBe(true);
 });

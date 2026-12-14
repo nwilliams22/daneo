@@ -57,5 +57,5 @@ it("explains a wrong tile order and reports it for the lesson retry", async () =
   const pool = host.querySelector('[aria-label="Available tiles"]') as HTMLElement;
   await click("나", pool); await click("가", pool); await click("Check");
   expect(answer).toHaveBeenCalledExactlyOnceWith(false);
-  expect(host.textContent).toContain("This step will return at the end");
+  expect(host.textContent).toContain("You'll see this again");
 });

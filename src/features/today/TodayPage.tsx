@@ -7,7 +7,7 @@ import PageHeader from "../../components/PageHeader";
 import PageColumns, { RailBlock, RailStat } from "../../components/PageColumns";
 import { db } from "../../db/db";
 import { useKnownWords } from "../../db/useKnownWords";
-import { struggledWordIds } from "../../lib/struggled";
+import { learnedWords } from "../../lib/struggled";
 import {
   allWords,
   modulesOrdered,
@@ -157,15 +157,16 @@ export default function TodayPage() {
   const nextLessonModule = nextLesson ? modulesOrdered.find((m) => m.id === nextLesson.moduleId) : undefined;
   const waited = oldestDueDays(cards);
   const next = moduleToContinue(modulesOrdered, known);
-  const nextProgress = next ? moduleProgress(next, known) : undefined;
+  // Words still struggled with are taught, not yet learned (BAD-852).
+  const learnedSet = learnedWords(known, results);
+  const learned = learnedSet.size;
+  const nextProgress = next ? moduleProgress(next, learnedSet) : undefined;
   const owed = testOwed(modulesOrdered, known, new Map(tests.map((t) => [t.moduleId, t])));
   const caught = lastCaught(tests);
   const caughtModule = caught ? modulesOrdered.find((m) => m.id === caught.moduleId) : undefined;
   const week = studyWeek(activity);
   const streak = studyStreak(activity);
   const overall = accuracy(results);
-  // Words still struggled with are taught, not yet learned (BAD-852).
-  const learned = known.size - [...struggledWordIds(results)].filter(id => known.has(id)).length;
 
   const waiting =
     (due.length > 0 ? 1 : 0) + (next ? 1 : 0) + (owed ? 1 : 0);

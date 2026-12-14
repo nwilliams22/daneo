@@ -267,6 +267,9 @@ export interface LessonStep {
   /** A due review from the learner's queue, mixed into the lesson (BAD-840).
    *  Answering it moves that item's review card, exactly as Review does. */
   review?: boolean;
+  /** A review step brought back because the learner struggled with it and
+   *  has not proven it yet (BAD-852), whether or not its card is due. */
+  struggled?: boolean;
 }
 /** Lesson lettering styles: the three content faces plus a heavy signage face. */
 export type LessonFace = FontFace | "sign";

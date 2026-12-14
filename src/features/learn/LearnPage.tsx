@@ -5,7 +5,7 @@ import PageHeader from "../../components/PageHeader";
 import PageColumns, { RailBlock } from "../../components/PageColumns";
 import { modulesOrdered, wordById } from "../../content";
 import { db } from "../../db/db";
-import { useKnownWords } from "../../db/useKnownWords";
+import { useKnownWords, useLearnedWords } from "../../db/useKnownWords";
 import { moduleProgress, isModuleComplete } from "../../lib/gating";
 import { moduleLabels } from "../../lib/moduleLabel";
 import { PASS_PCT } from "../../lib/moduleTest";
@@ -92,16 +92,19 @@ function Meter({ pct }: { pct: number }) {
 function ModuleRow({
   module,
   known,
+  learned,
   test,
   current,
 }: {
   module: Module;
   known: Set<string>;
+  /** Known minus still struggled with (BAD-852): what the bar shows. */
+  learned: Set<string>;
   test?: ModuleTestResult;
   current: boolean;
 }) {
   const isReading = module.wordIds.length === 0;
-  const progress = moduleProgress(module, known);
+  const progress = moduleProgress(module, learned);
   const complete = isModuleComplete(module, known);
   const toPractice = test?.misses?.length ?? 0;
   const passed = (test?.bestPct ?? 0) >= PASS_PCT;
@@ -185,6 +188,7 @@ function Fold({
 
 export default function LearnPage() {
   const known = useKnownWords();
+  const learned = useLearnedWords();
   const tests = useLiveQuery(async () => {
     const rows = await db.moduleTests.toArray();
     return new Map(rows.map((r) => [r.moduleId, r]));
@@ -199,7 +203,7 @@ export default function LearnPage() {
   const [showDone, setShowDone] = useState(false);
   const [showLater, setShowLater] = useState(false);
 
-  if (!known || !tests) return null;
+  if (!known || !learned || !tests) return null;
 
   // Default to the ring the learner is actually in, not Ring 1 forever.
   const activeRing = ring ?? (current ? ringOf(current) : RINGS[0]);
@@ -221,7 +225,7 @@ export default function LearnPage() {
 
   const withWords = modulesOrdered.filter((m) => m.wordIds.length > 0);
   const finished = withWords.filter((m) => isModuleComplete(m, known)).length;
-  const currentProgress = current ? moduleProgress(current, known) : undefined;
+  const currentProgress = current ? moduleProgress(current, learned) : undefined;
 
   // The ring picker lives in the rail now (BAD-281): it is a property of the
   // whole course rather than of the rows under it, it carries each ring's
@@ -241,6 +245,7 @@ export default function LearnPage() {
           key={m.id}
           module={m}
           known={known}
+          learned={learned}
           test={tests.get(m.id)}
           current={m.id === current?.id}
         />

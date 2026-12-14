@@ -69,6 +69,14 @@ export function struggledItems(results: readonly DrillResult[]): StruggledItem[]
   return out.sort((a, b) => b.misses - a.misses || b.lastMissAt - a.lastMissAt);
 }
 
+/** Taught words minus those still struggled with: what progress counts
+ *  show as learned. Gating keeps using the taught set, so a learner is
+ *  never locked out by a word they are still working on. */
+export function learnedWords(known: ReadonlySet<string>, results: readonly DrillResult[]): Set<string> {
+  const struggled = struggledWordIds(results);
+  return new Set([...known].filter(id => !struggled.has(id)));
+}
+
 /** Word ids the learner was taught but has not proven (word-kind items).
  *  Counts of "words known" leave these out. */
 export function struggledWordIds(results: readonly DrillResult[]): Set<string> {

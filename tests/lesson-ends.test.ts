@@ -8,7 +8,7 @@ import {
   advanceLesson, buildLessonSteps, isIntroCard, lessonMisses, lessonRetryLimit, MAX_LESSON_RETRIES, MAX_RETRIES_PER_ITEM,
   MAX_LESSON_REVIEWS, splitLessons, STRUGGLED_REVIEW_SLOTS, type LessonRun,
 } from "../src/lib/lessons";
-import { PROOF_DAYS, struggledItems, struggledWordIds } from "../src/lib/struggled";
+import { learnedWords, PROOF_DAYS, struggledItems, struggledWordIds } from "../src/lib/struggled";
 import { comingBack } from "../src/features/lessons/LessonReward";
 import type { DrillResult, SrsCard } from "../src/types";
 
@@ -63,6 +63,8 @@ it("a capped lesson finishes kindly: XP and progress kept, misses listed as comi
   const known = new Set((await db.knownWords.toArray()).map(r => r.wordId));
   expect(lesson.wordIds.every(id => known.has(id))).toBe(true);
   expect(lesson.wordIds.every(id => struggledWordIds(results).has(id))).toBe(true);
+  // Progress counts show them as not learned yet; gating still has them.
+  expect(lesson.wordIds.some(id => learnedWords(known, results).has(id))).toBe(false);
   // The end screen names each missed word once (and the letter of the
   // look-alike step, which is missed too).
   const back = comingBack(run).map(b => b.ko);
@@ -97,7 +99,9 @@ it("struggled items come back in the next lesson ahead of a 50-item overdue back
     struggledIds.map(itemId => ({ kind: "word" as const, itemId })));
   const reviews = steps.filter(s => s.review);
   expect(reviews.length).toBeLessThanOrEqual(MAX_LESSON_REVIEWS);
-  for (const id of struggledIds) expect(reviews.some(s => s.itemId === id)).toBe(true);
+  for (const id of struggledIds) expect(reviews.some(s => s.itemId === id && s.struggled)).toBe(true);
+  // A struggled item that is not due is labelled "still learning", not "due now".
+  expect(reviews.filter(s => s.struggled).map(s => s.itemId).sort()).toEqual([...struggledIds].sort());
   // New material stays the majority.
   expect(reviews.length * 2).toBeLessThan(steps.filter(s => !isIntroCard(s)).length);
   // Without the struggled list they would not be asked at all.
