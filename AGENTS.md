@@ -18,9 +18,33 @@ repository-scoped tooling sees it directly. This is an explicit, standing reposi
 - Never commit a credential, token or personal data, and never commit or stash another agent's
   uncommitted changes.
 
+## Android lane: build from `main`
+
+Decided 2026-12-14 (BAD-849), after the owner's phone ran code that `android`
+no longer matched: **the `android` branch is retired.** Android work lands on
+`main` like every other change, and every APK, debug or signed, is built from a
+`main` commit. Name that commit in the APK's file name and in the delivery
+comment. `origin/android` was fast-forwarded to `main` one last time and is
+frozen. Do not commit to it, build from it, or bring it up to date. Deleting the
+remote ref is the owner's call.
+
+The Android workflows (`android-emulator.yml`, `android-native.yml`,
+`android-reminders.yml`) run on every push to `main`. A red Android job on
+`main` is a red `main`.
+
+Every signed APK for the owner's phone must have a higher Android
+`versionCode` than the one they have installed, and it must be signed with the
+release key below, so it installs as an update and keeps their progress. Tauri
+derives the `versionCode` from `version` as major×1,000,000 + minor×1,000 +
+patch. Bump the patch in `package.json`, `package-lock.json`,
+`src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `src-tauri/Cargo.lock`
+in the same commit as the build. Check the APK with
+`aapt2 dump badging <apk> | head -1`. History: 0.1.0 (code 1000) through
+f82b35c, then 0.1.1 (code 1001) from BAD-849.
+
 ## Android emulator verification
 
-Work on `android`; `.github/workflows/android-emulator.yml` builds a debug x86_64
+`.github/workflows/android-emulator.yml` builds a debug x86_64
 APK and runs the first-screen journey on an API 35 Google APIs emulator. Download
 `android-journey-<commit>` from that run for the APK, SHA-256, `first-screen.png`,
 CDP text/viewport snapshot, install/launch output and `logcat.txt`. Failure artifacts
