@@ -65,20 +65,22 @@ export function studyStreak(
   return streak;
 }
 
-/** The module to carry on with: the furthest one already started but not
- *  finished, else the first unfinished one. Readings (no vocabulary) are never
- *  "in progress", so they are only offered when nothing else is open. */
+/** The module to carry on with: the first one, in path order, already started
+ *  but not finished, else the first unfinished one. Not the furthest started:
+ *  a curriculum reorder can leave a few known words in a far-off module (old
+ *  M1's 고마워요 and 나 now live in M19), and that is not where the learner is.
+ *  Readings (no vocabulary) are never "in progress", so they are only offered
+ *  when nothing else is open. */
 export function moduleToContinue(
   modules: Module[],
   known: Set<string>,
 ): Module | undefined {
-  const withWords = modules.filter((m) => m.wordIds.length > 0);
-  const started = withWords.filter((m) => {
+  const started = modules.find((m) => {
+    if (m.wordIds.length === 0) return false;
     const p = moduleProgress(m, known);
     return p.done > 0 && p.done < p.total;
   });
-  if (started.length > 0) return started[started.length - 1];
-  return modules.find((m) => !isModuleComplete(m, known));
+  return started ?? modules.find((m) => !isModuleComplete(m, known));
 }
 
 export interface TestOwed {

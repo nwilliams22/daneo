@@ -108,8 +108,14 @@ describe("moduleToContinue", () => {
     mod("m3", 3, ["e", "f"]),
   ];
 
-  it("picks the furthest module that is started but not finished", () => {
+  it("picks the module that is started but not finished", () => {
     const known = new Set(["a", "b", "c"]);
+    expect(moduleToContinue(modules, known)?.id).toBe("m2");
+  });
+
+  it("picks the earliest started module, not the furthest (BAD-855)", () => {
+    // m3 holds a word carried over from a reorder; the learner is in m2.
+    const known = new Set(["a", "b", "c", "e"]);
     expect(moduleToContinue(modules, known)?.id).toBe("m2");
   });
 
