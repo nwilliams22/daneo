@@ -61,6 +61,12 @@ onboarding text through CDP, captures evidence, and stops the emulator:
 bash scripts/android-journey.sh /absolute/path/to/app-x86_64-debug.apk /tmp/daneo-android-evidence daneo-qa-api35
 ```
 
+**Only one Android emulator may run on `paperclip-vm` at a time** (owner, 2026-12-14,
+after two concurrent emulators plus native builds ran the VM out of memory). Before
+starting one, check `pgrep -af qemu-system-x86_64-headless`; if one is running, wait
+for it or reuse it. Do not run an emulator alongside a heavy native build
+(llama.cpp, `cargo build --release`, `tauri build`); do them one after the other.
+
 Use only disposable test emulators: **the runner clears the package's app data**.
 It refuses physical-device serials. Local runs reserve emulator ports 5580/5581
 (override with `ANDROID_EMULATOR_PORT`); they refuse an existing listener/device.
