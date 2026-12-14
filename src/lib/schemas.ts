@@ -203,6 +203,7 @@ export const exportSnapshotSchema = z.object({
         face: z.enum(["gothic", "myeongjo", "hand", "sign"]).optional(),
         faceWordIds: z.array(z.string()).optional(),
         intro: z.boolean().optional(),
+        review: z.boolean().optional(),
       })),
       cursor: z.number().int().nonnegative(),
       answers: z.array(z.object({ stepId: z.string(), correct: z.boolean() })),

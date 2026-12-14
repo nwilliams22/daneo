@@ -21,6 +21,7 @@ import { accuracy } from "../../lib/stats";
 import {
   lastCaught,
   moduleToContinue,
+  nextLessonReviews,
   oldestDueDays,
   planMinutes,
   reviewMinutes,
@@ -151,6 +152,8 @@ export default function TodayPage() {
   const activity = [...results, ...runs.flatMap(r => r.finishedAt === undefined ? [] : [{ at: r.finishedAt }])];
 
   const due = dueNow(cards);
+  const mixedIn = nextLessonReviews(cards);
+  const nextLessonModule = nextLesson ? modulesOrdered.find((m) => m.id === nextLesson.moduleId) : undefined;
   const waited = oldestDueDays(cards);
   const next = moduleToContinue(modulesOrdered, known);
   const nextProgress = next ? moduleProgress(next, known) : undefined;
@@ -269,8 +272,16 @@ export default function TodayPage() {
 
       <section aria-label="Lesson progress" className="mb-7 border-y border-line py-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-4"><DailyGoal /><p><strong className="font-serif text-2xl">{streak}</strong> day streak</p></div>
-        {nextLesson ? <Link className="block min-h-14 rounded-xl bg-teal px-5 py-4 text-center text-lg font-bold text-on-accent"
-          to={`/learn/${nextLesson.moduleId}/lessons/${nextLesson.id.split(":").at(-1)}`}>Continue</Link>
+        {nextLesson ? <>
+          <Link className="block min-h-14 rounded-xl bg-teal px-5 py-4 text-center text-lg font-bold text-on-accent"
+            to={`/learn/${nextLesson.moduleId}/lessons/${nextLesson.id.split(":").at(-1)}`}>Continue lesson</Link>
+          {/* Say what Continue does (BAD-840): the owner pressed it for a week
+              thinking it cleared reviews, while 50 piled up behind it. */}
+          <p data-testid="continue-explainer" className="mt-2.5 text-center text-[13px] leading-relaxed text-muted">
+            {nextLesson.title}{nextLessonModule ? ` of ${LABELS[nextLessonModule.id]}` : ""}: new words
+            {mixedIn > 0 ? `, plus ${mixedIn} of your ${due.length} due review${due.length === 1 ? "" : "s"} mixed in` : ""}.
+          </p>
+        </>
           : <Link className="block min-h-12 py-3 text-center text-teal underline" to="/learn">All lessons finished · Practise again</Link>}
       </section>
 
@@ -297,13 +308,20 @@ export default function TodayPage() {
                 {waited > 0 &&
                   ` · the oldest has waited ${waited} day${waited === 1 ? "" : "s"}`}
               </div>
+              <div className="mt-1 text-[13px] text-muted">
+                {nextLesson && mixedIn > 0
+                  ? due.length > mixedIn
+                    ? `Each lesson clears up to ${mixedIn}. Review only clears them all now.`
+                    : "Your next lesson clears them, or do them on their own now."
+                  : "Review only clears them now, with no new words."}
+              </div>
             </div>
           </div>
           <Link
             to="/review/session"
             className="shrink-0 rounded-full bg-teal px-4 py-2 text-sm font-bold text-on-accent transition-opacity hover:opacity-90"
           >
-            Start review
+            Review only
           </Link>
         </div>
       ) : (

@@ -94,6 +94,7 @@ function stepHeading(run: LessonRun, step: LessonStep): { text: string; retry?: 
   const word = wordById.get(step.itemId);
   if (step.kind === "meet") return { text: "Introducing new words" };
   if (step.intro && word) return { text: `Practise ${word.ko}` };
+  if (step.review) return { text: "Review · due now" };
   if (step.phase === "Mix-in") return { text: "Review an earlier word" };
   if (run.hardMode) return { text: "Listening and typing" };
   return { text: "Mixed practice" };
@@ -178,7 +179,7 @@ function LessonPlayer({ lesson, module }: { lesson: Lesson; module: Module }) {
     {error && <p role="alert" className="my-3 text-clay">{error}</p>}
     {!run ? <>
       <p className="font-korean text-2xl leading-loose">{lesson.wordIds.map(id => wordById.get(id)?.ko).join(" · ")}</p>
-      <p className="my-4 text-muted">Meet each word and practise it straight away, then mix them all together. Finished lessons use listening and typing for a third star. Missed steps return until you get them right.</p>
+      <p className="my-4 text-muted">Meet each word and practise it straight away, then mix them all together. Reviews that are due are mixed in along the way. Finished lessons use listening and typing for a third star. Missed steps return until you get them right.</p>
       <button disabled={busy} onClick={() => void start()} className="w-full rounded-xl bg-teal px-4 py-3 font-bold text-on-accent">Start or resume lesson</button>
       <Link className="mt-4 inline-block py-3 text-sm underline" to={`/learn/${module.id}?tab=guide`}>Read the module guide</Link>
     </> : <NextButton label="Finish lesson" onClick={() => void next()} />}

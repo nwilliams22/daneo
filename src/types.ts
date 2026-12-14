@@ -221,6 +221,9 @@ export interface LessonStep {
   /** Part of a new word's introduction: its Meet card and the quick drills
    *  straight after it (BAD-630). Absent on the mixed review. */
   intro?: boolean;
+  /** A due review from the learner's queue, mixed into the lesson (BAD-840).
+   *  Answering it moves that item's review card, exactly as Review does. */
+  review?: boolean;
 }
 /** Lesson lettering styles: the three content faces plus a heavy signage face. */
 export type LessonFace = FontFace | "sign";

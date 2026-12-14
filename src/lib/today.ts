@@ -16,6 +16,7 @@ import type {
 import { isModuleComplete, moduleProgress } from "./gating";
 import { PASS_PCT } from "./moduleTest";
 import { dueNow } from "./srs";
+import { LESSON_REVIEW_KINDS, lessonReviewQuota } from "./lessons";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -148,4 +149,11 @@ export function oldestDueDays(
   if (due.length === 0) return 0;
   const oldest = Math.min(...due.map((c) => c.due));
   return Math.max(0, Math.floor((startOfDay(now) - startOfDay(oldest)) / DAY_MS));
+}
+
+/** How many of the due reviews the next lesson will mix in (BAD-840), for
+ *  the Today screen's Continue line. Counts the kinds a lesson can ask; the
+ *  lesson itself also skips its own new words, so this is an upper bound. */
+export function nextLessonReviews(cards: SrsCard[], now: number = Date.now()): number {
+  return lessonReviewQuota(dueNow(cards, now).filter((c) => LESSON_REVIEW_KINDS.has(c.kind)).length);
 }

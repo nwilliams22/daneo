@@ -43,3 +43,10 @@ export function planReminders(
   }
   return reminders;
 }
+
+/** Where a tapped reminder lands (BAD-840). The notification says "N reviews
+ *  due", so with anything due it opens the review session that clears them;
+ *  with nothing due it opens Today. */
+export function reminderTapTarget(cards: Pick<SrsCard, "due">[], now = Date.now()): string {
+  return cards.some((card) => card.due <= now) ? "/review/session" : "/today";
+}

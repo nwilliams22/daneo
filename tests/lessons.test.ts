@@ -1,12 +1,14 @@
 import "fake-indexeddb/auto";
-import { beforeEach, expect, it } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 import { allSentences, moduleById, modulesOrdered, wordById } from "../src/content";
-import { advanceLesson, buildLessonSteps, learnedWordOutcomes, splitLessons, type LessonRun } from "../src/lib/lessons";
+import { advanceLesson, buildLessonSteps, lessonReviewQuota, learnedWordOutcomes, splitLessons, type LessonRun } from "../src/lib/lessons";
 import { db } from "../src/db/db";
 import { answerLesson, finishLesson, startLesson } from "../src/db/lessons";
 import { clearAllProgress, recordModuleTest, restore, snapshot } from "../src/db/repo";
 import { parseSnapshot, serializeSnapshot } from "../src/lib/exportImport";
 import { DEFAULT_SETTINGS } from "../src/state/settings";
+import type { SrsCard } from "../src/types";
+import { applyAnswer } from "../src/lib/srs";
 
 const module = moduleById.get("m1")!;
 const lesson = splitLessons(module)[0]!;
@@ -40,7 +42,7 @@ it("orders phases and gates every sentence and distractor, including feedback", 
     const known = new Set<string>();
     for (const l of splitLessons(m)) {
       const after = new Set([...known, ...l.wordIds]);
-      const full = buildLessonSteps(l, m, wordById, allSentences, known, []);
+      const full = buildLessonSteps(l, m, wordById, allSentences, known, []).filter(s => s.phase !== "Mix-in");
       const sequence = full.filter(s => !s.intro);
       // Introductions all come first.
       expect(full.slice(0, full.length - sequence.length).every(s => s.intro), l.id).toBe(true);
@@ -96,7 +98,10 @@ it("mixes earlier and due known words without introducing unlearned review words
   const dueId = lesson.wordIds[2]!;
   const card = { itemId: dueId, kind: "word" as const, due: 0, interval: 0, ease: 0, lapses: 0 };
   const steps = buildLessonSteps(second, module, wordById, allSentences, known, [card]);
-  expect(steps.filter(s => s.phase === "Mix-in").map(s => s.itemId)).toEqual([lesson.wordIds[0], dueId]);
+  const mixed = steps.filter(s => s.phase === "Mix-in");
+  expect(mixed.map(s => s.itemId).sort()).toEqual([lesson.wordIds[0], dueId].sort());
+  expect(mixed.find(s => s.itemId === dueId)!.review).toBe(true);
+  expect(mixed.find(s => s.itemId === lesson.wordIds[0])!.review).toBeUndefined();
 });
 it("requeues every miss until correct, awarding first-try XP only once", () => {
   let run = newRun();
@@ -219,4 +224,87 @@ it("a later hard replay earns three stars and XP once, with listening and typing
   await clearAllProgress();
   await restore(saved.snapshot);
   expect((await db.lessonProgress.get(lesson.id))?.stars).toBe(3);
+});
+
+// BAD-840: due reviews are a real share of every lesson, not one or two.
+/** A real FSRS card reviewed once a week ago, then made due at `due`. */
+const card = (kind: SrsCard["kind"], itemId: string, due: number): SrsCard =>
+  ({ ...applyAnswer(undefined, kind, itemId, true, new Date(Date.now() - 7 * 86_400_000)), due });
+/** Every word of every module before `m`, plus the first lesson of `m`, as known. */
+function backlog(count: number) {
+  const m = modulesOrdered.filter(x => x.wordIds.length > 0)[3]!;
+  const target = splitLessons(m)[1]!;
+  const before = modulesOrdered.slice(0, modulesOrdered.indexOf(m)).flatMap(x => x.wordIds)
+    .concat(splitLessons(m)[0]!.wordIds).filter(id => wordById.has(id));
+  const known = new Set(before);
+  const ids = before.slice(0, count);
+  return { m, target, known, cards: ids.map((id, i) => card("word", id, 1_000 + i)) };
+}
+it("takes half of what is due, at least six, at most twelve, never more than due", () => {
+  expect([0, 1, 3, 6, 9, 12, 15, 20, 24, 30, 50, 400].map(lessonReviewQuota))
+    .toEqual([0, 1, 3, 6, 6, 6, 8, 10, 12, 12, 12, 12]);
+});
+it("mixes the most overdue reviews into a lesson, up to the quota, spread between new words", () => {
+  const { m, target, known, cards } = backlog(50);
+  const steps = buildLessonSteps(target, m, wordById, allSentences, known, cards, 10_000);
+  const reviews = steps.filter(s => s.review);
+  expect(reviews).toHaveLength(12);
+  // Oldest due first: the twelve cards due earliest.
+  expect(reviews.map(s => s.itemId).sort()).toEqual(cards.slice(0, 12).map(c => c.itemId).sort());
+  // Interleaved: some come before the last new word is met, none before the first.
+  const firstMeet = steps.findIndex(s => s.kind === "meet");
+  const lastMeet = steps.map(s => s.kind).lastIndexOf("meet");
+  const at = reviews.map(r => steps.indexOf(r));
+  expect(Math.min(...at)).toBeGreaterThan(firstMeet);
+  expect(at.some(i => i < lastMeet)).toBe(true);
+  // Never between a Meet card and its own drills.
+  steps.forEach((s, i) => { if (s.kind === "meet") expect(steps[i + 1]!.itemId, s.id).toBe(s.itemId); });
+  // New material still leads: reviews are under a third of the lesson.
+  expect(reviews.length / steps.length).toBeLessThan(1 / 3);
+});
+it("asks each due card in its own format so the answer moves that card", () => {
+  const { m, target, known } = backlog(0);
+  const [w1, w2] = [...known];
+  const role = allSentences.find(s => s.wordIds.length && s.wordIds.every(id => known.has(id))
+    && s.ko.some(c => c.role));
+  const cards = [card("word", w1!, 1), card("typing", w2!, 2), card("gap", "g_x", 3), card("font", "f_x", 4)];
+  if (role) cards.push(card("role", role.id, 5));
+  const reviews = buildLessonSteps(target, m, wordById, allSentences, known, cards, 10).filter(s => s.review);
+  expect(reviews.find(s => s.itemId === w1)!.kind).toMatch(/^(pick|meaning)$/);
+  expect(reviews.find(s => s.itemId === w2)!.kind).toBe("typing");
+  // Gap and lettering cards need the Review screen's drills.
+  expect(reviews.some(s => s.itemId === "g_x" || s.itemId === "f_x")).toBe(false);
+});
+it("leaves out cards not yet due, unknown words and the lesson's own words", () => {
+  const { m, target, known } = backlog(0);
+  const [w1] = [...known];
+  const cards = [card("word", w1!, 99_999), card("word", "w_not_a_word", 1), card("word", target.wordIds[0]!, 1)];
+  expect(buildLessonSteps(target, m, wordById, allSentences, known, cards, 10).filter(s => s.review)).toHaveLength(0);
+});
+it("drains a backlog of 50 over successive lessons, at most twelve at a time", async () => {
+  // Real time passes between lessons, so each lesson's own new words (due
+  // again within minutes, FSRS learning steps) join the queue as they would.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  try {
+    const { m, known, cards: seeded } = backlog(50);
+    await db.srsCards.bulkPut(seeded);
+    for (const id of known) await db.knownWords.put({ wordId: id, learnedAt: 0 });
+    const dueCounts: number[] = [];
+    for (const l of splitLessons(m).slice(1, 7)) {
+      vi.setSystemTime(Date.now() + 2 * 3_600_000);
+      const cards = await db.srsCards.toArray();
+      const now = Date.now();
+      dueCounts.push(cards.filter(c => c.due <= now).length);
+      const k = new Set((await db.knownWords.toArray()).map(r => r.wordId));
+      let run = await startLesson({ id: `drain-${l.id}`, lessonId: l.id, moduleId: m.id, wordIds: l.wordIds,
+        steps: buildLessonSteps(l, m, wordById, allSentences, k, cards, now), cursor: 0, answers: [], xp: 0, startedAt: now });
+      expect(run.steps.filter(s => s.review).length).toBeLessThanOrEqual(12);
+      while (run.cursor < run.steps.length) run = await answerLesson(run.id, run.cursor, true);
+      await finishLesson(run.id);
+    }
+    // Measured: 50 → 47 → 40 → 35 → 27 → 19 with two hours between lessons.
+    // Never a wall: every lesson shrinks the queue even as its own new words join it.
+    expect(dueCounts[0]).toBe(50);
+    for (let i = 1; i < dueCounts.length; i++) expect(dueCounts[i]!).toBeLessThan(dueCounts[i - 1]!);
+  } finally { vi.useRealTimers(); }
 });

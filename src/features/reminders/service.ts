@@ -2,7 +2,7 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { create } from "zustand";
 import { liveQuery } from "dexie";
 import { db } from "../../db/db";
-import { localDay, planReminders } from "../../lib/reminders";
+import { localDay, planReminders, reminderTapTarget } from "../../lib/reminders";
 import { en } from "../../lib/english";
 
 export const isAndroid = () => isTauri() && /Android/i.test(navigator.userAgent);
@@ -34,7 +34,7 @@ async function sync() {
     practicedDays: [...new Set(answers.map((answer) => localDay(answer.at)))],
   });
   useReminders.setState({ status, error: null });
-  if (status.tapped) window.location.hash = "/today";
+  if (status.tapped) window.location.hash = reminderTapTarget(cards);
 }
 export function refreshReminders() {
   if (!isAndroid()) return Promise.resolve();
@@ -70,7 +70,10 @@ export function startReminders() {
     useReminders.setState({ error: "Could not read practice progress for reminders." });
   } });
   const resume = () => { if (!document.hidden) void refreshReminders(); };
-  const tapped = () => { window.location.hash = "/today"; void refreshReminders(); };
+  const tapped = () => {
+    void db.srsCards.toArray().then((cards) => { window.location.hash = reminderTapTarget(cards); });
+    void refreshReminders();
+  };
   window.addEventListener("daneo-reminder-tap", tapped);
   document.addEventListener("visibilitychange", resume);
   window.addEventListener("focus", resume);

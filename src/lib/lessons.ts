@@ -1,5 +1,6 @@
-import type { ConfusableItem, Module, Sentence, SrsCard, Word } from "../types";
+import type { ConfusableItem, DrillKind, Module, Sentence, SrsCard, Word } from "../types";
 import { pickWordOrderSentences } from "./lessonSentences";
+import { labelable } from "./roleLabel";
 import { generateWordOptions } from "./distractors";
 import confusablesJson from "../content/confusables.json";
 import { decomposeSyllable, isSyllable, SPLIT_JONG } from "./hangul/jamo";
@@ -106,14 +107,36 @@ export function buildLessonSteps(
   }
   if (own[0]) add("Build", "typing", own[0].id);
   pickWordOrderSentences(sentences, known, lesson.wordIds, mulberry32(fnv1a(lesson.id))).forEach(s => add("Use it", "role", s.id));
-  const earlier = module.wordIds.slice(0, module.wordIds.indexOf(lesson.wordIds[0]!))
-    .filter(id => known.has(id));
-  const due = cards.filter(c => c.due <= now && known.has(c.itemId) && words.has(c.itemId)
-    && !lesson.wordIds.includes(c.itemId)).sort((a, b) => a.due - b.due).map(c => c.itemId);
-  const mixed = [...new Set([earlier[0], due[0], ...earlier, ...due].filter((id): id is string => !!id))];
-  mixed.slice(0, 2).forEach(id => add("Mix-in", "pick", id));
+  // Due reviews from the learner's queue (BAD-840), most overdue first. Each
+  // is asked in the format its card was scheduled for, so answering it moves
+  // that card exactly as the Review screen would.
+  const core = steps.length;
+  const reviewable = cards.filter(c => c.due <= now).sort((a, b) => a.due - b.due)
+    .filter(c => lessonCanReview(c, lesson, words, sentences, known, after));
+  const reviews = [...new Map(reviewable.map(c => [`${c.kind}:${c.itemId}`, c])).values()]
+    .slice(0, lessonReviewQuota(reviewable.length));
+  reviews.forEach((card, i) => {
+    if (card.kind === "word") add("Mix-in", i % 2 ? "meaning" : "pick", card.itemId);
+    else if (card.kind === "typing") add("Mix-in", "typing", card.itemId);
+    else if (card.kind === "role") add("Mix-in", "role", card.itemId);
+    else {
+      const glyph = confusables.find(c => c.id === card.itemId)!;
+      add("Mix-in", "confusable", glyphCarrier(glyph, words, known)!.id);
+      Object.assign(steps.at(-1)!, { optionIds: [], glyphId: glyph.id,
+        glyphOptionIds: generateConfusableOptions(glyph, confusables, rng).map(c => c.id) });
+    }
+    steps.at(-1)!.review = true;
+  });
+  // With fewer than two due, earlier words of the module fill the gap, as
+  // before: every lesson revisits at least two things already learned.
+  const reviewed = new Set(reviews.map(c => c.itemId));
+  module.wordIds.slice(0, module.wordIds.indexOf(lesson.wordIds[0]!))
+    .filter(id => known.has(id) && !reviewed.has(id))
+    .slice(0, Math.max(0, 2 - reviews.length)).forEach(id => add("Mix-in", "pick", id));
+  interleaveReviews(steps, steps.splice(core));
   return assignLessonFaces(steps, known, rng);
 }
+
 
 /** 32-bit FNV-1a. The older `n * 31 + c` seed above overflows float
  *  precision on long ids, so neighbouring lessons can share a seed; it is
@@ -122,6 +145,59 @@ function fnv1a(text: string): number {
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
   return h >>> 0;
+}
+
+/** Kinds of review card a lesson can ask in its own formats. Gap, anatomy
+ *  and lettering cards need the Review screen's drills, so they stay there. */
+export const LESSON_REVIEW_KINDS: ReadonlySet<DrillKind> = new Set<DrillKind>(["word", "typing", "role", "confusable"]);
+
+/**
+ * How many due reviews one lesson takes (BAD-840): half of what is due, at
+ * least six, at most twelve, and never more than is due.
+ *
+ * A first-time lesson is about 30–40 steps, so twelve reviews stays under a
+ * third of it: the lesson is still mostly new material however big the
+ * queue. Half the queue per lesson means one or two lessons clear a normal
+ * day's reviews (3 due → 3, 9 → 6, 20 → 10), and a backlog of 50 drains
+ * 50 → 38 → 26 → 14 → 7 → 1 over five lessons instead of arriving as one wall.
+ */
+export function lessonReviewQuota(due: number): number {
+  return Math.min(due, Math.max(6, Math.min(12, Math.ceil(due / 2))));
+}
+
+/** A known word that shows `glyph`, to carry a confusable review. */
+function glyphCarrier(glyph: ConfusableItem, words: Map<string, Word>, known: Set<string>): Word | undefined {
+  return [...known].map(id => words.get(id)).find((w): w is Word => !!w && [...w.ko].some(ch => {
+    const parts = decomposeSyllable(ch);
+    return !!parts && Object.values(parts).includes(glyph.c);
+  }));
+}
+
+/** Whether this lesson can ask a due card. Words being taught in this very
+ *  lesson are left out: the lesson drills them anyway. */
+export function lessonCanReview(card: SrsCard, lesson: Lesson, words: Map<string, Word>,
+  sentences: Sentence[], known: Set<string>, after: Set<string>): boolean {
+  if (!LESSON_REVIEW_KINDS.has(card.kind) || lesson.wordIds.includes(card.itemId)) return false;
+  if (card.kind === "word" || card.kind === "typing") return known.has(card.itemId) && words.has(card.itemId);
+  if (card.kind === "role") {
+    const sentence = sentences.find(s => s.id === card.itemId);
+    return !!sentence && labelable(sentence) && sentence.wordIds.every(id => after.has(id));
+  }
+  const glyph = confusables.find(c => c.id === card.itemId);
+  return !!glyph && !!glyphCarrier(glyph, words, known);
+}
+
+/** Spreads review steps evenly through the lesson: between one new word's
+ *  drills and the next word's Meet card, and through the mixed practice.
+ *  Never before the first Meet card, and never between a Meet card and its
+ *  own drills. */
+export function interleaveReviews(steps: LessonStep[], reviews: LessonStep[]): void {
+  if (!reviews.length) return;
+  const slots: number[] = [];
+  for (let i = 1; i <= steps.length; i++)
+    if (i === steps.length || steps[i]!.kind === "meet" || !steps[i]!.intro) slots.push(i);
+  const at = reviews.map((_, k) => slots[Math.floor((k + 0.5) * slots.length / reviews.length)]!);
+  for (let k = reviews.length - 1; k >= 0; k--) steps.splice(at[k]!, 0, reviews[k]!);
 }
 
 /** Two syllables from the lesson's other words that are not in `word`. */
