@@ -180,7 +180,7 @@ export default async function (client) {
       return adb('shell','cat','/sdcard/daneo-ui.xml').toString().includes('package="com.google.android.documentsui"');
     };
     await until(pickerOpen,'second save picker');
-    const cancelled = () => evaluate(`document.body.innerText.includes('Export cancelled')`);
+    const cancelled = () => evaluate(`/Export cancell?ed/.test(document.body.innerText)`);
     for (let back=0;back<3;back++) {
       // Android may remove the picker between hierarchy reads. The real app's
       // completion message is authoritative; never dump a closed activity.
@@ -188,7 +188,7 @@ export default async function (client) {
       if (await cancelled()) break;
       adb('shell','input','keyevent','4'); await sleep(900);
     }
-    await until(()=>evaluate(`document.body.innerText.includes('Export cancelled')`),'picker cancellation');
+    await until(()=>evaluate(`/Export cancell?ed/.test(document.body.innerText)`),'picker cancellation');
     await capture('native-export-cancelled');
     report.push({cancellation:'System picker cancelled; app confirms no backup was saved'});
   } finally {
