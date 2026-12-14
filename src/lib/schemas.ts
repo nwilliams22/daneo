@@ -231,7 +231,7 @@ export const exportSnapshotSchema = z.object({
         review: z.boolean().optional(),
       })),
       cursor: z.number().int().nonnegative(),
-      answers: z.array(z.object({ stepId: z.string(), correct: z.boolean() })),
+      answers: z.array(z.object({ stepId: z.string(), correct: z.boolean(), missedItemIds: z.array(z.string()).optional() })),
       xp: z.number().nonnegative(), startedAt: z.number(), finishedAt: z.number().optional(), closed: z.literal("curriculum").optional(),
       hardMode: z.boolean().optional(), stars: z.number().int().min(1).max(3).optional(),
     })).optional(),

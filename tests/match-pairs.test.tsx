@@ -48,7 +48,7 @@ it("a right pair flashes green, plays the success sound and locks; one miss mark
     expect(tile(w.ko).disabled).toBe(true);
   }
   expect(played).toEqual(["incorrect", "correct", "correct", "correct"]);
-  expect(onAnswer).toHaveBeenCalledWith(false);
+  expect(onAnswer).toHaveBeenCalledWith(false, [words[0]!.id]);
   expect(host.textContent).toContain("with 1 wrong try");
 });
 
@@ -56,5 +56,5 @@ it("all pairs right first time passes the step", async () => {
   const onAnswer = vi.fn();
   await act(async () => root.render(<MatchPairsQuestion words={words} onAnswer={onAnswer} onNext={() => {}} />));
   for (const w of words) { await act(async () => tile(w.ko).click()); await act(async () => tile(w.en).click()); }
-  expect(onAnswer).toHaveBeenCalledWith(true);
+  expect(onAnswer).toHaveBeenCalledWith(true, []);
 });

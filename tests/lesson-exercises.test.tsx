@@ -25,7 +25,7 @@ it("rejects mismatches without consuming tiles and reports the round once after 
   expect(host.querySelectorAll("button:disabled")).toHaveLength(0);
   expect(answer).not.toHaveBeenCalled();
   for (const w of words) { await click(w.ko); await click(w.en); }
-  expect(answer).toHaveBeenCalledExactlyOnceWith(false);
+  expect(answer).toHaveBeenCalledExactlyOnceWith(false, [words[0]!.id]);
   expect(host.querySelectorAll("button:disabled")).toHaveLength(10);
 });
 it("supports pair selection with desktop number keys and Enter to continue", async () => {
@@ -35,7 +35,7 @@ it("supports pair selection with desktop number keys and Enter to continue", asy
     await act(async () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "1" })));
     await click(w.en);
   }
-  expect(answer).toHaveBeenCalledExactlyOnceWith(true);
+  expect(answer).toHaveBeenCalledExactlyOnceWith(true, []);
   await act(async () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" })));
   expect(next).toHaveBeenCalledOnce();
 });

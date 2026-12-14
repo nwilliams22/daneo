@@ -22,12 +22,16 @@ const tileClass = "min-h-12 rounded-xl border border-line px-3 py-3 disabled:opa
  *  green with the success sound, then locks. Any miss marks the step wrong, so
  *  it counts against accuracy and returns at the end of the lesson. Reduced
  *  motion keeps the colours and drops the shake (index.css). */
-export function MatchPairsQuestion({ words, face, faceWordIds = [], onAnswer, onNext }: AnswerProps & { words: Word[]; face?: LessonFace; faceWordIds?: string[] }) {
+/** `onAnswer`'s second argument lists the Korean words the learner paired
+ *  wrongly (BAD-852): only those count as missed, not the whole step. */
+export function MatchPairsQuestion({ words, face, faceWordIds = [], onAnswer, onNext }: Omit<AnswerProps, "onAnswer"> & {
+  onAnswer: (correct: boolean, missedIds: string[]) => void; words: Word[]; face?: LessonFace; faceWordIds?: string[] }) {
   const [english] = useState(() => shuffle(words));
   const [selected, setSelected] = useState<string>();
   const [matched, setMatched] = useState<string[]>([]);
   const [flash, setFlash] = useState<{ ko: string; en: string; kind: "right" | "wrong"; n: number }>();
-  const [misses, setMisses] = useState(0);
+  const [missedIds, setMissedIds] = useState<string[]>([]);
+  const misses = missedIds.length;
   const flashTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const submitted = useRef(false);
   const done = matched.length === words.length;
@@ -40,7 +44,7 @@ export function MatchPairsQuestion({ words, face, faceWordIds = [], onAnswer, on
   const chooseEnglish = (word: Word) => {
     if (!selected || submitted.current || matched.includes(word.id)) return;
     if (selected !== word.id) {
-      setMisses(m => m + 1);
+      setMissedIds(m => [...m, selected]);
       show(selected, word.id, "wrong");
       setSelected(undefined);
       void playSfx("incorrect");
@@ -52,7 +56,7 @@ export function MatchPairsQuestion({ words, face, faceWordIds = [], onAnswer, on
     void playSfx("correct");
     if (next.length === words.length) {
       submitted.current = true;
-      onAnswer(misses === 0);
+      onAnswer(misses === 0, [...new Set(missedIds)]);
     }
   };
   // Native Tab/Enter reaches all five rows; number keys select the first four

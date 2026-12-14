@@ -16,6 +16,7 @@ import {
   wordById,
 } from "../../content";
 import { useKnownWords } from "../../db/useKnownWords";
+import { struggledWordIds } from "../../lib/struggled";
 import { moduleProgress } from "../../lib/gating";
 import { dueNow } from "../../lib/srs";
 import { useGapPool } from "../drills/gap/useGapPool";
@@ -95,6 +96,8 @@ export default function DashboardPage() {
 
   const totalWords = allWords.filter((w) => w.pos !== "particle").length;
   const overall = accuracy(results);
+  // Words still struggled with are taught, not yet learned (BAD-852).
+  const learned = known.size - [...struggledWordIds(results)].filter(id => known.has(id)).length;
   const week = accuracy(results, Date.now() - 7 * 24 * 60 * 60 * 1000);
   const groups = accuracyByGroup(
     results,
@@ -116,7 +119,7 @@ export default function DashboardPage() {
         {/* Words learned */}
         <Panel label="Words learned">
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-bold">{known.size}</span>
+            <span className="text-3xl font-bold">{learned}</span>
             <span className="text-sm text-muted">of {totalWords}</span>
           </div>
           {/* 158 module bars in one column was most of this page's 4,100px

@@ -4,6 +4,7 @@ import { Link, Navigate, useParams } from "react-router";
 import { confusables, allSentences, moduleById, sentenceById, wordById } from "../../content";
 import { db } from "../../db/db";
 import { answerLesson, finishLesson, startLesson } from "../../db/lessons";
+import { struggledItems } from "../../lib/struggled";
 import { buildBlocks, buildHardLessonSteps, buildLessonSteps, buildPrompt, isIntroCard, isTogetherLesson, phraseFor, splitLessons, type Lesson, type LessonRun, type LessonStep } from "../../lib/lessons";
 import type { Module, Word } from "../../types";
 import { useKoreanTTS } from "../../audio/useKoreanTTS";
@@ -29,7 +30,7 @@ export const meetButtonLabel = (next: MeetNext | undefined) =>
 
 export function WordStep({ step, onAnswer, onNext, retryMistakes = true, hardMode = false, meetNext, intro }: {
   hardMode?: boolean;
-  retryMistakes?: boolean; step: LessonStep; onAnswer: (correct: boolean) => void; onNext: () => void;
+  retryMistakes?: boolean; step: LessonStep; onAnswer: (correct: boolean, missedIds?: string[]) => void; onNext: () => void;
   meetNext?: MeetNext;
   /** "n of N" for a Meet card during the introductions. */
   intro?: { index: number; total: number };
@@ -142,21 +143,21 @@ function LessonPlayer({ lesson, module }: { lesson: Lesson; module: Module }) {
     moving.current = true; setBusy(true); setError("");
     preloadSfx();
     try {
-      const [rows, cards, prior] = await Promise.all([db.knownWords.toArray(), db.srsCards.toArray(), db.lessonProgress.get(lesson.id)]);
+      const [rows, cards, prior, results] = await Promise.all([db.knownWords.toArray(), db.srsCards.toArray(), db.lessonProgress.get(lesson.id), db.drillResults.toArray()]);
       const known = new Set(rows.map(r => r.wordId));
       const started = await startLesson({ id: crypto.randomUUID(), lessonId: lesson.id, moduleId: module.id,
         // A "Put it together" lesson has no words to replay through listening
         // and typing, so a repeat run builds its sentences again.
-        wordIds: lesson.wordIds, hardMode: !!prior && !isTogetherLesson(lesson), steps: prior && !isTogetherLesson(lesson) ? buildHardLessonSteps(lesson, wordById, known) : buildLessonSteps(lesson, module, wordById, allSentences, known, cards),
+        wordIds: lesson.wordIds, hardMode: !!prior && !isTogetherLesson(lesson), steps: prior && !isTogetherLesson(lesson) ? buildHardLessonSteps(lesson, wordById, known) : buildLessonSteps(lesson, module, wordById, allSentences, known, cards, Date.now(), struggledItems(results)),
         cursor: 0, answers: [], xp: 0, startedAt: Date.now() });
       setCombo(trailingCombo(started.answers));
       setRun(started);
     } catch (e) { setError(String(e)); }
     finally { moving.current = false; setBusy(false); }
   };
-  const answer = (correct: boolean) => {
+  const answer = (correct: boolean, missedIds?: string[]) => {
     if (!run || saving.current) return;
-    saving.current = answerLesson(run.id, run.cursor, correct);
+    saving.current = answerLesson(run.id, run.cursor, correct, missedIds);
     // Observe failures immediately even if the learner hasn't pressed Next yet.
     void saving.current.catch(e => setError(String(e)));
     setPending(correct);
@@ -197,10 +198,10 @@ function LessonPlayer({ lesson, module }: { lesson: Lesson; module: Module }) {
     {!run ? <>
       {isTogetherLesson(lesson) ? <>
         <p className="text-lg">No new words. Build {lesson.sentenceIds!.length} sentences from the words you just learned, then say who does what.</p>
-        <p className="my-4 text-muted">Reviews that are due are mixed in along the way. Missed steps return until you get them right.</p>
+        <p className="my-4 text-muted">Reviews that are due, and words you found hard, are mixed in along the way. A missed step comes back up to twice; anything still hard comes back in your next lessons.</p>
       </> : <>
         <p className="font-korean text-2xl leading-loose">{lesson.wordIds.map(id => wordById.get(id)?.ko).join(" · ")}</p>
-        <p className="my-4 text-muted">Meet each word and practise it straight away, then mix them all together{lesson.phraseIds?.length ? ", then put them into short phrases" : ""}. Reviews that are due are mixed in along the way. Finished lessons use listening and typing for a third star. Missed steps return until you get them right.</p>
+        <p className="my-4 text-muted">Meet each word and practise it straight away, then mix them all together{lesson.phraseIds?.length ? ", then put them into short phrases" : ""}. Reviews that are due, and words you found hard, are mixed in along the way. Finished lessons use listening and typing for a third star. A missed step comes back up to twice; anything still hard comes back in your next lessons.</p>
       </>}
       <button disabled={busy} onClick={() => void start()} className="w-full rounded-xl bg-teal px-4 py-3 font-bold text-on-accent">Start or resume lesson</button>
       <Link className="mt-4 inline-block py-3 text-sm underline" to={`/learn/${module.id}?tab=guide`}>Read the module guide</Link>

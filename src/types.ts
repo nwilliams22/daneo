@@ -270,7 +270,13 @@ export interface LessonStep {
 }
 /** Lesson lettering styles: the three content faces plus a heavy signage face. */
 export type LessonFace = FontFace | "sign";
-export interface LessonAnswer { stepId: string; correct: boolean }
+export interface LessonAnswer {
+  stepId: string;
+  correct: boolean;
+  /** Match the pairs: the Korean words the learner paired wrongly (BAD-852).
+   *  Absent on runs saved before BAD-852. */
+  missedItemIds?: string[];
+}
 export interface LessonRun {
   id: string;
   lessonId: string;

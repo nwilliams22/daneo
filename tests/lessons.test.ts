@@ -109,7 +109,7 @@ it("mixes earlier and due known words without introducing unlearned review words
   expect(mixed.find(s => s.itemId === dueId)!.review).toBe(true);
   expect(mixed.find(s => s.itemId === lesson.wordIds[0])!.review).toBeUndefined();
 });
-it("requeues every miss until correct, awarding first-try XP only once", () => {
+it("requeues a miss (within the retry limits), awarding first-try XP only once", () => {
   let run = newRun();
   while (run.steps[run.cursor]!.kind === "meet") run = advanceLesson(run, true);
   const first = run.steps[run.cursor]!;

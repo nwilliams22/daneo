@@ -7,6 +7,7 @@ import PageHeader from "../../components/PageHeader";
 import PageColumns, { RailBlock, RailStat } from "../../components/PageColumns";
 import { db } from "../../db/db";
 import { useKnownWords } from "../../db/useKnownWords";
+import { struggledWordIds } from "../../lib/struggled";
 import {
   allWords,
   modulesOrdered,
@@ -163,6 +164,8 @@ export default function TodayPage() {
   const week = studyWeek(activity);
   const streak = studyStreak(activity);
   const overall = accuracy(results);
+  // Words still struggled with are taught, not yet learned (BAD-852).
+  const learned = known.size - [...struggledWordIds(results)].filter(id => known.has(id)).length;
 
   const waiting =
     (due.length > 0 ? 1 : 0) + (next ? 1 : 0) + (owed ? 1 : 0);
@@ -217,9 +220,9 @@ export default function TodayPage() {
 
       <RailBlock title="Your progress">
         <RailStat
-          value={known.size}
+          value={learned}
           label={`of ${TOTAL_WORDS} words`}
-          meter={(known.size / TOTAL_WORDS) * 100}
+          meter={(learned / TOTAL_WORDS) * 100}
         />
         <RailStat
           value={modulesDone}

@@ -1,7 +1,9 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { confusableById, sentenceById, wordById } from "../../content";
 import { db } from "../../db/db";
+import { lessonMisses } from "../../lib/lessons";
 import { studyStreak } from "../../lib/today";
 import type { LessonRun } from "../../types";
 
@@ -16,6 +18,24 @@ export function lessonAccuracy(run: LessonRun): number {
 export function formatLessonTime(ms: number): string {
   const s = Math.max(0, Math.round(ms / 1000));
   return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`;
+}
+
+/** What the end screen says will come back (BAD-852): every item missed at
+ *  least once in this run, since one right retry is not proof it is learned.
+ *  Build steps (phrases, sentences) have no review card, so they are not
+ *  listed as coming back. */
+export function comingBack(run: LessonRun): { key: string; ko: string; en?: string }[] {
+  const seen = new Set<string>();
+  return lessonMisses(run).flatMap(({ kind, itemId }) => {
+    if (kind === "build") return [];
+    const word = kind === "word" || kind === "typing" ? wordById.get(itemId) : undefined;
+    const label = word ? { ko: word.ko, en: word.en }
+      : kind === "role" ? (s => s && { ko: s.ko.map(c => c.t).filter(Boolean).join(" ") })(sentenceById.get(itemId))
+      : kind === "confusable" ? (g => g && { ko: g.c, en: g.r })(confusableById.get(itemId)) : undefined;
+    if (!label || seen.has(label.ko)) return [];
+    seen.add(label.ko);
+    return [{ key: `${kind}:${itemId}`, ...label }];
+  });
 }
 
 const reducedMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -44,6 +64,7 @@ export default function LessonReward({ run, bestCombo = 0 }: { run: LessonRun; b
   }, []);
   const stars = run.stars ?? (run.answers.every(a => a.correct) ? 2 : 1);
   const perfect = run.answers.every(a => a.correct);
+  const back = comingBack(run);
   const accuracy = lessonAccuracy(run);
   const stats: [string, string][] = [
     ["Accuracy", `${accuracy}%`],
@@ -66,7 +87,13 @@ export default function LessonReward({ run, bestCombo = 0 }: { run: LessonRun; b
         </div>)}
       </dl>
       {bestCombo >= 3 && <p className="mt-4 text-sm text-jade">Best run: {bestCombo} correct in a row</p>}
-      <p className="mx-auto my-4 max-w-sm text-sm text-muted">{run.hardMode ? "Listening and typing practice complete. Third star earned!" : "Words that need more practice will come back in review."}</p>
+      {back.length ? <div aria-label="Coming back" className="mx-auto my-4 w-full max-w-sm rounded-2xl bg-card px-4 py-3 text-left shadow-panel">
+        <p className="text-sm font-semibold">Still learning: these come back in your next lessons</p>
+        <ul className="mt-2 flex flex-wrap gap-2">{back.map(b => <li key={b.key} className="rounded-xl border border-line px-2 py-1 text-sm">
+          <span className="font-korean">{b.ko}</span>{b.en && <span className="text-muted"> · {b.en}</span>}</li>)}</ul>
+        <p className="mt-2 text-xs text-muted">They stay on your Review page until you get them right on two more days.</p>
+      </div>
+        : <p className="mx-auto my-4 max-w-sm text-sm text-muted">{run.hardMode && stars === 3 ? "Listening and typing practice complete. Third star earned!" : "Words that need more practice will come back in review."}</p>}
     </div>
     <Link to={`/learn/${run.moduleId}`} className="mt-4 block min-h-14 rounded-2xl bg-teal py-4 text-base font-bold text-on-accent">Continue</Link>
     <Link to="/" className="mt-2 inline-block min-h-12 py-3 text-teal underline">Today</Link>

@@ -43,6 +43,8 @@ export function buildLessonSteps(
   known: Set<string>,
   cards: SrsCard[],
   now = Date.now(),
+  /** Items still struggled with (lib/struggled), most-missed first. */
+  struggled: readonly { kind: DrillKind; itemId: string }[] = [],
 ): LessonStep[] {
   const own = lesson.wordIds.map(id => words.get(id)).filter((w): w is Word => !!w);
   const newWords = own.filter(w => !known.has(w.id));
@@ -139,11 +141,20 @@ export function buildLessonSteps(
   // Due reviews from the learner's queue (BAD-840), most overdue first. Each
   // is asked in the format its card was scheduled for, so answering it moves
   // that card exactly as the Review screen would.
+  // Struggled items (BAD-852) go first, due or not, in up to half the slots,
+  // so a word just missed does not wait behind a backlog of overdue ones.
   const core = steps.length;
-  const reviewable = cards.filter(c => c.due <= now).sort((a, b) => a.due - b.due)
-    .filter(c => lessonCanReview(c, lesson, words, sentences, known, after));
-  const reviews = [...new Map(reviewable.map(c => [`${c.kind}:${c.itemId}`, c])).values()]
-    .slice(0, lessonReviewQuota(reviewable.length));
+  const cardByKey = new Map(cards.map(c => [`${c.kind}:${c.itemId}`, c]));
+  const askable = (c: SrsCard | undefined): c is SrsCard => !!c && lessonCanReview(c, lesson, words, sentences, known, after);
+  const struggledCards = [...new Set(struggled.map(s => `${s.kind}:${s.itemId}`))]
+    .map(k => cardByKey.get(k)).filter(askable).slice(0, STRUGGLED_REVIEW_SLOTS);
+  const taken = new Set(struggledCards.map(c => `${c.kind}:${c.itemId}`));
+  const reviewable = [...new Map(cards.filter(c => c.due <= now).sort((a, b) => a.due - b.due)
+    .filter(c => lessonCanReview(c, lesson, words, sentences, known, after))
+    .map(c => [`${c.kind}:${c.itemId}`, c])).values()];
+  const dueLeft = reviewable.filter(c => !taken.has(`${c.kind}:${c.itemId}`));
+  const reviews = [...struggledCards, ...dueLeft.slice(0,
+    Math.max(0, Math.min(lessonReviewQuota(reviewable.length), MAX_LESSON_REVIEWS - struggledCards.length)))];
   reviews.forEach((card, i) => {
     if (card.kind === "word") add("Mix-in", i % 2 ? "meaning" : "pick", card.itemId);
     else if (card.kind === "typing") add("Mix-in", "typing", card.itemId);
@@ -230,8 +241,16 @@ export const LESSON_REVIEW_KINDS: ReadonlySet<DrillKind> = new Set<DrillKind>(["
  * 50 → 38 → 26 → 14 → 7 → 1 over five lessons instead of arriving as one wall.
  */
 export function lessonReviewQuota(due: number): number {
-  return Math.min(due, Math.max(6, Math.min(12, Math.ceil(due / 2))));
+  return Math.min(due, Math.max(6, Math.min(MAX_LESSON_REVIEWS, Math.ceil(due / 2))));
 }
+
+/** The cap on review steps in one lesson, struggled and due together. */
+export const MAX_LESSON_REVIEWS = 12;
+/** Review slots kept for struggled items (BAD-852): half the cap, so due
+ *  reviews still move (at least six a lesson) and, with the lesson's own
+ *  30–40 steps, new material stays the majority. Six a lesson brings a bad
+ *  lesson's misses back within the next one or two lessons. */
+export const STRUGGLED_REVIEW_SLOTS = 6;
 
 /** A known word that shows `glyph`, to carry a confusable review. */
 function glyphCarrier(glyph: ConfusableItem, words: Map<string, Word>, known: Set<string>): Word | undefined {
@@ -357,16 +376,78 @@ export function assignLessonFaces(steps: LessonStep[], known: Set<string>, rng: 
 /** Cards that introduce something and take no answer. */
 export const isIntroCard = (step: Pick<LessonStep, "kind">) => step.kind === "meet" || step.kind === "phraseMeet";
 
-/** A miss appends the same step; there is no failing terminal state. */
-export function advanceLesson(run: LessonRun, correct: boolean): LessonRun {
+/**
+ * Retry limits (BAD-852). A missed step comes back at the end of the lesson,
+ * but each item at most twice (three tries in one sitting), and the whole
+ * lesson at most twelve times.
+ *
+ * Per item, 2: a third wrong answer in a row in the same sitting is a sign
+ * the item needs a night's gap, not a fourth go. It is not dropped: it is on
+ * the struggled-with list and comes back in the next lessons until proven.
+ *
+ * Per lesson, a third of its answered steps, at least 3 and at most 12 (the
+ * same ceiling as the review slots). Lessons are 9–36 answered steps (median
+ * 33 across the course), so a learner who misses everything sees at most a
+ * third more, about 11 extra in a typical lesson, and every lesson ends.
+ */
+export const MAX_RETRIES_PER_ITEM = 2;
+export const MAX_LESSON_RETRIES = 12;
+
+/** Counted from distinct step ids, so it does not grow as retries are added
+ *  and is the same for a run saved before the limits. */
+export function lessonRetryLimit(run: Pick<LessonRun, "steps">): number {
+  const asked = new Set(run.steps.filter(s => !isIntroCard(s)).map(s => s.id)).size;
+  return Math.min(MAX_LESSON_RETRIES, Math.max(3, Math.ceil(asked / 3)));
+}
+
+/** The item a retry is counted against: the glyph for a confusable step,
+ *  the step itself for match-the-pairs (several words), else the item. */
+const retryKey = (s: LessonStep) => s.kind === "pairs" ? `step:${s.id}` : s.glyphId ?? s.itemId;
+
+/** Retries already queued, counted from the steps alone: a retry is a repeat
+ *  of an earlier step id. So a run saved before the limits (0.1.1) is
+ *  counted the same way, and simply finishes once its queue is used up. */
+export function retriesQueued(run: Pick<LessonRun, "steps">, key?: string): number {
+  const seen = new Set<string>();
+  let n = 0;
+  for (const s of run.steps) {
+    if (seen.has(s.id)) { if (key === undefined || retryKey(s) === key) n++; }
+    else seen.add(s.id);
+  }
+  return n;
+}
+
+/** A miss appends the same step while the retry limits allow; there is no
+ *  failing terminal state, and a lesson always reaches its end. */
+export function advanceLesson(run: LessonRun, correct: boolean, missedItemIds?: string[]): LessonRun {
   const step = run.steps[run.cursor];
   if (!step || run.finishedAt) return run;
   if (isIntroCard(step)) return { ...run, cursor: run.cursor + 1 };
   const firstTry = !run.answers.some(a => a.stepId === step.id);
+  const retry = !correct && retriesQueued(run) < lessonRetryLimit(run)
+    && retriesQueued(run, retryKey(step)) < MAX_RETRIES_PER_ITEM;
   return { ...run, cursor: run.cursor + 1,
-    steps: correct ? run.steps : [...run.steps, step],
-    answers: [...run.answers, { stepId: step.id, correct }],
+    steps: retry ? [...run.steps, step] : run.steps,
+    answers: [...run.answers, { stepId: step.id, correct, ...(missedItemIds?.length ? { missedItemIds } : {}) }],
     xp: run.xp + (correct && firstTry ? 10 : 0) };
+}
+
+/** Items this run answered wrong at least once, in the order first missed.
+ *  A pairs miss counts only the words recorded as mismatched; an older run
+ *  with no record counts none of them rather than all. */
+export function lessonMisses(run: LessonRun): { kind: "word" | "typing" | "role" | "confusable" | "build"; itemId: string }[] {
+  const out = new Map<string, { kind: "word" | "typing" | "role" | "confusable" | "build"; itemId: string }>();
+  const byId = new Map(run.steps.map(s => [s.id, s]));
+  for (const a of run.answers) {
+    if (a.correct) continue;
+    const s = byId.get(a.stepId);
+    if (!s || isIntroCard(s)) continue;
+    const kind = s.kind === "typing" ? "typing" : s.kind === "role" ? "role" : s.kind === "confusable" ? "confusable"
+      : s.kind === "build" ? "build" : "word";
+    const ids = s.kind === "pairs" ? a.missedItemIds ?? [] : [s.glyphId ?? s.itemId];
+    for (const itemId of ids) out.set(`${kind}:${itemId}`, { kind, itemId });
+  }
+  return [...out.values()];
 }
 
 /** All taught words are learned; unproven or missed words need early review.
