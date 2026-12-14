@@ -2,11 +2,7 @@ import { Link, useSearchParams } from "react-router";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "../../db/db";
 import PageHeader from "../../components/PageHeader";
-import {
-  currentlyMissed,
-  missedWordsByModule,
-  type MissedRef,
-} from "../../lib/stats";
+import { PROOF_DAYS, struggledItems, struggleKey } from "../../lib/struggled";
 import { moduleLabels } from "../../lib/moduleLabel";
 import { dueNow, formatDueIn, nextDueAt } from "../../lib/srs";
 import {
@@ -19,84 +15,50 @@ import {
 } from "../../content";
 import MissedBlock from "../learn/MissedBlock";
 import { useGapPool, type GapPool } from "../drills/gap/useGapPool";
-import type { DrillKind, GapItem, Word } from "../../types";
+import type { DrillKind } from "../../types";
 
 const LABELS = moduleLabels(modulesOrdered);
 
-interface ResolvedMiss {
-  id: string;
-  big: string;
-  small: string;
-}
+/** Chips shown on the page; the count in the heading is the full list. */
+const SHOWN = 40;
 
-const sentenceMiss = (id: string): ResolvedMiss | null => {
-  const s = sentenceById.get(id);
-  return s
-    ? {
-        id,
-        big: s.ko.map((c) => c.t).filter(Boolean).join(" "),
-        small: s.en.map((c) => c.t).filter(Boolean).join(" "),
-      }
-    : null;
-};
-
-const kindSections = (
-  gapById: Map<string, GapItem>,
-): {
-  kind: DrillKind;
-  title: string;
-  drillTo: string;
-  resolve: (itemId: string) => ResolvedMiss | null;
-}[] => [
-  {
-    kind: "confusable",
-    title: "Confusables",
-    drillTo: "/drill/confusables/quiz?review=1",
-    resolve: (id) => {
+/** The Korean and the gloss shown for one item, or null when its content is
+ *  gone (a removed word or discovery). */
+function resolveItem(
+  kind: DrillKind,
+  id: string,
+  gapPool: GapPool,
+): { big: string; small: string } | null {
+  switch (kind) {
+    case "confusable": {
       const c = confusableById.get(id);
-      return c ? { id, big: c.c, small: c.r } : null;
-    },
-  },
-  {
-    kind: "anatomy",
-    title: "Sentence anatomy",
-    drillTo: "/drill/anatomy?review=1",
-    resolve: sentenceMiss,
-  },
-  {
-    kind: "role",
-    title: "Sentence roles",
-    drillTo: "/drill/anatomy?review=1&mode=label",
-    resolve: sentenceMiss,
-  },
-  {
-    kind: "gap",
-    title: "Literal vs. real",
-    drillTo: "/drill/gap/quiz?review=1",
-    resolve: (id) => {
-      const g = gapById.get(id);
-      return g ? { id, big: g.ko, small: g.real } : null;
-    },
-  },
-  {
-    kind: "typing",
-    title: "Typing",
-    drillTo: "/drill/typing?review=1",
-    resolve: (id) => {
-      const w = wordById.get(id);
-      return w ? { id, big: w.ko, small: w.en } : null;
-    },
-  },
-  {
-    kind: "font",
-    title: "Cross-font",
-    drillTo: "/drill/fonts",
-    resolve: (id) => {
+      return c ? { big: c.c, small: c.r } : null;
+    }
+    case "anatomy":
+    case "role": {
+      const s = sentenceById.get(id);
+      return s
+        ? {
+            big: s.ko.map((c) => c.t).filter(Boolean).join(" "),
+            small: s.en.map((c) => c.t).filter(Boolean).join(" "),
+          }
+        : null;
+    }
+    case "gap": {
+      const g = gapPool.byId.get(id);
+      return g ? { big: g.ko, small: g.real } : null;
+    }
+    case "font": {
       const l = fontLetterById.get(id);
-      return l ? { id, big: l.c, small: l.r } : null;
-    },
-  },
-];
+      return l ? { big: l.c, small: l.r } : null;
+    }
+    case "typing":
+    case "word": {
+      const w = wordById.get(id);
+      return w ? { big: w.ko, small: w.en } : null;
+    }
+  }
+}
 
 /** `/review?module=m1` — where the module test's "waiting in Review" link
  *  lands (Nick, 2026-10-25). The queue below holds these items among
@@ -171,97 +133,74 @@ function DueQueuePanel() {
   );
 }
 
-function MissedSections({ gapPool }: { gapPool: GapPool }) {
+/** "Struggled with" (BAD-851): everything the learner got wrong and has not
+ *  yet proven, on the shared rule in `lib/struggled`. A correct retry in the
+ *  same lesson does not clear an item; right answers on two later days do. */
+function StruggledSection({ gapPool }: { gapPool: GapPool }) {
   const results = useLiveQuery(() => db.drillResults.toArray(), []);
-  if (!results) return null;
+  const cards = useLiveQuery(() => db.srsCards.toArray(), []);
+  if (!results || !cards) return null;
 
-  const missed = currentlyMissed(results);
-  const byKind = new Map<DrillKind, MissedRef[]>();
-  for (const m of missed) {
-    const list = byKind.get(m.kind) ?? [];
-    list.push(m);
-    byKind.set(m.kind, list);
-  }
-
-  const drillSections = kindSections(gapPool.byId).map((k) => ({
-    key: k.kind,
-    title: k.title,
-    drillTo: k.drillTo,
-    cta: "Drill these",
-    items: (byKind.get(k.kind) ?? [])
-      .map((m) => k.resolve(m.itemId))
-      .filter((x): x is ResolvedMiss => x !== null),
-  }));
-
-  // Vocab-MCQ misses (kind "word") come from module tests, so the re-drill
-  // route is per module: one card per module, its test as the CTA.
-  const wordsByModule = missedWordsByModule(
-    missed,
-    (id) => wordById.get(id)?.moduleId,
-  );
-  const vocabSections = modulesOrdered
-    .filter((m) => wordsByModule.has(m.id))
-    .map((m) => ({
-      key: `word:${m.id}`,
-      title: `Vocabulary · ${m.title}`,
-      drillTo: `/learn/${m.id}/test`,
-      cta: "Retake test",
-      items: (wordsByModule.get(m.id) ?? [])
-        .map((id) => wordById.get(id))
-        .filter((w): w is Word => w !== undefined)
-        .map((w) => ({ id: w.id, big: w.ko, small: w.en })),
-    }));
-
-  const sections = [...drillSections, ...vocabSections].filter(
-    (s) => s.items.length > 0,
-  );
-
-  if (sections.length === 0)
-    return (
-      <div className="rounded-panel bg-card shadow-panel px-6 py-12 text-center">
-        <div className="font-korean text-4xl">✓</div>
-        <div className="mt-3 text-sm font-semibold">Nothing to review</div>
-        <p className="mx-auto mt-1.5 max-w-xs text-[13px] leading-relaxed text-muted">
-          Miss something in any drill or module test and it will appear here
-          until you answer it correctly.
-        </p>
-      </div>
-    );
+  const items = struggledItems(results)
+    .map((s) => {
+      const r = resolveItem(s.kind, s.itemId, gapPool);
+      return r ? { ...r, key: struggleKey(s), misses: s.misses, provenDays: s.provenDays } : null;
+    })
+    .filter((x): x is NonNullable<typeof x> => x !== null);
+  const dueCount = dueNow(cards).length;
 
   return (
-    <div className="flex flex-col gap-4">
-      {sections.map((s) => (
-        <div
-          key={s.key}
-          className="rounded-panel bg-card shadow-panel px-4 py-3.5"
+    <section aria-labelledby="struggled-heading" className="rounded-panel bg-card shadow-panel px-4 py-3.5">
+      <div className="flex items-center justify-between gap-3">
+        <h2
+          id="struggled-heading"
+          className="text-[11px] font-semibold tracking-[0.15em] text-clay uppercase"
         >
-          <div className="mb-2.5 flex items-center justify-between">
-            <div className="text-[11px] font-semibold tracking-[0.15em] text-clay uppercase">
-              {s.title} · {s.items.length}
-            </div>
-            <Link
-              to={s.drillTo}
-              className="inline-flex shrink-0 items-center justify-center rounded-full bg-teal px-3.5 py-1.5 text-xs font-bold text-on-accent transition-opacity hover:opacity-90"
-            >
-              {s.cta}
-            </Link>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {s.items.map((m) => (
-              <div
-                key={m.id}
+          Struggled with{items.length > 0 && ` · ${items.length}`}
+        </h2>
+        {items.length > 0 && (
+          <Link
+            to="/review/struggled"
+            className="inline-flex shrink-0 items-center justify-center rounded-full bg-teal px-3.5 py-1.5 text-xs font-bold text-on-accent transition-opacity hover:opacity-90"
+          >
+            Practise these
+          </Link>
+        )}
+      </div>
+      {items.length === 0 ? (
+        <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
+          {dueCount > 0
+            ? `No wrong answers waiting. That is separate from your daily review: ${dueCount} item${dueCount === 1 ? " is" : "s are"} still due above.`
+            : "No wrong answers waiting. Anything you get wrong in a lesson, drill or test shows up here."}
+        </p>
+      ) : (
+        <>
+          <p className="mt-1 text-[12.5px] leading-relaxed text-muted">
+            Things you got wrong, most-missed first. Each one stays here until
+            you answer it right on {PROOF_DAYS} separate later days.
+          </p>
+          <ul className="mt-2.5 flex flex-wrap gap-2">
+            {items.slice(0, SHOWN).map((m) => (
+              <li
+                key={m.key}
                 className="flex items-baseline gap-1.5 rounded-xl bg-fill px-2.5 py-1.5"
               >
-                <span className="font-korean text-lg leading-none">
-                  {m.big}
-                </span>
+                <span className="font-korean text-lg leading-none">{m.big}</span>
                 <span className="text-xs text-muted">{m.small}</span>
-              </div>
+                {m.misses > 1 && (
+                  <span className="text-[11px] font-semibold text-clay">×{m.misses}</span>
+                )}
+              </li>
             ))}
-          </div>
-        </div>
-      ))}
-    </div>
+          </ul>
+          {items.length > SHOWN && (
+            <p className="mt-2 text-xs text-muted">
+              and {items.length - SHOWN} more
+            </p>
+          )}
+        </>
+      )}
+    </section>
   );
 }
 
@@ -274,12 +213,12 @@ export default function ReviewPage() {
       <PageHeader
         eyebrow="한국어 · Review"
         title="Review"
-        blurb="The spaced queue brings items back as their intervals run out; the strip below tracks anything whose last answer was wrong."
+        blurb="Two things live here. Daily review brings items back when they are due. Struggled with lists what you got wrong, until you prove you know it."
       />
 
       <FromModuleTest />
       <DueQueuePanel />
-      <MissedSections gapPool={gapPool} />
+      <StruggledSection gapPool={gapPool} />
 
       <p className="mt-5 text-center text-[11.5px] leading-relaxed text-muted">
         Wrong answers reschedule to come back within minutes; correct answers

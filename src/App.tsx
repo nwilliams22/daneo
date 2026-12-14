@@ -21,6 +21,7 @@ import GapDrill from "./features/drills/gap/GapDrill";
 import TypingDrill from "./features/drills/typing/TypingDrill";
 import ReviewPage from "./features/review/ReviewPage";
 import ReviewSessionRoute from "./features/review/ReviewSession";
+import StruggledPracticeRoute from "./features/review/StruggledPractice";
 import DashboardPage from "./features/dashboard/DashboardPage";
 import ExplorePage from "./features/explore/ExplorePage";
 import SettingsPage from "./features/settings/SettingsPage";
@@ -68,6 +69,7 @@ export default function App() {
         <Route path="/drill/typing" element={<TypingDrill />} />
         <Route path="/review" element={<ReviewPage />} />
         <Route path="/review/session" element={<ReviewSessionRoute />} />
+        <Route path="/review/struggled" element={<StruggledPracticeRoute />} />
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/explore" element={<ExplorePage />} />
         {TutorPage && <Route path="/tutor" element={<Suspense fallback={null}><TutorPage /></Suspense>} />}

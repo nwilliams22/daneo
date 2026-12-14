@@ -398,8 +398,8 @@ await sess.evaluate(`(location.hash = '#/review'), 'ok'`);
 await reloadPage("review");
 const review = await waitFor(async () =>
   sess.evaluate(`(() => { const t = document.body?.innerText || '';
-    return { ready: t.includes('Nothing to review') || t.includes('Retake test') || t.includes('due now'),
-      empty: t.includes('Nothing to review'), text: t.slice(t.indexOf('Review') >= 0 ? t.indexOf('Review') : 0, 600) }; })()`),
+    return { ready: t.includes('No wrong answers waiting') || t.includes('Practise these') || t.includes('due now'),
+      empty: t.includes('No wrong answers waiting'), text: t.slice(t.indexOf('Review') >= 0 ? t.indexOf('Review') : 0, 600) }; })()`),
 );
 console.log("review empty:", review.empty);
 console.log("--- review page ---\n" + (review.text || "").trim() + "\n-------------------");
