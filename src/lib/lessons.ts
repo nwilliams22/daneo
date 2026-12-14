@@ -298,15 +298,20 @@ export function advanceLesson(run: LessonRun, correct: boolean): LessonRun {
     xp: run.xp + (correct && firstTry ? 10 : 0) };
 }
 
-/** All taught words are learned; unproven or missed words need early review. */
+/** All taught words are learned; unproven or missed words need early review.
+ *  A word is proven by a correct Recall answer, and by a correct typing answer
+ *  when the lesson asked for one. Lessons once typed every word; since tiles
+ *  replaced most typing steps, requiring typing for every word marked nearly
+ *  all of them shaky and sent them straight back to the queue (BAD-840). */
 export function learnedWordOutcomes(run: LessonRun) {
   return run.wordIds.map(wordId => {
     const steps = run.steps.filter(s => s.itemId === wordId || (s.kind === "pairs" && s.optionIds.includes(wordId)));
     const correctIn = (predicate: (s: LessonStep) => boolean) => steps.some(s =>
       predicate(s) && run.answers.some(a => a.stepId === s.id && a.correct));
     const missed = steps.some(s => run.answers.some(a => a.stepId === s.id && !a.correct));
+    const typed = steps.some(s => s.kind === "typing");
     return { wordId, shaky: missed || !correctIn(s => s.phase === "Recall")
-      || !correctIn(s => s.kind === "typing") };
+      || (typed && !correctIn(s => s.kind === "typing")) };
   });
 }
 

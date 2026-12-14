@@ -26,7 +26,9 @@ export function answerLesson(runId: string, cursor: number, correct: boolean) {
     if (step.kind !== "meet") {
       const kind = step.kind === "typing" ? "typing" : step.kind === "role" ? "role" : step.kind === "confusable" ? "confusable" : "word";
       const itemIds = step.kind === "pairs" ? step.optionIds : [step.glyphId ?? step.itemId];
-      for (const itemId of itemIds) await logDrillResult({ kind, itemId, correct });
+      // A due review moves its card exactly as Review would; anything the lesson
+      // itself introduces gets its first review in days, not minutes.
+      for (const itemId of itemIds) await logDrillResult({ kind, itemId, correct, firstReviewLater: !step.review });
       if (next.xp > run.xp) await db.xpEvents.add({ id: `${run.id}:answer:${step.id}`, amount: 10, at: Date.now() });
     }
     await db.lessonRuns.put(next);

@@ -116,13 +116,33 @@ it("requeues every miss until correct, awarding first-try XP only once", () => {
   expect(run.cursor).toBe(run.steps.length);
   expect(run.xp).toBe(xp);
 });
-it("requires recall AND typing proof; missed or untested words are shaky", () => {
+it("requires recall proof, and typing proof where the lesson typed the word; missed words are shaky", () => {
   let run = newRun();
   while (run.cursor < run.steps.length) run = advanceLesson(run, true);
-  const outcomes = learnedWordOutcomes(run);
-  expect(outcomes.filter(o => !o.shaky).map(o => o.wordId)).toEqual(lesson.wordIds.slice(0, 1));
+  // A clean run proves every word (BAD-840: untyped words are no longer shaky).
+  expect(learnedWordOutcomes(run).every(o => !o.shaky)).toBe(true);
   const typing = run.steps.find(s => s.kind === "typing")!;
-  expect(learnedWordOutcomes({ ...run, answers: [...run.answers, { stepId: typing.id, correct: false }] })[0]!.shaky).toBe(true);
+  const outcomes = learnedWordOutcomes({ ...run, answers: [...run.answers, { stepId: typing.id, correct: false }] });
+  expect(outcomes.find(o => o.wordId === typing.itemId)!.shaky).toBe(true);
+  expect(outcomes.filter(o => o.shaky)).toHaveLength(1);
+  // With no recall answer on record, a word is unproven.
+  const word = lesson.wordIds.find(id => id !== typing.itemId)!;
+  const recall = new Set(run.steps.filter(s => s.phase === "Recall" && (s.itemId === word || s.optionIds.includes(word))).map(s => s.id));
+  const noRecall = { ...run, answers: run.answers.filter(a => !recall.has(a.stepId)) };
+  expect(learnedWordOutcomes(noRecall).find(o => o.wordId === word)!.shaky).toBe(true);
+});
+it("schedules what a lesson introduces days ahead, not minutes; a missed item still comes back soon", async () => {
+  const now = new Date("2026-12-14T10:00:00Z");
+  const later = applyAnswer(undefined, "word", "w_x", true, now, { firstReviewLater: true });
+  expect(later.due - now.getTime()).toBeGreaterThanOrEqual(86_400_000);
+  const plain = applyAnswer(undefined, "word", "w_x", true, now);
+  expect(plain.due - now.getTime()).toBeLessThan(3_600_000);
+  const missed = applyAnswer(undefined, "word", "w_x", false, now, { firstReviewLater: true });
+  expect(missed.due - now.getTime()).toBeLessThan(3_600_000);
+  // An existing card (a due review) moves as Review moves it.
+  const existing = applyAnswer(undefined, "word", "w_x", true, new Date(now.getTime() - 3 * 86_400_000));
+  expect(applyAnswer(existing, "word", "w_x", true, now, { firstReviewLater: true }))
+    .toEqual(applyAnswer(existing, "word", "w_x", true, now));
 });
 it("resumes, persists answers, finishes atomically, and survives duplicate submissions and backup", async () => {
   let run = await startLesson(newRun());
@@ -143,7 +163,8 @@ it("resumes, persists answers, finishes atomically, and survives duplicate submi
   expect((await db.xpEvents.toArray()).reduce((sum, e) => sum + e.amount, 0)).toBe(answered.length * 10 + 40);
   expect(run.xp).toBe(answered.length * 10 + 40);
   expect((await db.lessonProgress.get(lesson.id))?.stars).toBe(2);
-  expect((await db.srsCards.get(["word", lesson.wordIds[6]!]))!.due).toBeLessThanOrEqual(Date.now() + 60_000);
+  // A clean lesson's words come back in days, not minutes (BAD-840).
+  expect((await db.srsCards.get(["word", lesson.wordIds[6]!]))!.due).toBeGreaterThan(Date.now() + 20 * 3_600_000);
   expect(run.steps.find(s => s.kind === "pairs")!.optionIds).toHaveLength(5);
   expect(run.steps.find(s => s.kind === "tiles")!.tileDistractors).toHaveLength(2);
   expect(run.steps.find(s => s.kind === "jamo")!.tileDistractors).toHaveLength(2);
@@ -302,9 +323,9 @@ it("drains a backlog of 50 over successive lessons, at most twelve at a time", a
       while (run.cursor < run.steps.length) run = await answerLesson(run.id, run.cursor, true);
       await finishLesson(run.id);
     }
-    // Measured: 50 → 47 → 40 → 35 → 27 → 19 with two hours between lessons.
-    // Never a wall: every lesson shrinks the queue even as its own new words join it.
-    expect(dueCounts[0]).toBe(50);
-    for (let i = 1; i < dueCounts.length; i++) expect(dueCounts[i]!).toBeLessThan(dueCounts[i - 1]!);
+    // Twelve a lesson, and what each lesson teaches waits days before its
+    // first review, so the queue really shrinks: 50 → 38 → 26 → 14 → 7 → 1.
+    // (Before BAD-840 lessons fed it a dozen items within minutes.)
+    expect(dueCounts).toEqual([50, 38, 26, 14, 7, 1]);
   } finally { vi.useRealTimers(); }
 });

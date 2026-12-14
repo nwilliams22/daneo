@@ -14,6 +14,12 @@ import type { DrillKind, SrsCard } from "../types";
 // interval" of PROJECT.md §5), correct → Good.
 
 const f = fsrs(); // default parameters
+// A lesson has already drilled a new item several times in a row, so its
+// first correct answer there skips FSRS's minutes-long learning steps and
+// goes straight to a first review in days (BAD-840). Without this, every
+// lesson put a dozen items back in the queue within ten minutes, and the
+// queue grew faster than anything could clear it.
+const fLesson = fsrs({ enable_short_term: false });
 
 function toFsrsCard(c: SrsCard): Card {
   return {
@@ -48,17 +54,21 @@ function fromFsrsCard(kind: DrillKind, itemId: string, card: Card): SrsCard {
 }
 
 /** One graded answer, anywhere in the app, moves the item's card:
- *  a missing card is created first, so every drilled item enters SRS. */
+ *  a missing card is created first, so every drilled item enters SRS.
+ *  `firstReviewLater`: a correct first answer schedules the first review in
+ *  days rather than minutes (lessons, which drill the item right there). */
 export function applyAnswer(
   existing: SrsCard | undefined,
   kind: DrillKind,
   itemId: string,
   correct: boolean,
   now: Date = new Date(),
+  opts: { firstReviewLater?: boolean } = {},
 ): SrsCard {
   const card = existing ? toFsrsCard(existing) : createEmptyCard(now);
   const grade: Grade = correct ? Rating.Good : Rating.Again;
-  const { card: next } = f.next(card, now, grade);
+  const scheduler = !existing && correct && opts.firstReviewLater ? fLesson : f;
+  const { card: next } = scheduler.next(card, now, grade);
   return fromFsrsCard(kind, itemId, next);
 }
 

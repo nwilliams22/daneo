@@ -42,8 +42,11 @@ export function logDrillResult(opts: {
   itemId: string;
   correct: boolean;
   face?: FontFace;
+  /** See applyAnswer: lessons schedule a new item's first review in days. */
+  firstReviewLater?: boolean;
 }) {
-  const row: DrillResult = { ...opts, at: Date.now() };
+  const { firstReviewLater, ...result } = opts;
+  const row: DrillResult = { ...result, at: Date.now() };
   return db.transaction(
     "rw",
     [db.drillResults, db.srsCards, db.moduleTests],
@@ -51,7 +54,7 @@ export function logDrillResult(opts: {
       await db.drillResults.add(row);
       const existing = await db.srsCards.get([opts.kind, opts.itemId]);
       await db.srsCards.put(
-        applyAnswer(existing, opts.kind, opts.itemId, opts.correct),
+        applyAnswer(existing, opts.kind, opts.itemId, opts.correct, new Date(), { firstReviewLater }),
       );
       // Getting it right anywhere — review, a drill, the practice session —
       // takes it off the module's "missed on your last test" list.
