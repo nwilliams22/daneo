@@ -2,6 +2,7 @@ import type { Transaction } from "dexie";
 import modulesJson from "../content/modules.json";
 import v5LegacyJson from "./curriculumV5Legacy.json";
 import v6LegacyJson from "./curriculumV6Legacy.json";
+import v7LegacyJson from "./curriculumV7Legacy.json";
 import { isTogetherLesson, splitLessons } from "../lib/lessons";
 import type { LessonProgress, LessonRun, Module } from "../types";
 
@@ -14,14 +15,16 @@ import type { LessonProgress, LessonRun, Module } from "../types";
 // v5 — the reordered opening (CURRICULUM.md §2a, BAD-845): M1 and M2 authored,
 //      N1/N2 added, casual words moved to M19.
 // v6 — Ring 1 regrouped (BAD-846): M3–M30 authored.
+// v7 — M31 lists its particle 마다 (BAD-863): lesson 2 gains it.
 
 /** The lesson layout this build writes into backups. */
-export const CURRICULUM_VERSION = 6;
+export const CURRICULUM_VERSION = 7;
 
 /** Each change: the modules it touched, and their lessons just before it. */
 const CHANGES: Record<number, Record<string, string[][]>> = {
   5: v5LegacyJson as Record<string, string[][]>,
   6: v6LegacyJson as Record<string, string[][]>,
+  7: v7LegacyJson as Record<string, string[][]>,
 };
 
 /** Modules whose lessons changed in v5: new or regrouped, or lost/gained words. */

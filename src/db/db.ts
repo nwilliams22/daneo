@@ -56,17 +56,25 @@ db.version(4).stores({}).upgrade(async tx => {
 // v5 — the reordered opening (CURRICULUM.md §2a, BAD-845): authored lessons in
 // M1 and M2, numbers modules N1 and N2, informal words moved to M19.
 // v6 — Ring 1 regrouped into authored lessons (BAD-846): M3–M30.
+// v7 — M31 lists its particle 마다 (BAD-863): lesson 2 gains it.
 // Lesson progress in the changed modules is recomputed from known words;
 // words, review cards, drill history, XP and module tests are untouched.
 // A v4 profile runs both steps in one upgrade: v5 recomputes against the
 // pre-v5 layout everything changed since, so v6 must not read it again as
 // the v5 layout.
-let recomputedFromV4 = false;
+// The first step that runs recomputes everything changed since; the later
+// steps of the same upgrade skip, and the last one clears the flag.
+let recomputed = false;
 db.version(5).stores({}).upgrade(async tx => {
-  recomputedFromV4 = true;
+  recomputed = true;
   await migrateCurriculum(tx, 4);
 });
 db.version(6).stores({}).upgrade(async tx => {
-  if (recomputedFromV4) { recomputedFromV4 = false; return; }
+  if (recomputed) return;
+  recomputed = true;
   await migrateCurriculum(tx, 5);
+});
+db.version(7).stores({}).upgrade(async tx => {
+  if (recomputed) { recomputed = false; return; }
+  await migrateCurriculum(tx, 6);
 });

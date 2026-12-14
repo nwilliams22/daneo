@@ -2264,3 +2264,17 @@ its pre-v5 layout, and backups carry `curriculum: 6`. Test of record:
 M3). Rings 2–3 stay positional: the validator reports 766 of 766 positional
 lessons not yet buildable. Positional-lesson tests now use Ring 2 (m31).
 House romanization exceptions added for 맛없어요 and 칫솔을.
+
+### 2026-12-14 — M31 lists its particle 마다 (BAD-863)
+
+`w_p_mada` (마다) had `moduleId: "m31"` but sat in no module's `wordIds`, so
+no lesson taught it. Ring 2 particles are listed like other words (M41 처럼,
+M43 나/이나/씩, M47 께서/만큼, M54 대로); M31 now lists 마다 at the end of
+lesson 2, the one slot that leaves M31's other six lessons unchanged.
+`validate:content` now errors on a word its module does not list
+(`orphan-word`; Ring 1 particles stay exempt, per CURRICULUM §4) and on a word
+listed in a module other than its `moduleId` (`word-module-mismatch`).
+Dexie v7 reuses the recompute against `src/db/curriculumV7Legacy.json`:
+M31 lesson 2 reopens for a learner who finished it and meets only 마다;
+words, cards, XP and the other lessons are kept. Backups carry
+`curriculum: 7`. Test of record: `tests/curriculum-v7-migration.test.ts`.

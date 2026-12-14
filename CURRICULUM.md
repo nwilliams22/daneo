@@ -717,8 +717,11 @@ nominalizer (-는 것). ≈ 90 patterns — TOPIK-I-level competency.
 
 Every vocab module ships, in one session-sized unit:
 
-1. **Words** — ~36–40 in `words.json` (`moduleId` set; particles as
-   `pos: "particle"` outside the checklist), all typeable Hangul.
+1. **Words** — ~36–40 in `words.json` (`moduleId` set), all typeable
+   Hangul. Particles are `pos: "particle"`: in Ring 1 they sit outside the
+   checklist (markdown and gloss teach them); from Ring 2 on the module's
+   `wordIds` lists them so a lesson teaches them. `validate:content` enforces
+   both (BAD-863).
 2. **Sentences** — 10–14 three-layer entries using only same-or-earlier
    vocab; at least one per new grammar point; dropped-subject `t: ""` where
    natural Korean drops it.

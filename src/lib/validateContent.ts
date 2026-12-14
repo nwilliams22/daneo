@@ -12,6 +12,7 @@ export interface ContentError {
     | "missing-word"
     | "missing-sentence"
     | "orphan-word"
+    | "word-module-mismatch"
     | "orphan-sentence"
     | "multi-module-word"
     | "multi-module-sentence"
@@ -78,7 +79,10 @@ export function validateContent(bundle: ContentBundle): ContentError[] {
         err("missing-sentence", `Module ${m.id} lists unknown sentence "${sid}"`);
   }
 
-  // ---- every non-particle word belongs to exactly one module checklist ----
+  // ---- every word belongs to exactly one module checklist: its own ----
+  // Ring 1 particles sit outside the checklist by design (CURRICULUM.md §4):
+  // the module's markdown and the gloss teach them. From Ring 2 on, a
+  // particle is listed like any other word, so a lesson teaches it.
   const wordToModule = new Map<string, string>();
   for (const m of bundle.modules) {
     for (const wid of m.wordIds) {
@@ -91,10 +95,18 @@ export function validateContent(bundle: ContentBundle): ContentError[] {
     }
   }
   for (const w of bundle.words) {
-    if (w.pos !== "particle" && !wordToModule.has(w.id))
+    const listedIn = wordToModule.get(w.id);
+    if (listedIn === undefined) {
+      const ring1Particle = w.pos === "particle" && (moduleById.get(w.moduleId)?.ring ?? 1) === 1;
+      if (!ring1Particle)
+        err(
+          "orphan-word",
+          `Word "${w.id}" (${w.ko}) is in no module checklist — module ${w.moduleId} must list it or it can never be learned`,
+        );
+    } else if (listedIn !== w.moduleId)
       err(
-        "orphan-word",
-        `Word "${w.id}" (${w.ko}) is in no module checklist — it can never be learned`,
+        "word-module-mismatch",
+        `Word "${w.id}" (${w.ko}) has moduleId ${w.moduleId} but is listed in module ${listedIn}`,
       );
   }
 

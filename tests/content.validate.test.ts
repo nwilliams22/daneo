@@ -93,6 +93,26 @@ describe("validator catches broken content", () => {
     expect(codes(validateContent(b))).toContain("orphan-word");
   });
 
+  it("flags a Ring 2 particle its module does not list", () => {
+    const b = clone();
+    const m31 = b.modules.find((m) => m.id === "m31")!;
+    m31.wordIds = m31.wordIds.filter((id) => id !== "w_p_mada");
+    const errors = validateContent(b).filter((e) => e.code === "orphan-word");
+    expect(errors.map((e) => e.message)).toEqual([expect.stringContaining('"w_p_mada"')]);
+  });
+
+  it("keeps Ring 1 particles outside the checklist", () => {
+    const b = clone();
+    expect(b.modules.find((m) => m.id === "m1")!.wordIds).not.toContain("w_p_neun");
+    expect(codes(validateContent(b))).not.toContain("orphan-word");
+  });
+
+  it("flags a word listed in a module other than its own", () => {
+    const b = clone();
+    b.words.find((w) => w.id === "w_p_mada")!.moduleId = "m32";
+    expect(codes(validateContent(b))).toContain("word-module-mismatch");
+  });
+
   it("flags a sentence in no module", () => {
     const b = clone();
     const m1 = b.modules.find((m) => m.id === "m1")!;

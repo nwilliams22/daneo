@@ -25,7 +25,7 @@ it("imports the unchanged legacy fixture and round-trips its migrated progress",
   // Who's who still needs 한국 and 나 moved to M19 — so no lesson is granted,
   // and every word and review card survives.
   expect(saved.tables.lessonProgress).toEqual([]);
-  expect(saved.curriculum).toBe(6);
+  expect(saved.curriculum).toBe(7);
   for (const key of ["knownWords", "srsCards", "drillResults"] as const) {
     expect(saved.tables[key]).toHaveLength(7);
     expect(saved.tables[key]).toEqual(expect.arrayContaining<unknown>(legacy.tables[key]));

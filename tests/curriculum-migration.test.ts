@@ -65,7 +65,7 @@ it("migrates an owner-like profile: M1 complete, N1.1 complete, N1.2 next, every
   old.close();
 
   await db.open();
-  expect(db.verno).toBe(6);
+  expect(db.verno).toBe(7);
 
   // Nothing keyed by word, and no XP or test result, moved by a byte.
   expect(JSON.stringify(await db.srsCards.toArray())).toBe(cardsBefore);

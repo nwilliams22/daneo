@@ -33,9 +33,9 @@ export default async function({send,evaluate,output}) {
  await evaluate(`location.hash='#/learn/m31'`);
  await until(`!!document.querySelector('ol[aria-label="Lesson path"]')`);
  if(!await evaluate(`!document.querySelector('a[href="#/learn/m31/test"]')`))throw Error('M31 test open before its lessons');
- // The app teaches what the module lists (splitLessons slices module.wordIds),
- // not every word whose moduleId says m31: w_p_mada is tagged m31 but listed
- // in no module, so it is never taught and must not be expected in knownWords.
+ // The app teaches what the module lists (splitLessons slices module.wordIds);
+ // validate:content keeps that equal to every word whose moduleId says m31,
+ // the particle 마다 included (BAD-863).
  const m31=JSON.parse(await readFile(new URL('../src/content/modules.json', import.meta.url),'utf8')).find(m=>m.id==='m31');
  const byId=new Map(JSON.parse(await readFile(new URL('../src/content/words.json', import.meta.url),'utf8')).map(w=>[w.id,w]));
  const words=m31.wordIds.map(id=>byId.get(id));

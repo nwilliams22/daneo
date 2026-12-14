@@ -49,7 +49,7 @@ it("regroups a v5 profile part-way through M3: finished groups kept, next lesson
   old.close();
 
   await db.open();
-  expect(db.verno).toBe(6);
+  expect(db.verno).toBe(7);
 
   // Words, cards and XP are untouched; the opening's progress (not regrouped
   // in v6) is kept row for row — v5's recompute does not run again.
