@@ -50,11 +50,12 @@ const WINDOW = 8;
 
 const ringOf = (m: Module) => m.ring ?? 1;
 
-/** The short badge at the head of a row: the course number for a module, 읽기
- *  for a reading, the code for an appendix. */
+/** The short badge at the head of a row: the course number for a module, N1
+ *  or N2 for a numbers module, 읽기 for a reading, the code for an appendix. */
 function badgeFor(m: Module): string {
   const label = LABELS[m.id];
   if (label.startsWith("Module ")) return label.slice(7);
+  if (label.startsWith("Numbers ")) return `N${label.slice(8)}`;
   if (label.startsWith("Appendix ")) return label.slice(9);
   return "읽기";
 }

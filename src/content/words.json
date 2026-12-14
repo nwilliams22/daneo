@@ -282,7 +282,7 @@
     "en": "hello",
     "pos": "phrase",
     "moduleId": "m1",
-    "notes": "The standard polite greeting. Between close friends it shortens to just 안녕 (annyeong)."
+    "notes": "The standard polite greeting, at any time of day. The casual version waits for Module 19."
   },
   {
     "id": "w_gamsahamnida",
@@ -1054,7 +1054,7 @@
     "en": "mother",
     "pos": "noun",
     "moduleId": "m4",
-    "notes": "The respectful form. At home you'll mostly hear 엄마."
+    "notes": "The respectful form, and the one to use about your mother to others. The family word for mum waits for Module 19."
   },
   {
     "id": "w_abeoji",
@@ -1063,7 +1063,7 @@
     "en": "father",
     "pos": "noun",
     "moduleId": "m4",
-    "notes": "The respectful form. At home: 아빠."
+    "notes": "The respectful form, and the one to use about your father to others. The family word for dad waits for Module 19."
   },
   {
     "id": "w_eomma",
@@ -1200,7 +1200,7 @@
     "en": "we / our — and \"my\" for shared things",
     "pos": "noun",
     "moduleId": "m4",
-    "notes": "우리 엄마, 우리 집, 우리 나라 — \"my\" mom/house/country, said as \"our.\" The gap deck has the story."
+    "notes": "우리 어머니, 우리 집, 우리 나라 — \"my\" mother/house/country, said as \"our.\" The gap deck has the story."
   },
   {
     "id": "w_haksaeng",

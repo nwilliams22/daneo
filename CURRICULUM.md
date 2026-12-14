@@ -62,7 +62,7 @@ may only use same-or-earlier vocabulary (validator-enforced, as always).
 | ~ | The Story of Hangul | — | — *(moved to the front 2026-08-02 — read the design story, then learn the letters)* |
 | M1 | First Words That Work Together | 35 | 은/는, 이/가, 을/를, 에 · -아/어/해요 · 이에요/예요 |
 | N1 | Numbers 1: 일 이 삼 | 15 | Sino numbers · 만-grouping · copula on prices |
-| N2 | Numbers 2: 하나 둘 셋 | 21 | native numbers · counting frame · 몇 · hybrid clock |
+| N2 | Numbers 2: 하나 둘 셋 | 22 | native numbers · counting frame · 몇 · hybrid clock |
 | M2 | Today, Yesterday, and What You Do | 21 | 도, 에서, 하고 · past -았/었어요 |
 
 ## 2a. The opening path, reordered *(owner feedback 2026-12-13, BAD-842)*
