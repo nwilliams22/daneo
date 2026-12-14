@@ -132,9 +132,9 @@ it("plays the shared screen through a miss, reload, typing and persisted complet
   expect(host.querySelector(`[aria-label="${xp} XP earned"]`)).toBeTruthy();
   expect(host.textContent).toContain("Accuracy");
   expect(await db.knownWords.count()).toBe(4);
-  // Build steps log no drill result (phrases have no review card); match
-  // pairs logs one per word (four, so three extra); plus the missed retry.
-  const logged = answered.filter(s => s.kind !== "build");
-  expect(await db.drillResults.count()).toBe(new Set(logged.map(s => s.id)).size + 3 + 1);
+  // Every answered step logs a drill result (build steps too, so phrases
+  // have a mastery level, BAD-854); match pairs logs one per word (four, so
+  // three extra); plus the missed retry.
+  expect(await db.drillResults.count()).toBe(new Set(answered.map(s => s.id)).size + 3 + 1);
   expect((await db.lessonProgress.toArray())[0]!.stars).toBe(1);
 });

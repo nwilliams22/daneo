@@ -605,6 +605,99 @@ and `tools/iou.py`, quotes checked) → commit → parallel drafters → review
 (`verify-draft.py`, `tools/quotes.py`) → `merge-draft.py` → index.ts →
 validate → one commit per module → push → delete drafts.
 
+## 2d. Mastery levels — every item stays in lessons until mastered *(owner 2026-12-14, BAD-854)*
+
+Every word, phrase, sentence role and look-alike letter a lesson teaches has a
+level. It keeps coming back in lessons ("carry-over") until it is mastered;
+after that it comes back only as a refresher, through the normal due reviews
+(BAD-840). Code: `src/lib/mastery.ts` (levels), `planExtras` and
+`practiceNext` in `src/lib/lessons.ts` (budget). Tests: `tests/mastery.test.ts`,
+`tests/mastery-sim.test.ts`.
+
+**One data source.** Levels are computed from `drillResults` — the same rows
+`src/lib/struggled.ts` (BAD-851/852) reads — plus the review card for items
+taught before levels existed. Nothing extra is stored, so levels and struggled
+cannot disagree.
+
+### The levels
+
+| Level | Name | Shown as |
+| --- | --- | --- |
+| 0 | Not started | nothing |
+| 1 | New | 1 of 4 rising bars filled |
+| 2 | Learning | 2 of 4 |
+| 3 | Familiar | 3 of 4 |
+| 4 | Strong | 4 of 4 |
+| 5 | Mastered | a square seal with a tick, like a name stamp |
+
+The indicator (`src/components/MasteryMeter.tsx`) is Daneo's own: the level
+reads from how many bars are filled and from the seal's shape, and the name is
+written beside it (or is the accessible name in tight rows), so it never relies
+on colour. It shows on every exercise card, in the end-of-lesson "Levels" list
+(with ↑/↓ for items that moved), and in each module's word and phrase list.
+
+### What moves an item
+
+- Each **local calendar day** on which the item is answered counts once. A day
+  with only right answers moves it **up one level**; a day with any wrong answer
+  moves it **down one, never below 1**. A miss slows an item; it never wipes it.
+- So a level rises at most once a day, and **mastery takes at least five
+  separate days** (seven through lessons alone, because of the rests below).
+- A **word** must also be right in **two kinds of exercise** (recognise, recall,
+  listen, type) before it reaches Mastered. Carried words are asked in the first
+  type they have not been right in yet, so this happens on the way. Phrases,
+  roles and letters have one exercise each, so one is enough.
+- A **struggled** item (BAD-852) stops at Strong until it is proven (right on two
+  later days). Struggled items are the slowest growers and keep their own,
+  earlier slots in every lesson.
+- A word's meaning and typing answers are one item.
+- **Phrases** now log a drill result and get a phrase review card when built, so
+  they have levels like words (BAD-852 noted they had none). The phrase card is
+  kept off the Review screen; phrases come back as build steps in lessons.
+
+### Carry-over and rests
+
+An unmastered item rests after it was last practised before a lesson carries it
+again: New and Learning come back the next day, Familiar after two days, Strong
+after three. Lowest level first, then longest rested.
+
+### The lesson budget
+
+A new-word lesson keeps the **12 extra steps** it had before BAD-854, so it is no
+longer than today's lessons. In order: up to **6 struggled**, then **3 due
+reviews kept**, then up to **6 carried**, then more due reviews up to the BAD-840
+quota.
+
+When **24 or more** items are waiting (struggled, or carried and rested), the
+next lesson is a **practice lesson**: no new words, **30 answered steps** (the
+median lesson is 33) — up to 12 struggled, 6 due kept, then carry-over, then any
+due left. At most **two practice lessons in a row**, then new words come anyway,
+so a learner who keeps missing still moves on, more slowly. That is how "many
+unmastered → fewer new words, not longer lessons" works.
+
+**No duplicates.** Each item (a word counts once whatever the exercise) is
+asked at most once per lesson outside its own retries: an item both carried and
+due is asked once, and it counts as both.
+
+### Existing learners
+
+Nobody is reset. Rows from before levels carry no exercise type; for those, the
+item's review card counts too: FSRS stability of **21 days or more = Mastered**,
+**7 or more = at least Strong**. These "legacy" items are **not carried over** —
+they keep coming back through due reviews as before — so the next lessons get no
+flood of old words. Tested with an owner-like profile (10 days in, about 50 due).
+
+### Two simulated weeks (`MASTERY_SIM_OUT=out.txt npx vitest run tests/mastery-sim.test.ts`)
+
+| Learner | Steps per lesson (mean) | New words in 14 days | Unmastered on day 14 | Mastered on day 14 |
+| --- | --- | --- | --- | --- |
+| Good, 3 lessons/day | 33 (was 37) | 93 (was 166) | 86 (was 320) | 91 (was 3) |
+| Average, 2/day | 37 (was 41) | 63 (was 115) | 71 (was 217) | 46 (was 3) |
+| Struggling, 2/day | 41 (was 46) | 56 (was 115) | 67 (was 218) | 39 (was 2) |
+
+Lessons get slightly shorter, new words keep coming (more slowly for a weaker
+learner), and the unmastered pile levels off instead of growing every day.
+
 ## 3. Glue coverage checklist — Ring 1 (the beginner set)
 
 Complete when the map above ships: all case/topic particles (은/는, 이/가,

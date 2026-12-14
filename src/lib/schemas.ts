@@ -21,6 +21,7 @@ export const drillKindSchema = z.enum([
   "typing",
   "word",
   "role",
+  "phrase",
 ]);
 
 export const wordSchema = z.object({
@@ -184,6 +185,7 @@ export const exportSnapshotSchema = z.object({
         correct: z.boolean(),
         at: z.number(),
         face: fontFaceSchema.optional(),
+        format: z.enum(["recognise", "recall", "listen", "type", "build"]).optional(),
       }),
     ),
     srsCards: z.array(

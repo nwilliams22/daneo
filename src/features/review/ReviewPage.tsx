@@ -16,6 +16,7 @@ import {
 import MissedBlock from "../learn/MissedBlock";
 import { useGapPool, type GapPool } from "../drills/gap/useGapPool";
 import type { DrillKind } from "../../types";
+import { phraseFor } from "../../lib/lessons";
 
 const LABELS = moduleLabels(modulesOrdered);
 
@@ -56,6 +57,10 @@ function resolveItem(
     case "word": {
       const w = wordById.get(id);
       return w ? { big: w.ko, small: w.en } : null;
+    }
+    case "phrase": {
+      const p = phraseFor(id);
+      return p ? { big: p.ko.join(" "), small: p.en } : null;
     }
   }
 }

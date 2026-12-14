@@ -8,6 +8,7 @@ import PageColumns, { RailBlock, RailStat } from "../../components/PageColumns";
 import { db } from "../../db/db";
 import { useKnownWords } from "../../db/useKnownWords";
 import { learnedWords } from "../../lib/struggled";
+import { usePracticeNext } from "../../db/useMastery";
 import {
   allWords,
   modulesOrdered,
@@ -148,7 +149,8 @@ export default function TodayPage() {
   const tests = useLiveQuery(() => db.moduleTests.toArray(), []);
   const lessons = useLiveQuery(() => db.lessonProgress.toArray(), []);
   const runs = useLiveQuery(() => db.lessonRuns.toArray(), []);
-  if (!known || !cards || !results || !tests || !lessons || !runs) return null;
+  const practice = usePracticeNext();
+  if (!known || !cards || !results || !tests || !lessons || !runs || !practice) return null;
   const nextLesson = modulesOrdered.flatMap(splitLessons).find(l => !lessons.some(p => p.lessonId === l.id));
   const activity = [...results, ...runs.flatMap(r => r.finishedAt === undefined ? [] : [{ at: r.finishedAt }])];
 
@@ -276,7 +278,18 @@ export default function TodayPage() {
 
       <section aria-label="Lesson progress" className="mb-7 border-y border-line py-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-4"><DailyGoal /><p><strong className="font-serif text-2xl">{streak}</strong> day streak</p></div>
-        {nextLesson ? <>
+        {nextLesson && practice.next ? <>
+          {/* BAD-854: with this much still growing, the next lesson practises
+              it instead of adding new words; the new lesson stays one tap away. */}
+          <Link className="block min-h-14 rounded-xl bg-teal px-5 py-4 text-center text-lg font-bold text-on-accent"
+            to="/practice">Practice lesson</Link>
+          <p data-testid="continue-explainer" className="mt-2.5 text-center text-[13px] leading-relaxed text-muted">
+            No new words this time: {practice.waiting} words and phrases you have met are waiting to grow a level.
+            New words come back once fewer are waiting.
+          </p>
+          <Link className="mt-1 block min-h-12 py-3 text-center text-[13px] text-teal underline"
+            to={`/learn/${nextLesson.moduleId}/lessons/${nextLesson.id.split(":").at(-1)}`}>Start {nextLesson.title} anyway</Link>
+        </> : nextLesson ? <>
           <Link className="block min-h-14 rounded-xl bg-teal px-5 py-4 text-center text-lg font-bold text-on-accent"
             to={`/learn/${nextLesson.moduleId}/lessons/${nextLesson.id.split(":").at(-1)}`}>Continue lesson</Link>
           {/* Say what Continue does (BAD-840): the owner pressed it for a week

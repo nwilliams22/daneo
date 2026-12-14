@@ -6,6 +6,10 @@ import { useKnownWords } from "../../db/useKnownWords";
 import { missedWordIds } from "../../lib/testMisses";
 import AudioButton from "../../components/AudioButton";
 import Rom from "../../components/Rom";
+import MasteryMeter from "../../components/MasteryMeter";
+import { useAllMastery } from "../../db/useMastery";
+import { allPhrases } from "../../content";
+import { levelOf } from "../../lib/mastery";
 
 const GROUPS: { pos: Word["pos"][]; label: string }[] = [
   { pos: ["noun", "pronoun"], label: "Nouns & pronouns" },
@@ -30,8 +34,11 @@ export default function VocabChecklist({ module }: { module: Module }) {
   const words = module.wordIds
     .map((id) => wordById.get(id))
     .filter((w): w is Word => w !== undefined);
+  // Mastery levels (BAD-854), for every word and the module's phrases.
+  const mastery = useAllMastery();
+  const phrases = allPhrases.filter((p) => p.moduleId === module.id);
 
-  if (!known) return null;
+  if (!known || !mastery) return null;
   const done = words.filter((w) => known.has(w.id)).length;
   const complete = done === words.length;
   const needPractice = words.filter((w) => missed.has(w.id)).length;
@@ -98,6 +105,7 @@ export default function VocabChecklist({ module }: { module: Module }) {
                     <span className="ml-auto pl-2 text-right text-[13px] text-muted">
                       {w.en}
                     </span>
+                    {isKnown && <MasteryMeter level={levelOf(mastery, "word", w.id)} size="sm" label={false} className="shrink-0" />}
                     <AudioButton text={w.ko} />
                   </div>
                 );
@@ -106,6 +114,29 @@ export default function VocabChecklist({ module }: { module: Module }) {
           </div>
         );
       })}
+
+      {phrases.length > 0 && (
+        <div className="mb-3 last:mb-0">
+          <div className="mb-1.5 px-1 text-xs font-semibold text-muted">Phrases</div>
+          <div className="overflow-hidden rounded-xl bg-paper">
+            {phrases.map((p) => {
+              const level = levelOf(mastery, "phrase", p.id);
+              return (
+                <div key={p.id} className="vocab-phrase flex w-full items-center gap-3 border-b border-line px-3 py-2 last:border-b-0">
+                  <span className="font-korean text-lg leading-tight font-medium">{p.ko.join(" ")}</span>
+                  <span className="ml-auto pl-2 text-right text-[13px] text-muted">{p.en}</span>
+                  {level > 0 && <MasteryMeter level={level} size="sm" label={false} className="shrink-0" />}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <p className="mb-1 mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-[11.5px] text-muted">
+        <span>Levels:</span>
+        {[1, 2, 3, 4, 5].map((l) => <MasteryMeter key={l} level={l} size="sm" />)}
+      </p>
 
       {complete && (
         <div className="mt-3 rounded-xl border-t border-jade/40 px-3 pt-2.5 text-center text-[13px] font-semibold text-jade">

@@ -76,10 +76,15 @@ export function isDue(card: SrsCard, now: number = Date.now()): boolean {
   return card.due <= now;
 }
 
-/** The daily queue: every due card across every drill kind, oldest due
- *  first. Mixing kinds needs no extra logic — they share one queue. */
+/** Kinds only a lesson can ask (BAD-854): a phrase is reviewed by putting its
+ *  blocks in order, which the Review screen has no drill for. Their due cards
+ *  come back in lessons, and the Review screen's queue and counts leave them out. */
+export const LESSON_ONLY_KINDS: ReadonlySet<DrillKind> = new Set<DrillKind>(["phrase"]);
+
+/** The daily queue: every due card across every drill kind the Review screen
+ *  asks, oldest due first. Mixing kinds needs no extra logic — they share one queue. */
 export function dueNow(cards: SrsCard[], now: number = Date.now()): SrsCard[] {
-  return cards.filter((c) => isDue(c, now)).sort((a, b) => a.due - b.due);
+  return cards.filter((c) => isDue(c, now) && !LESSON_ONLY_KINDS.has(c.kind)).sort((a, b) => a.due - b.due);
 }
 
 /** A due time in the learner's terms — "in 6 min", "on Tue". Shared by the
@@ -103,6 +108,7 @@ export function nextDueAt(
 ): number | undefined {
   let min: number | undefined;
   for (const c of cards) {
+    if (LESSON_ONLY_KINDS.has(c.kind)) continue;
     if (c.due > now && (min === undefined || c.due < min)) min = c.due;
   }
   return min;

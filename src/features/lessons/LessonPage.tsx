@@ -1,11 +1,15 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router";
-import { confusables, allSentences, moduleById, sentenceById, wordById } from "../../content";
+import { confusables, allSentences, moduleById, modulesOrdered, sentenceById, wordById } from "../../content";
 import { db } from "../../db/db";
 import { answerLesson, finishLesson, startLesson } from "../../db/lessons";
 import { struggledItems } from "../../lib/struggled";
-import { buildBlocks, buildHardLessonSteps, buildLessonSteps, buildPrompt, isIntroCard, isTogetherLesson, phraseFor, splitLessons, type Lesson, type LessonRun, type LessonStep } from "../../lib/lessons";
+import { masteryLevels } from "../../lib/mastery";
+import { useItemMastery } from "../../db/useMastery";
+import MasteryMeter from "../../components/MasteryMeter";
+import type { DrillKind } from "../../types";
+import { buildBlocks, buildHardLessonSteps, buildLessonSteps, buildPrompt, isIntroCard, isTogetherLesson, phraseFor, PRACTICE_LESSON_ID, splitLessons, type Lesson, type LessonRun, type LessonStep } from "../../lib/lessons";
 import type { Module, Word } from "../../types";
 import { useKoreanTTS } from "../../audio/useKoreanTTS";
 import AudioButton from "../../components/AudioButton";
@@ -110,10 +114,38 @@ function stepHeading(run: LessonRun, step: LessonStep): { text: string; retry?: 
   if (step.kind === "role" && !step.review) return { text: "Who does what?" };
   if (step.intro && word) return { text: `Practise ${word.ko}` };
   if (step.review && step.struggled) return { text: "Review · still learning" };
+  if (step.carry) return { text: "Not mastered yet" };
   if (step.review) return { text: "Review · due now" };
   if (step.phase === "Mix-in") return { text: "Review an earlier word" };
   if (run.hardMode) return { text: "Listening and typing" };
   return { text: "Mixed practice" };
+}
+
+/** The item a step's mastery level belongs to (BAD-854). Match the pairs
+ *  covers several words and a sentence build has no level, so none. */
+export function stepMasteryItem(step: LessonStep): { kind: DrillKind; itemId: string } | undefined {
+  if (isIntroCard(step) || step.kind === "pairs") return undefined;
+  if (step.kind === "build") return phraseFor(step.itemId) ? { kind: "phrase", itemId: step.itemId } : undefined;
+  if (step.kind === "role") return { kind: "role", itemId: step.itemId };
+  if (step.kind === "confusable") return step.glyphId ? { kind: "confusable", itemId: step.glyphId } : undefined;
+  return { kind: "word", itemId: step.itemId };
+}
+
+/** The current item's level above the question, and the change once it is
+ *  answered: a level moves once a day, on the day's first answer. */
+function StepMastery({ step }: { step: LessonStep }) {
+  const item = stepMasteryItem(step);
+  const mastery = useItemMastery(item?.kind, item?.itemId);
+  const [first, setFirst] = useState<number>();
+  const level = mastery?.level ?? 0;
+  useEffect(() => { if (mastery !== undefined && first === undefined) setFirst(level); }, [mastery, first, level]);
+  if (!item || mastery === undefined || first === undefined) return null;
+  const change = level - first;
+  return <span className="flex items-center gap-2">
+    <MasteryMeter level={level} size="sm" />
+    {change !== 0 && <span role="status" className={`mastery-change text-[11px] font-bold ${change > 0 ? "text-jade" : "text-clay"}`}>
+      {change > 0 ? "↑ up a level" : "↓ down a level"}</span>}
+  </span>;
 }
 
 /** Consecutive correct answers at the end of the run so far. */
@@ -146,10 +178,14 @@ function LessonPlayer({ lesson, module }: { lesson: Lesson; module: Module }) {
     try {
       const [rows, cards, prior, results] = await Promise.all([db.knownWords.toArray(), db.srsCards.toArray(), db.lessonProgress.get(lesson.id), db.drillResults.toArray()]);
       const known = new Set(rows.map(r => r.wordId));
+      const practice = lesson.id === PRACTICE_LESSON_ID;
       const started = await startLesson({ id: crypto.randomUUID(), lessonId: lesson.id, moduleId: module.id,
         // A "Put it together" lesson has no words to replay through listening
         // and typing, so a repeat run builds its sentences again.
-        wordIds: lesson.wordIds, hardMode: !!prior && !isTogetherLesson(lesson), steps: prior && !isTogetherLesson(lesson) ? buildHardLessonSteps(lesson, wordById, known) : buildLessonSteps(lesson, module, wordById, allSentences, known, cards, Date.now(), struggledItems(results)),
+        wordIds: lesson.wordIds, hardMode: !!prior && !isTogetherLesson(lesson) && !practice,
+        steps: prior && !isTogetherLesson(lesson) && !practice ? buildHardLessonSteps(lesson, wordById, known)
+          : buildLessonSteps(lesson, module, wordById, allSentences, known, cards, Date.now(), struggledItems(results),
+            { levels: masteryLevels(results, cards), practice }),
         cursor: 0, answers: [], xp: 0, startedAt: Date.now() });
       setCombo(trailingCombo(started.answers));
       setRun(started);
@@ -192,12 +228,17 @@ function LessonPlayer({ lesson, module }: { lesson: Lesson; module: Module }) {
   };
   const step = run?.steps[run.cursor];
   if (run?.finishedAt !== undefined) return <div className="lesson-screen mx-auto flex max-w-read flex-col"><LessonReward run={run} bestCombo={bestCombo} /></div>;
+  const practice = lesson.id === PRACTICE_LESSON_ID;
+  const home = practice ? "/today" : `/learn/${module.id}`;
   if (!run || !step) return <div className="mx-auto max-w-read pb-6">
-    <Link className="inline-block py-3 text-sm text-muted" to={`/learn/${module.id}`}>← Back to module</Link>
+    <Link className="inline-block py-3 text-sm text-muted" to={home}>{practice ? "← Today" : "← Back to module"}</Link>
     <h1 className="my-3 font-serif text-2xl">{lesson.title}</h1>
     {error && <p role="alert" className="my-3 text-clay">{error}</p>}
     {!run ? <>
-      {isTogetherLesson(lesson) ? <>
+      {practice ? <>
+        <p className="text-lg">No new words this time. A full lesson of words and phrases you have met but not mastered yet, plus anything you found hard and reviews that are due.</p>
+        <p className="my-4 text-muted">Each one grows a level on the first day you get it right, and is mastered after five such days. New words come back once fewer are waiting.</p>
+      </> : isTogetherLesson(lesson) ? <>
         <p className="text-lg">No new words. Build {lesson.sentenceIds!.length} sentences from the words you just learned, then say who does what.</p>
         <p className="my-4 text-muted">Reviews that are due, and words you found hard, are mixed in along the way. A missed step comes back up to twice; anything still hard comes back in your next lessons.</p>
       </> : <>
@@ -205,7 +246,7 @@ function LessonPlayer({ lesson, module }: { lesson: Lesson; module: Module }) {
         <p className="my-4 text-muted">Meet each word and practise it straight away, then mix them all together{lesson.phraseIds?.length ? ", then put them into short phrases" : ""}. Reviews that are due, and words you found hard, are mixed in along the way. Finished lessons use listening and typing for a third star. A missed step comes back up to twice; anything still hard comes back in your next lessons.</p>
       </>}
       <button disabled={busy} onClick={() => void start()} className="w-full rounded-xl bg-teal px-4 py-3 font-bold text-on-accent">Start or resume lesson</button>
-      <Link className="mt-4 inline-block py-3 text-sm underline" to={`/learn/${module.id}?tab=guide`}>Read the module guide</Link>
+      {!practice && <Link className="mt-4 inline-block py-3 text-sm underline" to={`/learn/${module.id}?tab=guide`}>Read the module guide</Link>}
     </> : <NextButton label="Finish lesson" onClick={() => void next()} />}
   </div>;
 
@@ -220,7 +261,7 @@ function LessonPlayer({ lesson, module }: { lesson: Lesson; module: Module }) {
   const heading = stepHeading(run, step);
   return <div className="lesson-screen mx-auto flex max-w-read flex-col">
     <div className="flex items-center gap-3 py-2">
-      <Link aria-label="Leave lesson" className="flex items-center justify-center text-2xl leading-none text-muted" to={`/learn/${module.id}`}>×</Link>
+      <Link aria-label="Leave lesson" className="flex items-center justify-center text-2xl leading-none text-muted" to={home}>×</Link>
       <div role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={run.steps.length} aria-valuenow={done}
         className="h-3 flex-1 overflow-hidden rounded-full bg-fill">
         <div className="lesson-progress-fill h-full rounded-full bg-jade" style={{ width: `${Math.round(done / run.steps.length * 1000) / 10}%` }} />
@@ -231,7 +272,10 @@ function LessonPlayer({ lesson, module }: { lesson: Lesson; module: Module }) {
       <p className={`text-xs font-semibold tracking-[0.14em] uppercase ${heading.retry ? "lesson-retry rounded-full bg-clay/15 px-2.5 py-1 text-clay" : "text-muted"}`}>
         {heading.retry && <span aria-hidden>↻ </span>}{heading.text}
       </p>
+      <span className="flex items-center gap-2">
+      <StepMastery key={`${run.cursor}:${step.id}`} step={step} />
       {combo >= 3 && <span key={combo} aria-label={`${combo} correct in a row`} className="combo-badge rounded-full bg-jade/15 px-2.5 py-1 text-xs font-bold text-jade">{combo} in a row</span>}
+      </span>
     </div>
     {error && <p role="alert" className="my-3 text-clay">{error}</p>}
     <FeedbackSheetContext.Provider value>
@@ -257,4 +301,18 @@ export default function LessonPage() {
   const current = lessons.find(l => !progress.some(p => p.lessonId === l.id));
   if (current?.id !== lesson.id && !progress.some(p => p.lessonId === lesson.id)) return <Navigate to={`/learn/${module.id}`} replace />;
   return <LessonPlayer key={lesson.id} lesson={lesson} module={module} />;
+}
+
+/** A practice lesson (BAD-854): no new words, a full lesson of items still
+ *  growing towards mastery. Offered instead of the next new lesson when
+ *  enough is waiting (lib/lessons practiceNext). It sits in the module the
+ *  learner is on, for its distractors and fill-ins. */
+export function PracticePage() {
+  const progress = useLiveQuery(() => db.lessonProgress.toArray(), []);
+  if (!progress) return null;
+  const path = modulesOrdered.flatMap(splitLessons);
+  const next = path.find(l => !progress.some(p => p.lessonId === l.id)) ?? path.at(-1)!;
+  const module = moduleById.get(next.moduleId)!;
+  const lesson: Lesson = { id: PRACTICE_LESSON_ID, moduleId: module.id, title: "Practice lesson", wordIds: [] };
+  return <LessonPlayer key="practice" lesson={lesson} module={module} />;
 }

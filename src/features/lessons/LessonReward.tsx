@@ -3,9 +3,11 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { confusableById, sentenceById, wordById } from "../../content";
 import { db } from "../../db/db";
-import { lessonMisses } from "../../lib/lessons";
+import { isIntroCard, lessonMisses, phraseFor, PRACTICE_LESSON_ID } from "../../lib/lessons";
+import { masteryKey, masteryLevels } from "../../lib/mastery";
+import MasteryMeter from "../../components/MasteryMeter";
 import { studyStreak } from "../../lib/today";
-import type { LessonRun } from "../../types";
+import type { DrillResult, LessonRun, SrsCard } from "../../types";
 
 /** First-try accuracy: each distinct step counts once, by its first answer. */
 export function lessonAccuracy(run: LessonRun): number {
@@ -36,6 +38,47 @@ export function comingBack(run: LessonRun): { key: string; ko: string; en?: stri
     seen.add(label.ko);
     return [{ key: `${kind}:${itemId}`, ...label }];
   });
+}
+
+/** Every item this run practised that has a level (BAD-854), with its level
+ *  before the run and now. Ones that moved come first. */
+export function runLevels(run: LessonRun, results: readonly DrillResult[], cards: readonly SrsCard[]):
+  { key: string; ko: string; en?: string; before: number; after: number }[] {
+  const keys = new Map<string, { ko: string; en?: string }>();
+  for (const s of run.steps) {
+    if (isIntroCard(s)) continue;
+    const ids = s.kind === "pairs" ? s.optionIds : [s.itemId];
+    for (const id of ids) {
+      const phrase = s.kind === "build" ? phraseFor(id) : undefined;
+      if (s.kind === "build" && !phrase) continue;
+      if (s.kind === "role") { const t = sentenceById.get(id); if (t) keys.set(masteryKey("role", id), { ko: t.ko.map(c => c.t).filter(Boolean).join(" ") }); continue; }
+      if (s.kind === "confusable") { const g = s.glyphId ? confusableById.get(s.glyphId) : undefined; if (g) keys.set(masteryKey("confusable", g.id), { ko: g.c, en: g.r }); continue; }
+      if (phrase) { keys.set(masteryKey("phrase", id), { ko: phrase.ko.join(" "), en: phrase.en }); continue; }
+      const w = wordById.get(id);
+      if (w) keys.set(masteryKey("word", id), { ko: w.ko, en: w.en });
+    }
+  }
+  const before = masteryLevels(results.filter(r => r.at < run.startedAt), cards);
+  const after = masteryLevels(results, cards);
+  return [...keys].map(([key, label]) => ({ key, ...label, before: before.get(key)?.level ?? 0, after: after.get(key)?.level ?? 0 }))
+    .sort((a, b) => Math.abs(b.after - b.before) - Math.abs(a.after - a.before) || b.after - a.after);
+}
+
+function LevelsList({ run }: { run: LessonRun }) {
+  const rows = useLiveQuery(async () => {
+    const [results, cards] = await Promise.all([db.drillResults.toArray(), db.srsCards.toArray()]);
+    return runLevels(run, results, cards);
+  }, [run]);
+  if (!rows?.length) return null;
+  return <div aria-label="Levels" className="mx-auto my-4 w-full max-w-sm rounded-2xl bg-card px-4 py-3 text-left shadow-panel">
+    <p className="text-sm font-semibold">Levels</p>
+    <p className="mt-0.5 text-xs text-muted">An item goes up a level on each day you get it right, and is mastered after five. Until then it comes back in your lessons.</p>
+    <ul className="mt-2 divide-y divide-line">{rows.map(r => <li key={r.key} className="flex items-center gap-2 py-1.5">
+      <span className="min-w-0 flex-1 truncate"><span className="font-korean">{r.ko}</span>{r.en && <span className="text-sm text-muted"> · {r.en}</span>}</span>
+      {r.after !== r.before && <span className={`text-xs font-bold ${r.after > r.before ? "text-jade" : "text-clay"}`}>{r.after > r.before ? "↑" : "↓"}</span>}
+      <MasteryMeter level={r.after} size="sm" className="shrink-0" />
+    </li>)}</ul>
+  </div>;
 }
 
 const reducedMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -72,8 +115,10 @@ export default function LessonReward({ run, bestCombo = 0 }: { run: LessonRun; b
     ["Time", formatLessonTime((run.finishedAt ?? Date.now()) - run.startedAt)],
     // Words missed in this run are still being learned (BAD-852), and the
     // list below names them, so they are not counted here.
-    [run.hardMode ? "Words practised" : "Words learned", String(run.hardMode ? run.wordIds.length
-      : run.wordIds.filter(id => !missedWords.has(id)).length)],
+    run.lessonId === PRACTICE_LESSON_ID
+      ? ["Practised", String(new Set(run.steps.filter(s => !isIntroCard(s)).map(s => s.glyphId ?? s.itemId)).size)]
+      : [run.hardMode ? "Words practised" : "Words learned", String(run.hardMode ? run.wordIds.length
+        : run.wordIds.filter(id => !missedWords.has(id)).length)],
     ["Day streak", streak === undefined ? "–" : `${streak} ${streak === 1 ? "day" : "days"}`],
   ];
   return <section aria-label="Lesson complete" className="lesson-summary relative flex flex-1 flex-col py-6 text-center">
@@ -82,7 +127,7 @@ export default function LessonReward({ run, bestCombo = 0 }: { run: LessonRun; b
         <div aria-hidden className="celebration">{Array.from({ length: 14 }, (_, i) => <span key={i} style={{ ["--i" as string]: i }} />)}</div>
         <p aria-label={`${stars} stars`} className="reward-stars text-6xl text-jade">{"★".repeat(stars)}</p>
       </div>
-      <h2 className="mt-4 font-serif text-3xl">{perfect ? "Perfect lesson!" : "Lesson complete"}</h2>
+      <h2 className="mt-4 font-serif text-3xl">{perfect ? "Perfect lesson!" : run.lessonId === PRACTICE_LESSON_ID ? "Practice complete" : "Lesson complete"}</h2>
       <p aria-label={`${run.xp} XP earned`} className="mt-3 font-serif text-4xl text-jade"><span aria-hidden>+{xp} XP</span></p>
       <dl className="mx-auto mt-6 grid w-full max-w-sm grid-cols-2 gap-3">
         {stats.map(([label, value], i) => <div key={label} className="summary-stat rounded-2xl bg-card px-3 py-3 shadow-panel" style={{ ["--i" as string]: i }}>
@@ -98,6 +143,7 @@ export default function LessonReward({ run, bestCombo = 0 }: { run: LessonRun; b
         <p className="mt-2 text-xs text-muted">They stay on your Review page until you get them right on two more days.</p>
       </div>
         : <p className="mx-auto my-4 max-w-sm text-sm text-muted">{run.hardMode && stars === 3 ? "Listening and typing practice complete. Third star earned!" : "Words that need more practice will come back in review."}</p>}
+      <LevelsList run={run} />
     </div>
     <Link to={`/learn/${run.moduleId}`} className="mt-4 block min-h-14 rounded-2xl bg-teal py-4 text-base font-bold text-on-accent">Continue</Link>
     <Link to="/" className="mt-2 inline-block min-h-12 py-3 text-teal underline">Today</Link>

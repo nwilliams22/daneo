@@ -1,8 +1,7 @@
 import { db } from "./db";
 import { logDrillResult } from "./repo";
 import { applyAnswer } from "../lib/srs";
-import { advanceLesson, isIntroCard, learnedWordOutcomes, type LessonRun } from "../lib/lessons";
-
+import { advanceLesson, learnedWordOutcomes, PRACTICE_LESSON_ID, stepAnswerRows, type LessonRun } from "../lib/lessons";
 /** Every answered step was answered right at least once in the run. */
 const everyStepRight = (run: LessonRun) => run.answers.every(a => a.correct || run.answers.some(b => b.stepId === a.stepId && b.correct));
 
@@ -26,23 +25,8 @@ export function answerLesson(runId: string, cursor: number, correct: boolean, mi
     const step = run.steps[cursor];
     if (!step) return run;
     const next = advanceLesson(run, correct, step.kind === "pairs" && !correct ? missedItemIds : undefined);
-    // Build steps put phrase or sentence blocks in order. They have no review
-    // card of their own (the words inside them do), so only XP is recorded.
-    if (step.kind === "build") {
-      if (next.xp > run.xp) await db.xpEvents.add({ id: `${run.id}:answer:${step.id}`, amount: 10, at: Date.now() });
-    } else if (!isIntroCard(step)) {
-      const kind = step.kind === "typing" ? "typing" : step.kind === "role" ? "role" : step.kind === "confusable" ? "confusable" : "word";
-      const itemIds = step.kind === "pairs" ? step.optionIds : [step.glyphId ?? step.itemId];
-      // A pairs miss is charged only to the Korean words paired wrongly
-      // (BAD-852); the rest of the step was matched right. Without that record
-      // (an older caller), every word is charged, as before.
-      const blamed = step.kind === "pairs" && !correct && missedItemIds?.length ? new Set(missedItemIds) : undefined;
-      // A due review moves its card exactly as Review would; anything the lesson
-      // itself introduces gets its first review in days, not minutes.
-      for (const itemId of itemIds)
-        await logDrillResult({ kind, itemId, correct: blamed ? !blamed.has(itemId) : correct, firstReviewLater: !step.review });
-      if (next.xp > run.xp) await db.xpEvents.add({ id: `${run.id}:answer:${step.id}`, amount: 10, at: Date.now() });
-    }
+    for (const row of stepAnswerRows(step, correct, missedItemIds)) await logDrillResult(row);
+    if (next.xp > run.xp) await db.xpEvents.add({ id: `${run.id}:answer:${step.id}`, amount: 10, at: Date.now() });
     await db.lessonRuns.put(next);
     return next;
   });
@@ -73,7 +57,8 @@ export function finishLesson(runId: string): Promise<LessonRun> {
     const bonus = 20 + (clean ? 20 : 0);
     const prior = await db.lessonProgress.get(run.lessonId);
     const stars = run.hardMode && prior && everyStepRight(run) ? 3 : clean ? 2 : 1;
-    await db.lessonProgress.put({ lessonId: run.lessonId, moduleId: run.moduleId,
+    // A practice lesson (BAD-854) is not on the path: nothing to unlock.
+    if (run.lessonId !== PRACTICE_LESSON_ID) await db.lessonProgress.put({ lessonId: run.lessonId, moduleId: run.moduleId,
       stars: Math.max(prior?.stars ?? 0, stars), attempts: (prior?.attempts ?? 0) + 1, at: now });
     await db.xpEvents.add({ id: `${run.id}:finish`, amount: bonus, at: now });
     const finished = { ...run, finishedAt: now, xp: run.xp + bonus, stars };

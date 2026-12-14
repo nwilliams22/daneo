@@ -9,7 +9,7 @@ import AppShell from "./components/AppShell";
 import Onboarding from "./features/onboarding/Onboarding";
 import TodayPage from "./features/today/TodayPage";
 import LearnPage from "./features/learn/LearnPage";
-import LessonPage from "./features/lessons/LessonPage";
+import LessonPage, { PracticePage } from "./features/lessons/LessonPage";
 import ModulePage from "./features/learn/ModulePage";
 import ModuleTestRoute from "./features/learn/ModuleTest";
 import MissedPracticeRoute from "./features/learn/MissedPractice";
@@ -48,6 +48,7 @@ export default function App() {
         <Route path="/learn" element={<LearnPage />} />
         <Route path="/learn/:moduleId" element={<ModulePage />} />
         <Route path="/learn/:moduleId/lessons/:lessonNumber" element={<LessonPage />} />
+        <Route path="/practice" element={<PracticePage />} />
         <Route path="/learn/:moduleId/test" element={<ModuleTestRoute />} />
         <Route
           path="/learn/:moduleId/practice"

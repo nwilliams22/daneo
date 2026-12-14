@@ -8,6 +8,7 @@ import { wordById } from "../../content";
 import { buildLessonCheck, isTogetherLesson, splitLessons, type Lesson } from "../../lib/lessons";
 import type { Module } from "../../types";
 import { WordStep } from "./LessonPage";
+import { usePracticeNext } from "../../db/useMastery";
 
 function LessonCheck({ lesson, known, onClose }: { lesson: Lesson; known: Set<string>; onClose: () => void }) {
   const [steps] = useState(() => buildLessonCheck(lesson, wordById, known));
@@ -48,6 +49,7 @@ export default function LessonPath({ module }: { module: Module }) {
   const progress = useLiveQuery(() => db.lessonProgress.where("moduleId").equals(module.id).toArray(), [module.id]);
   const knownRows = useLiveQuery(() => db.knownWords.toArray(), []);
   const [checking, setChecking] = useState<Lesson>();
+  const practice = usePracticeNext();
   const lessons = splitLessons(module);
   if (!progress || !knownRows) return <p role="status">Loading lessons…</p>;
   if (checking) return <LessonCheck key={checking.id} lesson={checking} known={new Set(knownRows.map(r => r.wordId))} onClose={() => setChecking(undefined)} />;
@@ -64,7 +66,13 @@ export default function LessonPath({ module }: { module: Module }) {
           ? <p className="my-2 text-muted">No new words · {lesson.sentenceIds!.length} sentences</p>
           : <p className="my-2 font-korean text-lg text-muted">{lesson.wordIds.slice(0, 4).map(id => wordById.get(id)?.ko).join(" · ")}{lesson.wordIds.length > 4 ? " …" : ""}</p>}
         {i === 0 && <Link className="inline-block min-h-12 py-3 text-teal underline" to={`/learn/${module.id}?tab=guide`}>Read the Guide</Link>}
-        {!locked && <Link to={`/learn/${module.id}/lessons/${i + 1}`} className="block min-h-12 rounded-xl bg-teal px-4 py-3 text-center font-bold text-on-accent">{done ? "Practise again" : "Start"}</Link>}
+        {!done && !locked && practice?.next && <div className="my-3 rounded-xl border border-teal/40 px-4 py-3">
+          <p className="text-sm">{practice.waiting} words and phrases are waiting to grow a level. A practice lesson first: no new words.</p>
+          <Link to="/practice" className="mt-2 block min-h-12 rounded-xl bg-teal px-4 py-3 text-center font-bold text-on-accent">Practice lesson</Link>
+        </div>}
+        {!locked && <Link to={`/learn/${module.id}/lessons/${i + 1}`} className={done || !practice?.next
+          ? "block min-h-12 rounded-xl bg-teal px-4 py-3 text-center font-bold text-on-accent"
+          : "block min-h-12 py-3 text-center text-teal underline"}>{done ? "Practise again" : practice?.next ? "Start this lesson anyway" : "Start"}</Link>}
         {!isTogetherLesson(lesson) && <button onClick={() => setChecking(lesson)} className="min-h-12 py-3 text-left text-sm font-semibold text-teal underline">I know these — test me</button>}
       </li>;
     })}

@@ -9,6 +9,7 @@ import type {
   DrillResult,
   ExportSnapshot,
   FontFace,
+  MasteryFormat,
   PersistedSettings,
   ProgressCounts,
   TestMiss,
@@ -43,6 +44,8 @@ export function logDrillResult(opts: {
   itemId: string;
   correct: boolean;
   face?: FontFace;
+  /** The exercise type, for mastery (BAD-854). */
+  format?: MasteryFormat;
   /** See applyAnswer: lessons schedule a new item's first review in days. */
   firstReviewLater?: boolean;
 }) {

@@ -1,4 +1,4 @@
-import type { ConfusableItem, DrillKind, Module, Phrase, Sentence, SrsCard, Word } from "../types";
+import type { ConfusableItem, DrillKind, MasteryFormat, Module, Phrase, Sentence, SrsCard, Word } from "../types";
 import { pickWordOrderSentences } from "./lessonSentences";
 import { labelable } from "./roleLabel";
 import { generateWordOptions } from "./distractors";
@@ -7,6 +7,7 @@ import phrasesJson from "../content/phrases.json";
 import { decomposeSyllable, isSyllable, SPLIT_JONG } from "./hangul/jamo";
 import { generateConfusableOptions } from "./distractors";
 import { mulberry32, shuffle, type Rng } from "./rng";
+import { carryFormat, carryOverQueue, carryReady, masteryKey, type Mastery } from "./mastery";
 
 import type { Lesson, LessonFace, LessonPhase, LessonStep, LessonRun } from "../types";
 export type { Lesson, LessonPhase, LessonStep, LessonRun, LessonProgress, XpEvent } from "../types";
@@ -45,6 +46,13 @@ export function buildLessonSteps(
   now = Date.now(),
   /** Items still struggled with (lib/struggled), most-missed first. */
   struggled: readonly { kind: DrillKind; itemId: string }[] = [],
+  opts: {
+    /** Mastery levels (lib/mastery): what to carry over. Without them,
+     *  nothing is carried, as before BAD-854. */
+    levels?: ReadonlyMap<string, Mastery>;
+    /** A practice lesson: no new material, a full lesson of extras. */
+    practice?: boolean;
+  } = {},
 ): LessonStep[] {
   const own = lesson.wordIds.map(id => words.get(id)).filter((w): w is Word => !!w);
   const newWords = own.filter(w => !known.has(w.id));
@@ -135,44 +143,46 @@ export function buildLessonSteps(
       steps.at(-1)!.blockDistractors = blockDistractors(blocks.get(s.id)!, blocks, rng);
     });
     shuffle(drilled.filter(labelable), mulberry32(fnv1a(lesson.id))).slice(0, 3).forEach(s => add("Use it", "role", s.id));
-  } else if (!module.lessons?.length) {
+  } else if (!module.lessons?.length && !opts.practice) {
     pickWordOrderSentences(sentences, known, lesson.wordIds, mulberry32(fnv1a(lesson.id))).forEach(s => add("Use it", "role", s.id));
   }
-  // Due reviews from the learner's queue (BAD-840), most overdue first. Each
-  // is asked in the format its card was scheduled for, so answering it moves
-  // that card exactly as the Review screen would.
-  // Struggled items (BAD-852) go first, due or not, in up to half the slots,
-  // so a word just missed does not wait behind a backlog of overdue ones.
+  // What else the lesson asks, beyond its own new material (BAD-840, 852,
+  // 854): struggled items first, then items still growing towards mastery
+  // (carry-over), then due reviews. One item is asked once, whichever list
+  // it is on. The budget is in planExtras; CURRICULUM.md §2d explains it.
   const core = steps.length;
-  const cardByKey = new Map(cards.map(c => [`${c.kind}:${c.itemId}`, c]));
-  const askable = (c: SrsCard | undefined): c is SrsCard => !!c && lessonCanReview(c, lesson, words, sentences, known, after);
-  const struggledCards = [...new Set(struggled.map(s => `${s.kind}:${s.itemId}`))]
-    .map(k => cardByKey.get(k)).filter(askable).slice(0, STRUGGLED_REVIEW_SLOTS);
-  const taken = new Set(struggledCards.map(c => `${c.kind}:${c.itemId}`));
-  const reviewable = [...new Map(cards.filter(c => c.due <= now).sort((a, b) => a.due - b.due)
-    .filter(c => lessonCanReview(c, lesson, words, sentences, known, after))
-    .map(c => [`${c.kind}:${c.itemId}`, c])).values()];
-  const dueLeft = reviewable.filter(c => !taken.has(`${c.kind}:${c.itemId}`));
-  const reviews = [...struggledCards, ...dueLeft.slice(0,
-    Math.max(0, Math.min(lessonReviewQuota(reviewable.length), MAX_LESSON_REVIEWS - struggledCards.length)))];
-  reviews.forEach((card, i) => {
-    if (card.kind === "word") add("Mix-in", i % 2 ? "meaning" : "pick", card.itemId);
-    else if (card.kind === "typing") add("Mix-in", "typing", card.itemId);
-    else if (card.kind === "role") add("Mix-in", "role", card.itemId);
+  const ownItems = new Set([...lesson.wordIds.map(id => masteryKey("word", id)), ...(lesson.phraseIds ?? []).map(id => masteryKey("phrase", id))]);
+  const askableItem = (kind: DrillKind, itemId: string) => !ownItems.has(masteryKey(kind, itemId))
+    && lessonCanAsk(kind, itemId, lesson, words, sentences, known, after);
+  const plan = planExtras({ cards, struggled, levels: opts.levels ?? new Map(), now, askable: askableItem,
+    budget: opts.practice ? PRACTICE_BUDGET : LESSON_BUDGET });
+  const phraseBlocks = new Map([...lessonBuildBlocks(lesson, sentences), ...plan.filter(e => e.kind === "phrase")
+    .flatMap(e => { const b = buildBlocks(e.itemId, sentences); return b ? [[e.itemId, b] as const] : []; })]);
+  plan.forEach((extra, i) => {
+    const { kind, itemId } = extra;
+    if (kind === "phrase") {
+      add("Mix-in", "build", itemId);
+      steps.at(-1)!.blockDistractors = blockDistractors(phraseBlocks.get(itemId)!, phraseBlocks, rng);
+    } else if (kind === "word") add("Mix-in", extra.format === "listen" ? "listenPick" : extra.format === "recognise" ? "meaning"
+      : extra.format === "recall" ? "pick" : i % 2 ? "meaning" : "pick", itemId);
+    else if (kind === "typing") add("Mix-in", "typing", itemId);
+    else if (kind === "role") add("Mix-in", "role", itemId);
     else {
-      const glyph = confusables.find(c => c.id === card.itemId)!;
+      const glyph = confusables.find(c => c.id === itemId)!;
       add("Mix-in", "confusable", glyphCarrier(glyph, words, known)!.id);
       Object.assign(steps.at(-1)!, { optionIds: [], glyphId: glyph.id,
         glyphOptionIds: generateConfusableOptions(glyph, confusables, rng).map(c => c.id) });
     }
-    steps.at(-1)!.review = true;
-    if (taken.has(`${card.kind}:${card.itemId}`)) steps.at(-1)!.struggled = true;
+    if (extra.source === "carry") steps.at(-1)!.carry = true;
+    else steps.at(-1)!.review = true;
+    if (extra.source === "struggled") steps.at(-1)!.struggled = true;
   });
+  const reviews = plan;
   // With fewer than two due, earlier words of the module fill the gap, as
   // before: every lesson revisits at least two things already learned.
   const reviewed = new Set(reviews.map(c => c.itemId));
   const lessons = splitLessons(module);
-  lessons.slice(0, Math.max(0, lessons.findIndex(l => l.id === lesson.id))).flatMap(l => l.wordIds)
+  if (!opts.practice) lessons.slice(0, Math.max(0, lessons.findIndex(l => l.id === lesson.id))).flatMap(l => l.wordIds)
     .filter(id => known.has(id) && !reviewed.has(id))
     .slice(0, Math.max(0, 2 - reviews.length)).forEach(id => add("Mix-in", "pick", id));
   interleaveReviews(steps, steps.splice(core));
@@ -229,7 +239,7 @@ function fnv1a(text: string): number {
 
 /** Kinds of review card a lesson can ask in its own formats. Gap, anatomy
  *  and lettering cards need the Review screen's drills, so they stay there. */
-export const LESSON_REVIEW_KINDS: ReadonlySet<DrillKind> = new Set<DrillKind>(["word", "typing", "role", "confusable"]);
+export const LESSON_REVIEW_KINDS: ReadonlySet<DrillKind> = new Set<DrillKind>(["word", "typing", "role", "confusable", "phrase"]);
 
 /**
  * How many due reviews one lesson takes (BAD-840): half of what is due, at
@@ -245,7 +255,7 @@ export function lessonReviewQuota(due: number): number {
   return Math.min(due, Math.max(6, Math.min(MAX_LESSON_REVIEWS, Math.ceil(due / 2))));
 }
 
-/** The cap on review steps in one lesson, struggled and due together. */
+/** The cap on extra steps in one lesson: struggled, carried and due together. */
 export const MAX_LESSON_REVIEWS = 12;
 /** Review slots kept for struggled items (BAD-852): half the cap, so due
  *  reviews still move (at least six a lesson) and, with the lesson's own
@@ -265,14 +275,149 @@ function glyphCarrier(glyph: ConfusableItem, words: Map<string, Word>, known: Se
  *  lesson are left out: the lesson drills them anyway. */
 export function lessonCanReview(card: SrsCard, lesson: Lesson, words: Map<string, Word>,
   sentences: Sentence[], known: Set<string>, after: Set<string>): boolean {
-  if (!LESSON_REVIEW_KINDS.has(card.kind) || lesson.wordIds.includes(card.itemId)) return false;
-  if (card.kind === "word" || card.kind === "typing") return known.has(card.itemId) && words.has(card.itemId);
-  if (card.kind === "role") {
-    const sentence = sentences.find(s => s.id === card.itemId);
+  return lessonCanAsk(card.kind, card.itemId, lesson, words, sentences, known, after);
+}
+
+/** Whether this lesson can ask an item in one of its own formats. */
+export function lessonCanAsk(kind: DrillKind, itemId: string, lesson: Lesson, words: Map<string, Word>,
+  sentences: Sentence[], known: Set<string>, after: Set<string>): boolean {
+  if (!LESSON_REVIEW_KINDS.has(kind) || lesson.wordIds.includes(itemId)) return false;
+  if (kind === "word" || kind === "typing") return known.has(itemId) && words.has(itemId);
+  if (kind === "phrase") {
+    const phrase = phraseById.get(itemId);
+    return !!phrase && !lesson.phraseIds?.includes(itemId) && phrase.wordIds.every(id => known.has(id));
+  }
+  if (kind === "role") {
+    const sentence = sentences.find(s => s.id === itemId);
     return !!sentence && labelable(sentence) && sentence.wordIds.every(id => after.has(id));
   }
-  const glyph = confusables.find(c => c.id === card.itemId);
+  const glyph = confusables.find(c => c.id === itemId);
   return !!glyph && !!glyphCarrier(glyph, words, known);
+}
+
+/** One extra item a lesson asks beyond its own material. */
+export interface Extra {
+  /** The review card the answer moves ("typing" for a word carried as typing). */
+  kind: DrillKind;
+  itemId: string;
+  source: "struggled" | "carry" | "due";
+  /** Carried words: the exercise type to ask it in (lib/mastery carryFormat). */
+  format?: MasteryFormat;
+}
+
+/** How many extras a lesson takes, and from where (BAD-854). */
+export interface ExtraBudget {
+  /** All extras together. */
+  total: number;
+  /** Struggled items, asked first. */
+  struggled: number;
+  /** Items carried towards mastery. */
+  carry: number;
+  /** Due reviews kept for, ahead of carry-over, so refreshers never stall. */
+  dueReserved: number;
+  /** Due reviews in all, from how many are due. */
+  dueQuota: (due: number) => number;
+}
+
+/**
+ * A lesson with new words: twelve extras at most, as before BAD-854, so its
+ * length does not grow. Up to 6 struggled, then 3 due reviews kept, then up to
+ * 6 carried items, then more due reviews up to the BAD-840 quota.
+ */
+export const LESSON_BUDGET: ExtraBudget = {
+  total: MAX_LESSON_REVIEWS, struggled: 6, carry: 6, dueReserved: 3, dueQuota: due => lessonReviewQuota(due),
+};
+
+/**
+ * A practice lesson (no new words): 30 answered steps, about the median
+ * lesson's 33. Struggled first (up to 12), 6 due reviews kept, carry-over,
+ * then any due reviews left.
+ */
+export const PRACTICE_STEPS = 30;
+export const PRACTICE_BUDGET: ExtraBudget = {
+  total: PRACTICE_STEPS, struggled: 12, carry: PRACTICE_STEPS, dueReserved: 6, dueQuota: due => due,
+};
+
+/** Picks a lesson's extras. Each item (a word counts once, whatever the
+ *  exercise) is asked at most once: carried and due at once is asked once. */
+export function planExtras({ cards, struggled, levels, now, askable, budget }: {
+  cards: readonly SrsCard[];
+  struggled: readonly { kind: DrillKind; itemId: string }[];
+  levels: ReadonlyMap<string, Mastery>;
+  now: number;
+  askable: (kind: DrillKind, itemId: string) => boolean;
+  budget: ExtraBudget;
+}): Extra[] {
+  const cardByKey = new Map(cards.map(c => [`${c.kind}:${c.itemId}`, c]));
+  const used = new Set<string>();
+  const struggledOut: Extra[] = [];
+  for (const s of struggled) {
+    if (struggledOut.length >= budget.struggled) break;
+    const card = cardByKey.get(`${s.kind}:${s.itemId}`);
+    const key = masteryKey(s.kind, s.itemId);
+    if (!card || used.has(key) || !askable(card.kind, card.itemId)) continue;
+    used.add(key);
+    struggledOut.push({ kind: card.kind, itemId: card.itemId, source: "struggled" });
+  }
+  const dueAll: SrsCard[] = [];
+  const dueKeys = new Set<string>();
+  for (const c of [...cards].filter(c => c.due <= now).sort((a, b) => a.due - b.due)) {
+    const key = masteryKey(c.kind, c.itemId);
+    if (dueKeys.has(key) || !askable(c.kind, c.itemId)) continue;
+    dueKeys.add(key);
+    dueAll.push(c);
+  }
+  const room = budget.total - struggledOut.length;
+  const dueOpen = dueAll.filter(c => !used.has(masteryKey(c.kind, c.itemId)));
+  const reserved = Math.min(budget.dueReserved, dueOpen.length, room);
+  const carry = carryOverQueue(levels).filter(m => !used.has(m.key) && askable(m.kind, m.itemId))
+    .slice(0, Math.max(0, Math.min(budget.carry, room - reserved)));
+  const carryOut: Extra[] = carry.map(m => {
+    used.add(m.key);
+    if (m.kind !== "word") return { kind: m.kind, itemId: m.itemId, source: "carry" };
+    const format = carryFormat(m);
+    return { kind: format === "type" ? "typing" : "word", itemId: m.itemId, source: "carry", format };
+  });
+  const dueOut: Extra[] = dueOpen.filter(c => !used.has(masteryKey(c.kind, c.itemId)))
+    .slice(0, Math.max(0, Math.min(budget.dueQuota(dueAll.length), room - carryOut.length)))
+    .map(c => ({ kind: c.kind, itemId: c.itemId, source: "due" }));
+  return [...struggledOut, ...carryOut, ...dueOut];
+}
+
+/** What only lessons bring back: struggled items not yet practised today and
+ *  carry-over that has rested long enough. Due reviews are left out: the
+ *  Review screen clears those too, and they were never held back before.
+ *  When it reaches {@link PRACTICE_AT}, the next lesson is a practice lesson
+ *  instead of new words (see practiceNext). */
+export function practiceBacklog(levels: ReadonlyMap<string, Mastery>): number {
+  const keys = new Set<string>();
+  for (const m of levels.values()) {
+    if (m.daysSince === 0) continue;
+    if (m.struggled || carryReady(m)) keys.add(m.key);
+  }
+  return keys.size;
+}
+
+/** Waiting items that make the next lesson a practice lesson: two new-word
+ *  lessons' worth of extras (2 × 12). Below it, new-word lessons take what is
+ *  waiting 12 at a time. */
+export const PRACTICE_AT = 24;
+/** Practice lessons in a row before new words come anyway, so a learner who
+ *  keeps missing still moves on (more slowly) instead of stopping. */
+export const MAX_PRACTICE_IN_A_ROW = 2;
+
+/** The lesson id of practice lessons. One at a time; an unfinished one resumes. */
+export const PRACTICE_LESSON_ID = "practice";
+
+/** Whether the next lesson should be a practice lesson: enough is waiting,
+ *  and fewer than {@link MAX_PRACTICE_IN_A_ROW} practice lessons were finished
+ *  since the last new-word lesson. */
+export function practiceNext(backlog: number, finishedRuns: readonly Pick<LessonRun, "lessonId" | "finishedAt">[]): boolean {
+  if (backlog < PRACTICE_AT) return false;
+  const done = finishedRuns.filter(r => r.finishedAt !== undefined).sort((a, b) => b.finishedAt! - a.finishedAt!);
+  let inARow = 0;
+  for (const r of done) { if (r.lessonId !== PRACTICE_LESSON_ID) break; inARow++; }
+  return inARow < MAX_PRACTICE_IN_A_ROW;
 }
 
 /** Spreads review steps evenly through the lesson: between one new word's
@@ -281,6 +426,7 @@ export function lessonCanReview(card: SrsCard, lesson: Lesson, words: Map<string
  *  own drills. */
 export function interleaveReviews(steps: LessonStep[], reviews: LessonStep[]): void {
   if (!reviews.length) return;
+  if (!steps.length) { steps.push(...reviews); return; }
   const slots: number[] = [];
   for (let i = 1; i <= steps.length; i++)
     if (i === steps.length || steps[i]!.kind === "meet" || !steps[i]!.intro) slots.push(i);
@@ -493,4 +639,38 @@ export function buildHardLessonSteps(lesson: Lesson, words: Map<string, Word>, k
       itemId: word.id, optionIds: generateWordOptions(word, own.filter(w => w.id === word.id || w.ko !== word.ko), Math.random).map(w => w.id) },
     { id: `${lesson.id}:type:${word.id}`, phase: "Build" as const, kind: "typing" as const, itemId: word.id, optionIds: [] },
   ]), known, Math.random);
+}
+
+/** The exercise type a lesson step counts as for mastery (BAD-854). */
+export function stepFormat(kind: LessonStep["kind"]): MasteryFormat {
+  switch (kind) {
+    case "pick": case "role": return "recall";
+    case "listenMeaning": case "listenPick": return "listen";
+    case "typing": case "tiles": case "jamo": return "type";
+    case "build": return "build";
+    default: return "recognise";
+  }
+}
+
+/** The drill rows one lesson answer records: which items, which review card
+ *  each moves, and whether it was right. Shared by the app and the mastery
+ *  simulation (scripts/mastery-sim.ts) so they cannot drift apart. A phrase
+ *  build is the phrase's own item (BAD-854); building a whole sentence has no
+ *  card of its own (its role card and its words do), so it records nothing.
+ *  A pairs miss is charged only to the Korean words paired wrongly (BAD-852);
+ *  without that record (an older caller), every word is charged. */
+export function stepAnswerRows(step: LessonStep, correct: boolean, missedItemIds?: string[]):
+  { kind: DrillKind; itemId: string; correct: boolean; format: MasteryFormat; firstReviewLater: boolean }[] {
+  if (isIntroCard(step)) return [];
+  const format = stepFormat(step.kind);
+  // A due review moves its card exactly as Review would; anything the lesson
+  // itself introduces, or carries towards mastery, gets its first review in
+  // days, not minutes.
+  const firstReviewLater = !step.review;
+  if (step.kind === "build") return phraseById.has(step.itemId)
+    ? [{ kind: "phrase", itemId: step.itemId, correct, format, firstReviewLater }] : [];
+  const kind: DrillKind = step.kind === "typing" ? "typing" : step.kind === "role" ? "role" : step.kind === "confusable" ? "confusable" : "word";
+  const itemIds = step.kind === "pairs" ? step.optionIds : [step.glyphId ?? step.itemId];
+  const blamed = step.kind === "pairs" && !correct && missedItemIds?.length ? new Set(missedItemIds) : undefined;
+  return itemIds.map(itemId => ({ kind, itemId, correct: blamed ? !blamed.has(itemId) : correct, format, firstReviewLater }));
 }

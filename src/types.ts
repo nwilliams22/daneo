@@ -10,7 +10,14 @@ export type DrillKind =
   | "font"
   | "typing"
   | "word" // vocab meaning MCQ — introduced with module tests (2026-08-10)
-  | "role"; // label a sentence's subject/object/place/verb (2026-08-29)
+  | "role" // label a sentence's subject/object/place/verb (2026-08-29)
+  | "phrase"; // put a phrase's blocks in order, in lessons only (BAD-854)
+
+/** The kind of exercise an answer came from (BAD-854): mastery needs a word
+ *  right in two of them. Recognise = Korean → meaning; recall = meaning →
+ *  Korean; listen = by ear; type = typed or built from letters or syllables;
+ *  build = a phrase's blocks put in order. */
+export type MasteryFormat = "recognise" | "recall" | "listen" | "type" | "build";
 
 export interface Word {
   id: string; // "w_mul"
@@ -122,6 +129,8 @@ export interface DrillResult {
   correct: boolean;
   at: number;
   face?: FontFace; // set when the prompt rendered in a non-default face
+  /** The exercise type (BAD-854). Absent on rows from before mastery levels. */
+  format?: MasteryFormat;
 }
 
 export interface SrsCard {
@@ -270,6 +279,9 @@ export interface LessonStep {
   /** A review step brought back because the learner struggled with it and
    *  has not proven it yet (BAD-852), whether or not its card is due. */
   struggled?: boolean;
+  /** Carried over (BAD-854): not mastered yet, so it comes back in lessons
+   *  until it is. Answering it counts towards its level like any answer. */
+  carry?: boolean;
 }
 /** Lesson lettering styles: the three content faces plus a heavy signage face. */
 export type LessonFace = FontFace | "sign";
