@@ -79,7 +79,12 @@ logcat_pid=$!
 # A debug APK with unstripped native libraries can take minutes to push.
 timeout "${ANDROID_INSTALL_TIMEOUT:-30}" adb -s "$serial" install -r "$apk" | tee "$out/install.txt"
 # Fresh app state makes first-screen evidence reproducible; emulator-only guard above is mandatory.
-adb_test shell pm clear "$package" | tee "$out/clear.txt"
+# ANDROID_KEEP_DATA=1 keeps it, for upgrade checks that install over an earlier build.
+if [[ "${ANDROID_KEEP_DATA:-}" == 1 ]]; then
+  echo 'ANDROID_KEEP_DATA=1: app data kept' | tee "$out/clear.txt"
+else
+  adb_test shell pm clear "$package" | tee "$out/clear.txt"
+fi
 activity=$(adb_test shell cmd package resolve-activity --brief "$package" | tr -d '\r' | tail -1)
 [[ "$activity" == "$package/"* ]] || { echo "No launcher for $package: $activity" >&2; exit 1; }
 adb_test shell am start -W -n "$activity" | tee "$out/launch.txt"

@@ -42,6 +42,16 @@ in the same commit as the build. Check the APK with
 `aapt2 dump badging <apk> | head -1`. History: 0.1.0 (code 1000) through
 f82b35c, then 0.1.1 (code 1001) from BAD-849.
 
+Before delivering one, check the upgrade on the QA emulator. Build the
+installed version for x86_64 with the release key, and the new one too. Then run
+`scripts/android-journey.sh` twice against the same booted emulator: first the
+old APK with `ANDROID_JOURNEY_MODULE=scripts/android-upgrade-before.mjs`, then
+the new APK with `ANDROID_KEEP_DATA=1 ANDROID_EXPECT_TEXT=Today
+ANDROID_JOURNEY_MODULE=scripts/android-upgrade-after.mjs`. The env vars each
+module needs are listed in its header. **Without `ANDROID_KEEP_DATA=1` the
+harness runs `pm clear`, which wipes the learner's progress before the check
+looks at it.**
+
 ## Android emulator verification
 
 `.github/workflows/android-emulator.yml` builds a debug x86_64
