@@ -26,16 +26,18 @@ export default async function({send,evaluate,output}) {
  await tap(button('Word list'));await until(`(()=>{const e=document.querySelector('.vocab-word');if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<innerHeight&&r.bottom>0})()`);await shot('word-list',5000);
  if(await evaluate(`!!document.querySelector('.vocab-word[onclick],button.vocab-word,input[type=checkbox]')`))throw Error('Editable word list');
  await tap(button('Lessons'));
- // M1's lessons are authored since BAD-845 and its "Put it together" lessons
- // have no test-me shortcut, so the six-check gate runs on M3, which is still
- // sliced into six lessons by position.
- await tap(`document.querySelector('.phone-nav a[href="#/learn"]')`);
- await tap(`document.querySelector('a[href="#/learn/m3"]')`);
+ // Ring 1 (M1–M30) is authored since BAD-846 and its "Put it together"
+ // lessons have no test-me shortcut, so the check gate runs on M31, the first
+ // Ring 2 module, which is still sliced into lessons by position. Ring 2 sits
+ // behind the ring picker, so open it by route.
+ await evaluate(`location.hash='#/learn/m31'`);
  await until(`!!document.querySelector('ol[aria-label="Lesson path"]')`);
- if(!await evaluate(`!document.querySelector('a[href="#/learn/m3/test"]')`))throw Error('M3 test open before its lessons');
- const words=JSON.parse(await readFile(new URL('../src/content/words.json', import.meta.url),'utf8')).filter(w=>w.moduleId==='m3');
+ if(!await evaluate(`!document.querySelector('a[href="#/learn/m31/test"]')`))throw Error('M31 test open before its lessons');
+ const words=JSON.parse(await readFile(new URL('../src/content/words.json', import.meta.url),'utf8')).filter(w=>w.moduleId==='m31');
+ const lessons=await evaluate(`document.querySelectorAll('ol[aria-label="Lesson path"] > li').length`);
+ if(lessons!==Math.round(words.length/6))throw Error('M31 lesson count '+lessons);
  // Answer the real rendered questions using the shipped vocabulary as the oracle.
- for(let lesson=0;lesson<6;lesson++) {
+ for(let lesson=0;lesson<lessons;lesson++) {
   await tap(`[...document.querySelectorAll('ol[aria-label="Lesson path"] li button')][${lesson}]`);
   for(let i=0;i<6;i++) {
    const prompt=await evaluate(`document.querySelector('fieldset .text-center > div').textContent`);
@@ -51,10 +53,10 @@ export default async function({send,evaluate,output}) {
   await until(`!!document.querySelector('ol[aria-label="Lesson path"]')`);
   if(lesson===0)await shot('lesson-one-done');
  }
- await tap(`document.querySelector('a[href="#/learn/m3/test"]')`);
+ await tap(`document.querySelector('a[href="#/learn/m31/test"]')`);
  await until(`document.body.innerText.includes('Module Test')`);
  await shot('checkpoint-unlocked');
  const data=await evaluate(`new Promise((resolve,reject)=>{const r=indexedDB.open('daneo');r.onerror=()=>reject(r.error);r.onsuccess=async()=>{const db=r.result;const names=['knownWords','xpEvents','lessonProgress','srsCards','drillResults'];const out={};try{for(const n of names)out[n]=await new Promise((ok,no)=>{const q=db.transaction(n).objectStore(n).getAll();q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});db.close();resolve(out)}catch(e){reject(String(e))}}})`);
- if(data.knownWords.length!==38||data.lessonProgress.length!==6)throw Error('DB readback mismatch');
+ if(data.knownWords.length!==words.length||data.lessonProgress.length!==lessons)throw Error('DB readback mismatch');
  await writeFile(path.join(output,'path-readback.json'),JSON.stringify({text:await evaluate('document.body.innerText'),...data},null,2));
 }
