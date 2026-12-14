@@ -4,7 +4,7 @@ Module 24 named two badges and teased a third. Here it lands: **-(으)ㄹ 때** 
 
 > **Warm-up (Module 24):** build these out loud — Module 24 blocks, combinations you've never seen written: *What kind of story is it?* (어떤 이야기예요?) · *Do you have something similar?* (비슷한 것 있어요?) · *It'll probably be different* (아마 다를 거예요). If the blocks don't snap together, visit Review first.
 
-**How to use this:** dates are pure recycling — every month is a Sino number you've owned since Module 2, and the only new mouth-work is two smoothed syllables (유월, 시월). Learn the frame in ten minutes, then spend the module on the holidays.
+**How to use this:** dates are pure recycling — every month is a Sino number you've owned since Numbers 1, and the only new mouth-work is two smoothed syllables (유월, 시월). Learn the frame in ten minutes, then spend the module on the holidays.
 
 ---
 
@@ -34,7 +34,7 @@ The calendar words, the two great 명절, and the life-event circuit.
 
 ### 1. The date machine and the year-line
 
-[Sino]년 [Sino]월 [Sino]일 — assembled entirely from Module 2 parts. The year-line runs 작년 → 올해 → 내년 (last year, this year, next year — 내년 sharing 내일's coming-내), and the week-line 지난주 → 이번 주 → 다음 주. That 지난 is M12's 지나다 wearing M24's past badge, fused into a word: *the passed-week*. The badge builds vocabulary now, not just phrases.
+[Sino]년 [Sino]월 [Sino]일 — assembled entirely from Numbers 1 parts. The year-line runs 작년 → 올해 → 내년 (last year, this year, next year — 내년 sharing 내일's coming-내), and the week-line 지난주 → 이번 주 → 다음 주. That 지난 is M12's 지나다 wearing M24's past badge, fused into a word: *the passed-week*. The badge builds vocabulary now, not just phrases.
 
 ### 2. -(으)ㄹ 때 — when
 

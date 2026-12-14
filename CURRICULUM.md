@@ -56,12 +56,14 @@ Interludes (~) are readings with no vocab checklist, like the Hangul history
 module. Grammar listed per module is the *new* glue it introduces; sentences
 may only use same-or-earlier vocabulary (validator-enforced, as always).
 
-### Band 0 — shipped *(being reordered — see §2a, BAD-842)*
+### Band 0 — shipped, reordered 2026-12-14 *(§2a, BAD-845)*
 | # | Module | Words | Glue |
 |---|---|---|---|
 | ~ | The Story of Hangul | — | — *(moved to the front 2026-08-02 — read the design story, then learn the letters)* |
-| M1 | From Letters to Your First Sentences | 37 | 은/는, 이/가, 을/를, 에 · -아/어/해요 |
-| M2 | Numbers, Time, and Talking About Yesterday | 32 | 도, 에서, 하고 · past -았/었어요 |
+| M1 | First Words That Work Together | 35 | 은/는, 이/가, 을/를, 에 · -아/어/해요 · 이에요/예요 |
+| N1 | Numbers 1: 일 이 삼 | 15 | Sino numbers · 만-grouping · copula on prices |
+| N2 | Numbers 2: 하나 둘 셋 | 21 | native numbers · counting frame · 몇 · hybrid clock |
+| M2 | Today, Yesterday, and What You Do | 21 | 도, 에서, 하고 · past -았/었어요 |
 
 ## 2a. The opening path, reordered *(owner feedback 2026-12-13, BAD-842)*
 
@@ -169,6 +171,24 @@ opens with 저는 ___이에요). Glue stays where M1/M2 introduce it.
 
 Exact lesson membership is the content ticket's to finalise against the
 validator; the table fixes the units, their order and the rule each follows.
+
+**Built 2026-12-14 (BAD-845)** — `modules.json` `lessons`, `phrases.json`,
+validator rules, Dexie v5 migration. Where the build differs from the table:
+- **1.7 Studying** also holds 하다 (the one M1 word the table left out).
+- **지금** moved from M2 into **N2.4 Telling time** (N2.5 uses it), so 2.1 is
+  오늘 어제 내일 아침 저녁 주말.
+- **몇** sits in **N2.3** ("How many? Cups, bottles, books, age"), keeping
+  N2.2 at seven words.
+- **The predicate in rule 2** may come from a phrase: a verb/adjective among
+  the lesson's words, *or* a phrase ending in the copula or built on an earlier
+  verb (1.2 Who's who → 한국 사람이에요; 2.1 When → 내일 저녁에 가요).
+  `kind: "set"` lessons (1.1 Hello, N1.1, N1.2) are exempt.
+- **M5** is retitled *Days, Times, and Making Plans* (its numbers left for N2).
+- **Old M2 lesson 1 was 일–칠** (seven words), not 일–육; the fixture test
+  (`tests/curriculum-migration.test.ts`) uses the real old layout, so N1.2
+  has 육 and 칠 known.
+- **Backups:** a backup without `curriculum: 5` is a pre-reorder backup;
+  restore recomputes the same modules as the v5 upgrade.
 Then M3 onward, with the M5 and M9 slots shrunk by the words N1/N2 took.
 
 ### Ring 1 beyond the opening

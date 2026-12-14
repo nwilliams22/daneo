@@ -1,4 +1,4 @@
-# Korean, Word-First — Module 1: From Letters to Your First Sentences
+# Korean, Word-First — Module 1: First Words That Work Together
 
 The whole idea of this course is the opposite of what Duolingo does to you: learn the **bricks** (words) first, then the tiny bit of **glue** (particles + one verb ending), then snap them into sentences. By the end of this module you'll be able to *build* sentences yourself out of words you actually know — not just recognize memorized phrases.
 
@@ -80,7 +80,7 @@ These attach to nouns, but do different jobs: 은/는 marks what the sentence is
 - **Subject (이/가)**: ends in consonant → **이**, ends in vowel → **가**
   - 사람**이** (saram-i), 친구**가** (chingu-ga)
 
-Start with 은/는 for "I / as for me." Two irregulars to just memorize: 저 + 가 → **제가**, 나 + 가 → **내가**.
+Start with 은/는 for "I / as for me." One irregular to just memorize: 저 + 가 → **제가**.
 
 ### 2. Object particle: 을/를
 
@@ -113,6 +113,15 @@ Dictionary verbs (…다) can't be used as-is. The everyday polite form is the *
 | 좋다 | 좋아요 (joayo) | is good |
 | 맛있다 | 맛있어요 (masisseoyo) | is delicious |
 
+### The missing "is": 이에요 / 예요
+
+Korean has no separate word for "is". It glues straight onto the noun: after a consonant **이에요**, after a vowel **예요**.
+
+- 저는 한국 사람**이에요** — I'm Korean (사람 ends in a consonant)
+- 저는 친구**예요** — I'm a friend (친구 ends in a vowel)
+
+Every course opens with 저는 ___이에요, and now you can say it about yourself.
+
 That's the whole glue kit. Now watch the bricks snap together.
 
 ---
@@ -133,7 +142,6 @@ That's the whole glue kit. Now watch the bricks snap together.
 |--------|---------|
 | 안녕하세요 | Hello |
 | 감사합니다 | Thank you (formal) |
-| 고마워요 | Thanks (casual-polite) |
 | 네 / 아니요 | Yes / No |
 | 저는 [이름]이에요 | I'm [name] |
 
@@ -160,7 +168,8 @@ If you can do all eight without peeking, you've proven the point: word-first wor
 
 Each module adds bricks + just enough glue to use them:
 
-- **Module 2** — Numbers, counting, time & telling the time; particles 도 (also), 에서 (at/from), 하고 (and/with); past tense.
+- **Numbers 1 and 2** — both number systems, one module each: prices and 얼마, then counting things and people, your age and the time.
+- **Module 2** — Time words, places and things; particles 도 (also), 에서 (at/from), 하고 (and/with); past tense.
 - **Module 3** — More verbs & adjectives; negation (안 / 못); "want to" (-고 싶어요); connecting clauses.
-- **Module 4** — Politeness levels (casual 반말 vs. formal 합니다), and how to read speed-bumps like sound changes (받침 pronunciation).
+- **Module 4** — Politeness levels: the formal 합니다 style and honorifics. The casual forms (나, 고마워요, 반말) wait for Module 19, *Friends and Casual Speech*, so you learn one way to say each thing first.
 - **Module 5+** — Thematic vocab sets (food, travel, tech) each built on the sentence patterns you already own.

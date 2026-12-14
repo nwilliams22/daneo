@@ -1,7 +1,7 @@
 import { db } from "./db";
 import { logDrillResult } from "./repo";
 import { applyAnswer } from "../lib/srs";
-import { advanceLesson, learnedWordOutcomes, type LessonRun } from "../lib/lessons";
+import { advanceLesson, isIntroCard, learnedWordOutcomes, type LessonRun } from "../lib/lessons";
 
 export async function startLesson(run: LessonRun): Promise<LessonRun> {
   return db.transaction("rw", db.lessonRuns, async () => {
@@ -23,7 +23,11 @@ export function answerLesson(runId: string, cursor: number, correct: boolean) {
     const step = run.steps[cursor];
     if (!step) return run;
     const next = advanceLesson(run, correct);
-    if (step.kind !== "meet") {
+    // Build steps put phrase or sentence blocks in order. They have no review
+    // card of their own (the words inside them do), so only XP is recorded.
+    if (step.kind === "build") {
+      if (next.xp > run.xp) await db.xpEvents.add({ id: `${run.id}:answer:${step.id}`, amount: 10, at: Date.now() });
+    } else if (!isIntroCard(step)) {
       const kind = step.kind === "typing" ? "typing" : step.kind === "role" ? "role" : step.kind === "confusable" ? "confusable" : "word";
       const itemIds = step.kind === "pairs" ? step.optionIds : [step.glyphId ?? step.itemId];
       // A due review moves its card exactly as Review would; anything the lesson

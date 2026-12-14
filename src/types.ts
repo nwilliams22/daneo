@@ -20,6 +20,31 @@ export interface Word {
   pos: "noun" | "pronoun" | "determiner" | "verb" | "adj" | "adverb" | "connective" | "particle" | "phrase";
   moduleId: string; // which module introduces it
   notes?: string;
+  /** Casual member of a register pair: the id of the polite word with the
+   *  same meaning. Only the polite one is taught before M19 (CURRICULUM §2a). */
+  registerOf?: string;
+}
+
+/** A 2–3 block chunk built from one lesson's words and earlier ones
+ *  (CURRICULUM §2a): 물을 마셔요. Word lessons end with their phrases. */
+export interface Phrase {
+  id: string;
+  moduleId: string;
+  ko: string[]; // the blocks, in order; joined with spaces
+  rom: string;
+  en: string;
+  wordIds: string[];
+}
+
+/** An authored lesson (CURRICULUM §2a). No words = a "Put it together"
+ *  lesson that drills full sentences. `set` marks fixed set phrases and
+ *  closed sets such as numbers, which the cohesion rule exempts. */
+export interface AuthoredLesson {
+  title: string;
+  wordIds: string[];
+  phraseIds?: string[];
+  sentenceIds?: string[];
+  kind?: "set";
 }
 
 export interface Chunk {
@@ -65,6 +90,8 @@ export interface Module {
   contentMd: string; // path to markdown
   wordIds: string[]; // vocab unlocked on completion
   sentenceIds: string[];
+  /** Authored lessons; without them lessons are positional 6-word slices. */
+  lessons?: AuthoredLesson[];
 }
 
 // Cross-font reader content
@@ -188,6 +215,9 @@ export interface ProgressCounts {
 export interface ExportSnapshot {
   version: 1;
   exportedAt: number;
+  /** Lesson layout of `lessonProgress` (CURRICULUM_VERSION). Missing means a
+   *  backup from before the reordered opening (BAD-845). */
+  curriculum?: number;
   settings: PersistedSettings;
   tables: {
     knownWords: KnownWord[];
@@ -206,17 +236,27 @@ export interface Lesson {
   moduleId: string;
   title: string;
   wordIds: string[];
+  phraseIds?: string[];
+  /** Sentences a "Put it together" lesson drills. */
+  sentenceIds?: string[];
+  kind?: "set";
 }
 export type LessonPhase = "Meet" | "Recognise" | "Recall" | "Build" | "Use it" | "Mix-in";
 export interface LessonStep {
   id: string;
   phase: LessonPhase;
-  kind: "meet" | "meaning" | "listenMeaning" | "pick" | "listenPick" | "typing" | "role" | "pairs" | "tiles" | "jamo" | "confusable";
+  kind: "meet" | "meaning" | "listenMeaning" | "pick" | "listenPick" | "typing" | "role" | "pairs" | "tiles" | "jamo" | "confusable"
+    /** A phrase's introduction card (itemId = phrase id); no answer. */
+    | "phraseMeet"
+    /** Put a phrase's or a sentence's blocks in order (itemId = phrase or sentence id). */
+    | "build";
   itemId: string;
   optionIds: string[];
   glyphId?: string;
   glyphOptionIds?: string[];
   tileDistractors?: string[];
+  /** Build only: extra blocks that are not part of the answer. */
+  blockDistractors?: string[];
   /** Lettering style for the step's Korean. Absent means the default Gothic. */
   face?: LessonFace;
   /** Pairs only: the Korean tiles drawn in `face` (words already practised). */
@@ -244,6 +284,9 @@ export interface LessonRun {
   finishedAt?: number;
   hardMode?: boolean;
   stars?: number;
+  /** Closed by a curriculum change because its lesson now teaches other
+   *  words (BAD-845). Nothing was granted or removed. */
+  closed?: "curriculum";
 }
 export interface LessonProgress {
   lessonId: string;

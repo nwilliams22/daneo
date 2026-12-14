@@ -69,9 +69,9 @@ A few verbs don't take the marker — they get **replaced**:
 
 Even some *nouns* upgrade: 나이 → 연세 (age), 집 → 댁 (house). Two rules of thumb: never honor yourself, and when in doubt about someone's status — honor them.
 
-### 4. 반말, previewed
+### 4. And 반말?
 
-Mechanically it's almost a joke: **drop the 요.** 가요 → 가. 먹어요 → 먹어. 미안해요 → 미안해. Swap 저 for 나, 안녕하세요 for 안녕. Socially it's the opposite of a joke: 반말 uninvited is genuinely rude. Use it only with close friends your age, younger family, and kids — or after the magic words 말 놓으세요 ("put the formal speech down"). Module 19 makes you fluent in it; for now, just recognize it.
+You will hear the casual setting everywhere, but this course teaches one way to say each thing first: 저, 감사합니다, 죄송합니다, 어머니, 아버지. Their casual twins (나, 고마워요, 미안해요, 엄마, 아빠, 안녕) all live in Module 19, *Friends and Casual Speech*, together with the rules for when 반말 is welcome.
 
 ---
 
@@ -98,12 +98,12 @@ Cover the right column and translate; then flip and build the Korean.
 7. I eat with my family on weekends. → 주말에 가족하고 밥을 먹어요.
 8. I'm going now. *(to a close friend)* → 지금 가.
 
-Register check, no peeking: how do you apologize to a stranger you bumped into, and to a friend whose coffee you spilled? (죄송합니다 / 미안해!)
+Register check, no peeking: how do you apologize to a stranger you bumped into? (죄송합니다 — Module 19 adds the version for friends.)
 
 ---
 
 ## What's next
 
 - **Interlude — Spacing & Punctuation:** why 아버지가방에들어가신다 ("father enters the bag / father's bag…") is Korea's favorite spacing joke.
-- **Module 5 — Counting Things & Telling Time:** the *native* numbers (하나, 둘, 셋) and the counter words that go with them — plus finally telling the time.
+- **Module 5 — Days, Times, and Making Plans:** the days of the week, 오전/오후, and plans, built on the numbers you already have.
 - **Module 6 — Places & Directions:** 위/아래/앞/뒤 and how to say where anything is.

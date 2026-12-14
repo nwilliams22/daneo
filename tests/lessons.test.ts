@@ -10,7 +10,9 @@ import { DEFAULT_SETTINGS } from "../src/state/settings";
 import type { SrsCard } from "../src/types";
 import { applyAnswer } from "../src/lib/srs";
 
-const module = moduleById.get("m1")!;
+// A module that still slices its lessons by position (M1 has authored
+// lessons since BAD-845; see the authored-lesson tests at the end).
+const module = moduleById.get("m3")!;
 const lesson = splitLessons(module)[0]!;
 function newRun(): LessonRun {
   return { id: "test-run", lessonId: lesson.id, moduleId: module.id, wordIds: lesson.wordIds,
@@ -19,7 +21,7 @@ function newRun(): LessonRun {
 }
 beforeEach(clearAllProgress);
 it("splits 37 and 46 words as specified, preserving all authored IDs exactly once", () => {
-  expect(splitLessons(module)).toHaveLength(6);
+  expect(splitLessons({ ...module, wordIds: Array.from({ length: 37 }, (_, i) => String(i)) })).toHaveLength(6);
   expect(splitLessons({ ...module, wordIds: Array.from({ length: 46 }, (_, i) => String(i)) })).toHaveLength(8);
   for (const m of modulesOrdered) {
     const lessons = splitLessons(m);
@@ -38,6 +40,9 @@ it("orders phases and gates every sentence and distractor, including feedback", 
   expect(steps.filter(s => s.phase === "Build").map(s => s.kind)).toEqual(["tiles", "jamo", "typing"]);
   expect(steps.filter(s => s.phase === "Use it")).toHaveLength(0);
   expect(steps.filter(s => s.phase === "Mix-in")).toHaveLength(0);
+  // A "Put it together" sentence may use any earlier module's words
+  // (CURRICULUM §2a), so its role step is checked against those too.
+  const earlier = new Set<string>();
   for (const m of modulesOrdered) {
     const known = new Set<string>();
     for (const l of splitLessons(m)) {
@@ -56,10 +61,11 @@ it("orders phases and gates every sentence and distractor, including feedback", 
       for (const s of sequence) {
         expect(new Set(s.optionIds.map(id => wordById.get(id)!.ko)).size).toBe(s.optionIds.length);
         expect(s.optionIds.every(id => after.has(id))).toBe(true);
-        if (s.kind === "role") expect(allSentences.find(x => x.id === s.itemId)!.wordIds.every(id => after.has(id))).toBe(true);
+        if (s.kind === "role") expect(allSentences.find(x => x.id === s.itemId)!.wordIds.every(id => after.has(id) || earlier.has(id))).toBe(true);
       }
       l.wordIds.forEach(id => known.add(id));
     }
+    m.wordIds.forEach(id => earlier.add(id));
   }
 });
 it("drills each new word two or three times right after its Meet card, before the next word (BAD-630)", () => {
@@ -253,7 +259,9 @@ const card = (kind: SrsCard["kind"], itemId: string, due: number): SrsCard =>
   ({ ...applyAnswer(undefined, kind, itemId, true, new Date(Date.now() - 7 * 86_400_000)), due });
 /** Every word of every module before `m`, plus the first lesson of `m`, as known. */
 function backlog(count: number) {
-  const m = modulesOrdered.filter(x => x.wordIds.length > 0)[3]!;
+  // The first positional module with seven lessons, as M4 was before the
+  // reordered opening (BAD-845) moved words out of it.
+  const m = modulesOrdered.filter(x => !x.lessons && splitLessons(x).length >= 7)[0]!;
   const target = splitLessons(m)[1]!;
   const before = modulesOrdered.slice(0, modulesOrdered.indexOf(m)).flatMap(x => x.wordIds)
     .concat(splitLessons(m)[0]!.wordIds).filter(id => wordById.has(id));

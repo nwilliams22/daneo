@@ -2228,3 +2228,22 @@ ranks them offline first, then by quality, and hides the `ko-KR-language` alias.
 A picked voice that fails falls back to the best installed one. Tapping a play
 button again within 8 s replays at 0.65x the speech rate. `koreanVoice` is
 optional in settings and backups, so stored progress loads unchanged.
+
+### 2026-12-14 — The reordered opening: authored lessons, phrases, N1/N2 (BAD-845)
+
+Built CURRICULUM §2a. `modules.json` takes an optional `lessons` list
+(`{title, wordIds, phraseIds?, sentenceIds?, kind?}`); `splitLessons` uses it
+and keeps positional slices elsewhere, ids unchanged. New `phrases.json` (63
+phrases, 2–3 blocks): word lessons end with a phrase card and a build-it step
+(put the blocks in order, one extra block). "Put it together" lessons teach no
+words and build then label their sentences; in authored modules the word-order
+step lives only there. M1 is 1.1–1.9; new N1 (Sino, money) and N2 (native,
+counters, clock) follow it, labelled "Numbers 1/2" so Module 2 keeps its
+number; M2 is 2.1–2.5; 나, 고마워요, 안녕, 엄마, 아빠, 미안해요 moved to M19
+(`registerOf` tags); `s4_dad_cooks` is 아버지가 요리하세요. Validator: lesson
+cohesion (error for authored modules; positional debt measured: 936 of 936),
+phrase shape and word order, register pairs before M19. Dexie v5 recomputes
+lesson progress for m1, n1, n2, m2, m4, m5, m9, m19 from known words, closes
+open runs on changed lessons, and touches no word, card, drill, XP or test;
+backups without `curriculum: 5` get the same recompute on restore.
+

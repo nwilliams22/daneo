@@ -221,6 +221,7 @@ it("shows the lesson path by default, keeps words read-only, and completes a tes
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 10)); });
     expect(container.textContent).toContain("Lesson complete ★");
   });
-  expect(await db.knownWords.count()).toBe(7);
+  // M1 lesson 1 is "Hello": 안녕하세요, 감사합니다, 네, 아니요 (BAD-845).
+  expect(await db.knownWords.count()).toBe(4);
   expect((await db.lessonProgress.get("m1:lesson:1"))?.stars).toBe(1);
 });

@@ -31,6 +31,24 @@ export const wordSchema = z.object({
   pos: z.enum(["noun", "pronoun", "determiner", "verb", "adj", "adverb", "connective", "particle", "phrase"]),
   moduleId: z.string().min(1),
   notes: z.string().optional(),
+  registerOf: z.string().min(1).optional(),
+});
+
+export const phraseSchema = z.object({
+  id: z.string().min(1),
+  moduleId: z.string().min(1),
+  ko: z.array(z.string().min(1)).min(1),
+  rom: z.string().min(1),
+  en: z.string().min(1),
+  wordIds: z.array(z.string().min(1)).min(1),
+});
+
+export const authoredLessonSchema = z.object({
+  title: z.string().min(1),
+  wordIds: z.array(z.string().min(1)),
+  phraseIds: z.array(z.string().min(1)).optional(),
+  sentenceIds: z.array(z.string().min(1)).optional(),
+  kind: z.literal("set").optional(),
 });
 
 export const chunkSchema = z.object({
@@ -75,6 +93,7 @@ export const moduleSchema = z.object({
   contentMd: z.string().min(1),
   wordIds: z.array(z.string().min(1)),
   sentenceIds: z.array(z.string().min(1)),
+  lessons: z.array(authoredLessonSchema).optional(),
 });
 
 export const fontFaceInfoSchema = z.object({
@@ -101,6 +120,7 @@ export const fontFacesContentSchema = z.object({
 export const contentBundleSchema = z.object({
   words: z.array(wordSchema),
   sentences: z.array(sentenceSchema),
+  phrases: z.array(phraseSchema),
   confusables: z.array(confusableSchema),
   gap: z.array(gapSchema),
   modules: z.array(moduleSchema),
@@ -136,6 +156,9 @@ export const translationResultSchema = z.object({
 export const exportSnapshotSchema = z.object({
   version: z.literal(1),
   exportedAt: z.number(),
+  // Lesson layout the backup's lessonProgress was keyed against (BAD-845).
+  // Missing = before the reordered opening; restore recomputes those modules.
+  curriculum: z.number().int().positive().optional(),
   settings: z.object({
     romanizationVisible: z.boolean(),
     theme: z.enum(["system", "light", "dark"]),
@@ -196,11 +219,12 @@ export const exportSnapshotSchema = z.object({
       id: z.string(), lessonId: z.string(), moduleId: z.string(), wordIds: z.array(z.string()),
       steps: z.array(z.object({
         id: z.string(), phase: z.enum(["Meet", "Recognise", "Recall", "Build", "Use it", "Mix-in"]),
-        kind: z.enum(["meet", "meaning", "listenMeaning", "pick", "listenPick", "typing", "role", "pairs", "tiles", "jamo", "confusable"]),
+        kind: z.enum(["meet", "meaning", "listenMeaning", "pick", "listenPick", "typing", "role", "pairs", "tiles", "jamo", "confusable", "phraseMeet", "build"]),
         itemId: z.string(), optionIds: z.array(z.string()),
         glyphId: z.string().optional(),
         glyphOptionIds: z.array(z.string()).optional(),
         tileDistractors: z.array(z.string()).optional(),
+        blockDistractors: z.array(z.string()).optional(),
         face: z.enum(["gothic", "myeongjo", "hand", "sign"]).optional(),
         faceWordIds: z.array(z.string()).optional(),
         intro: z.boolean().optional(),
@@ -208,7 +232,7 @@ export const exportSnapshotSchema = z.object({
       })),
       cursor: z.number().int().nonnegative(),
       answers: z.array(z.object({ stepId: z.string(), correct: z.boolean() })),
-      xp: z.number().nonnegative(), startedAt: z.number(), finishedAt: z.number().optional(),
+      xp: z.number().nonnegative(), startedAt: z.number(), finishedAt: z.number().optional(), closed: z.literal("curriculum").optional(),
       hardMode: z.boolean().optional(), stars: z.number().int().min(1).max(3).optional(),
     })).optional(),
     lessonProgress: z.array(z.object({

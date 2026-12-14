@@ -37,7 +37,7 @@ Money words (including the big Sino numbers that price everything), the give-and
 주다 (give) + -(으)세요 = **주세요** — *please give me*. Three settings:
 
 - **[noun] 주세요** — 물 주세요, 커피 주세요
-- **[noun] [number] [counter] 주세요** — 김밥 두 개 주세요 (Module 5 docks right in)
+- **[noun] [number] [counter] 주세요** — 김밥 두 개 주세요 (the Numbers 2 frame docks right in)
 - **[verb]-아/어 주세요** — *do it for me*: 도와**주세요** (help me), 보여 **주세요** (show me), 바꿔 주세요 (exchange it), 계산해 주세요 (check, please)
 
 Soften any of them with **좀**: 물 **좀** 주세요 — it means "just/could you," not "a small amount." (Gap deck.)
@@ -53,7 +53,7 @@ You met this ending in Module 4 honoring *subjects* (선생님이 가세요 — 
 
 ### 4. Big-number money
 
-Prices are Sino-Korean, stacked in **만-units** (ten-thousands, not thousands):
+Prices are Sino-Korean, stacked in **만-units** (ten-thousands, not thousands). Numbers 1 gave you 백, 천, 만, 원 and 얼마; here is the recap:
 
 | ₩ | Korean |
 |---|--------|

@@ -133,7 +133,7 @@ describe("lesson sentence breakdown", () => {
       const toggle = [...container.querySelectorAll("button")]
         .find(button => button.textContent?.includes("Browse the lesson sentences"));
       expect(toggle, "no browse control on the page").toBeDefined();
-      expect(toggle!.textContent).toMatch(/of 1,?439 unlocked/);
+      expect(toggle!.textContent).toMatch(/of 1,?449 unlocked/);
 
       await act(async () => toggle!.click());
       await settle();

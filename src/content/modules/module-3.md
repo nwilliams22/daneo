@@ -97,6 +97,6 @@ Bonus: say what you actually want to eat right now, out loud, in Korean. There's
 
 ## What's next
 
-- **Module 4 — People, Family & Being Polite:** the 합니다 formal style, honorific -(으)시-, and a first look at casual 반말 — who you say things *to* changes *how* you say them.
+- **Module 4 — People, Family & Being Polite:** the 합니다 formal style and honorific -(으)시- — who you say things *to* changes *how* you say them.
 - **Interlude — Spacing & Punctuation:** why 아버지가방에들어가신다 is a famous joke.
-- **Module 5 — Counting Things & Telling Time:** the *other* number system (하나, 둘, 셋) and the counters that go with it.
+- **Module 5 — Days, Times, and Making Plans:** the days of the week, 오전/오후, and making plans with the numbers you already have.

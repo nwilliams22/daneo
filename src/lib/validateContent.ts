@@ -1,4 +1,5 @@
 import type { ContentBundle } from "./schemas";
+import { splitLessons } from "./lessons";
 
 // Pure content validator — enforces the pedagogy rules that make this app
 // what it is (PROJECT.md §1, §6.1). Runs via `npm run validate:content`;
@@ -22,7 +23,15 @@ export interface ContentError {
     | "gap-too-few-meanings"
     | "word-not-typeable"
     | "dup-sentence-text"
-    | "sentence-rom-terminal-mark";
+    | "sentence-rom-terminal-mark"
+    | "lesson-words-mismatch"
+    | "missing-phrase"
+    | "orphan-phrase"
+    | "phrase-shape"
+    | "lesson-word-too-late"
+    | "lesson-sentence-not-in-module"
+    | "lesson-not-buildable"
+    | "register-pair-in-lesson";
   message: string;
 }
 
@@ -237,5 +246,107 @@ export function validateContent(bundle: ContentBundle): ContentError[] {
       );
   }
 
+  validateLessons(bundle, err);
   return errors;
+}
+
+type Bundle = ContentBundle;
+type Err = (code: ContentError["code"], message: string) => void;
+type BundleLesson = ReturnType<typeof splitLessons>[number];
+
+const PREDICATE_POS = new Set(["verb", "adj"]);
+/** 이에요 / 예요 glued onto a noun is a predicate too (CURRICULUM §2a). */
+const COPULA = /(이에요|예요|입니다)[.?!]?$/;
+
+/**
+ * A lesson can say something with its own words (CURRICULUM §2a rule 2): it
+ * has a predicate — a verb or adjective among its words, or a phrase whose
+ * predicate is one (or the copula) — and at least one phrase that uses two or
+ * more of its words. "Put it together" lessons teach no words, and `set`
+ * lessons (greetings, numbers) are fixed phrases already; both are exempt.
+ */
+export function lessonBuildable(lesson: BundleLesson, bundle: Bundle): boolean {
+  if (!lesson.wordIds.length || lesson.kind === "set") return true;
+  const words = new Map(bundle.words.map(w => [w.id, w]));
+  const phrases = (lesson.phraseIds ?? []).flatMap(id => bundle.phrases.filter(p => p.id === id));
+  const own = new Set(lesson.wordIds);
+  const predicate = lesson.wordIds.some(id => PREDICATE_POS.has(words.get(id)?.pos ?? ""))
+    || phrases.some(p => COPULA.test(p.ko.at(-1) ?? "") || p.wordIds.some(id => PREDICATE_POS.has(words.get(id)?.pos ?? "")));
+  return predicate && phrases.some(p => p.wordIds.filter(id => own.has(id)).length >= 2);
+}
+
+/** Lessons in modules without authored lessons that fail the cohesion rule:
+ *  the re-grouping debt CURRICULUM §2a says stays measurable. */
+export function lessonCohesionDebt(bundle: Bundle): { lessons: number; failing: number } {
+  const lessons = bundle.modules.filter(m => !m.lessons?.length).flatMap(m => splitLessons(m));
+  return { lessons: lessons.length, failing: lessons.filter(l => !lessonBuildable(l, bundle)).length };
+}
+
+function validateLessons(bundle: Bundle, err: Err) {
+  const words = new Map(bundle.words.map(w => [w.id, w]));
+  const modules = new Map(bundle.modules.map(m => [m.id, m]));
+  const phrases = new Map(bundle.phrases.map(p => [p.id, p]));
+  const sentences = new Map(bundle.sentences.map(s => [s.id, s]));
+  const phraseHome = new Map<string, string>();
+
+  for (const p of bundle.phrases) {
+    if (p.ko.length < 2 || p.ko.length > 3)
+      err("phrase-shape", `Phrase ${p.id} has ${p.ko.length} blocks — a phrase is 2–3 blocks`);
+    const predicates = p.wordIds.filter(id => PREDICATE_POS.has(words.get(id)?.pos ?? ""));
+    if (predicates.length > 1)
+      err("phrase-shape", `Phrase ${p.id} has ${predicates.length} predicates (${predicates.join(", ")}) — a phrase has one at most`);
+    for (const id of p.wordIds)
+      if (!words.has(id)) err("missing-word", `Phrase ${p.id} references unknown word "${id}"`);
+    if (!modules.has(p.moduleId)) err("missing-phrase", `Phrase ${p.id} names unknown module ${p.moduleId}`);
+  }
+
+  for (const m of bundle.modules) {
+    if (!m.lessons?.length) continue;
+    const lessons = splitLessons(m);
+    // Authored lessons partition the module's words exactly.
+    const taught = lessons.flatMap(l => l.wordIds);
+    const listed = new Set(m.wordIds);
+    if (taught.length !== listed.size || taught.some(id => !listed.has(id)) || new Set(taught).size !== taught.length)
+      err("lesson-words-mismatch", `Module ${m.id}: authored lessons must teach each of its ${listed.size} words exactly once`);
+    const lessonOf = new Map(taught.map(id => [id, lessons.findIndex(l => l.wordIds.includes(id))]));
+    const tooLate = (wordId: string, k: number, where: string) => {
+      const w = words.get(wordId);
+      const home = w && modules.get(w.moduleId);
+      if (!w || !home) return;
+      if (home.order > m.order || (home.id === m.id && (lessonOf.get(wordId) ?? Infinity) > k))
+        err("lesson-word-too-late", `${where} in ${m.id} lesson ${k + 1} uses "${wordId}" (${w.ko}), taught later`);
+    };
+    lessons.forEach((lesson, k) => {
+      for (const pid of lesson.phraseIds ?? []) {
+        const p = phrases.get(pid);
+        if (!p) { err("missing-phrase", `Module ${m.id} lesson ${k + 1} lists unknown phrase "${pid}"`); continue; }
+        if (phraseHome.has(pid)) err("orphan-phrase", `Phrase ${pid} is in two lessons (${phraseHome.get(pid)} and ${lesson.id})`);
+        phraseHome.set(pid, lesson.id);
+        p.wordIds.forEach(id => tooLate(id, k, `Phrase ${pid}`));
+      }
+      for (const sid of lesson.sentenceIds ?? []) {
+        if (!m.sentenceIds.includes(sid)) err("lesson-sentence-not-in-module", `Module ${m.id} lesson ${k + 1} drills ${sid}, which is not one of its sentences`);
+        sentences.get(sid)?.wordIds.forEach(id => tooLate(id, k, `Sentence ${sid}`));
+      }
+      if (!lesson.wordIds.length && !lesson.sentenceIds?.length)
+        err("lesson-not-buildable", `Module ${m.id} lesson ${k + 1} teaches no words and drills no sentences`);
+      if (!lessonBuildable(lesson, bundle))
+        err("lesson-not-buildable", `Module ${m.id} lesson ${k + 1} "${lesson.title}" needs a verb or adjective (or a copula phrase) and a phrase using two of its words`);
+    });
+  }
+  for (const p of bundle.phrases)
+    if (!phraseHome.has(p.id)) err("orphan-phrase", `Phrase ${p.id} is in no lesson`);
+
+  // One register per meaning before M19 (CURRICULUM §2a rule 4).
+  const casual = modules.get("m19");
+  for (const w of bundle.words) {
+    if (!w.registerOf) continue;
+    if (!words.has(w.registerOf)) { err("missing-word", `Word ${w.id} is a register of unknown word "${w.registerOf}"`); continue; }
+    for (const m of bundle.modules) {
+      if (casual && m.order >= casual.order) continue;
+      for (const lesson of splitLessons(m))
+        if (lesson.wordIds.includes(w.id) && lesson.wordIds.includes(w.registerOf))
+          err("register-pair-in-lesson", `${lesson.id} teaches both ${w.id} and ${w.registerOf} — the casual one belongs in M19`);
+    }
+  }
 }

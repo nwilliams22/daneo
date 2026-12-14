@@ -20,9 +20,12 @@ it("imports the unchanged legacy fixture and round-trips its migrated progress",
   expect(legacy.tables).not.toHaveProperty("xpEvents");
   await restore(parse(legacy));
   const saved = await snapshot(DEFAULT_SETTINGS);
-  expect(saved.tables.lessonProgress).toEqual([
-    { lessonId: "m1:lesson:1", moduleId: "m1", stars: 1, attempts: 0, at: expect.any(Number) },
-  ]);
+  // The fixture knows old M1 lesson 1 (저 나 친구 사람 이름 물 밥). Since the
+  // reordered opening (BAD-845) no M1 lesson is made of exactly those words —
+  // Who's who still needs 한국 and 나 moved to M19 — so no lesson is granted,
+  // and every word and review card survives.
+  expect(saved.tables.lessonProgress).toEqual([]);
+  expect(saved.curriculum).toBe(5);
   for (const key of ["knownWords", "srsCards", "drillResults"] as const) {
     expect(saved.tables[key]).toHaveLength(7);
     expect(saved.tables[key]).toEqual(expect.arrayContaining<unknown>(legacy.tables[key]));
@@ -36,7 +39,8 @@ it("imports the unchanged legacy fixture and round-trips its migrated progress",
 
 it("does not grant partial lessons or change existing stars, attempts, XP and history", async () => {
   const saved = parse(legacy);
-  saved.tables.lessonProgress = [{ lessonId: "m1:lesson:1", moduleId: "m1", stars: 3, attempts: 4, at: 123 }];
+  // M3's lessons did not change in the reordered opening, so its row is kept.
+  saved.tables.lessonProgress = [{ lessonId: "m3:lesson:1", moduleId: "m3", stars: 3, attempts: 4, at: 123 }];
   saved.tables.xpEvents = [{ id: "earned", amount: 140, at: 123 }];
   await restore(saved);
   const result = await snapshot(DEFAULT_SETTINGS);

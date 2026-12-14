@@ -9,7 +9,7 @@ import { db } from "../src/db/db";
 import { clearAllProgress } from "../src/db/repo";
 import { confusables, wordById } from "../src/content";
 import LessonPage from "../src/features/lessons/LessonPage";
-import { wordJamo } from "../src/lib/lessons";
+import { phraseFor, wordJamo } from "../src/lib/lessons";
 vi.mock("../src/audio/useKoreanTTS", () => ({
   useKoreanTTS: () => ({ status: "unsupported", enabled: false, speak: () => {}, stop: () => {} }),
 }));
@@ -59,6 +59,12 @@ it("plays the shared screen through a miss, reload, typing and persisted complet
       await click(after?.kind === "meet" ? "Next word" : after?.intro && after.itemId === step.itemId ? `Practise ${ko}` : "Start practice");
       continue;
     }
+    if (step.kind === "phraseMeet") {
+      // Words → phrases (BAD-845): a phrase card, then its build step.
+      expect(host.textContent).toContain(phraseFor(step.itemId)!.en);
+      await click("Build it");
+      continue;
+    }
     if (step.kind === "typing") {
       const e = new Event("paste", { bubbles: true, cancelable: true });
       Object.defineProperty(e, "clipboardData", { value: { getData: () => wordById.get(step.itemId)!.ko } });
@@ -83,6 +89,16 @@ it("plays the shared screen through a miss, reload, typing and persisted complet
         await act(async () => button.click());
       }
       await click("Check");
+    } else if (step.kind === "build") {
+      const blocks = phraseFor(step.itemId)!.ko;
+      expect(step.blockDistractors).toHaveLength(1);
+      for (const block of blocks) {
+        const button = [...host.querySelectorAll<HTMLButtonElement>('[aria-label="Available blocks"] button')]
+          .find(b => !b.disabled && b.textContent === block)!;
+        await act(async () => button.click());
+      }
+      await click("Check");
+      expect(host.textContent).toContain(blocks.join(" "));
     } else if (step.kind === "confusable") {
       await click(confusables.find(c => c.id === step.glyphId)!.r);
     } else {
@@ -107,13 +123,18 @@ it("plays the shared screen through a miss, reload, typing and persisted complet
   }
   expect(host.textContent).toContain("Lesson complete");
   const finished = (await db.lessonRuns.toArray())[0]!;
-  const answered = finished.steps.filter(s => s.kind !== "meet");
+  const answered = finished.steps.filter(s => s.kind !== "meet" && s.kind !== "phraseMeet");
+  // M1 lesson 1 is "Hello" (four set words), ending with its two phrases.
+  expect(finished.steps.filter(s => s.kind === "build")).toHaveLength(2);
   const xp = new Set(answered.map(s => s.id)).size * 10 - 10 + 20;
   expect(finished.xp).toBe(xp);
   await vi.waitFor(() => expect(host.textContent).toContain(`+${xp} XP`), { timeout: 2000 });
   expect(host.querySelector(`[aria-label="${xp} XP earned"]`)).toBeTruthy();
   expect(host.textContent).toContain("Accuracy");
-  expect(await db.knownWords.count()).toBe(7);
-  expect(await db.drillResults.count()).toBe(new Set(answered.map(s => s.id)).size + 4 + 1);
+  expect(await db.knownWords.count()).toBe(4);
+  // Build steps log no drill result (phrases have no review card); match
+  // pairs logs one per word (four, so three extra); plus the missed retry.
+  const logged = answered.filter(s => s.kind !== "build");
+  expect(await db.drillResults.count()).toBe(new Set(logged.map(s => s.id)).size + 3 + 1);
   expect((await db.lessonProgress.toArray())[0]!.stars).toBe(1);
 });

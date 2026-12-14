@@ -1049,23 +1049,23 @@
     "wordIds": ["w_oppa", "w_gasu"],
     "note": "가수 ends in a vowel, so the copula is 예요 (not 이에요). And 오빠 tells you the speaker is female — sibling words carry the speaker's gender."
   },
-  {
+    {
     "id": "s4_dad_cooks",
     "en": [
-      { "t": "Dad", "role": "subject", "id": "s" },
+      { "t": "My father", "role": "subject", "id": "s" },
       { "t": "cooks", "role": "verb", "id": "v" }
     ],
     "gloss": [
-      { "t": "dad-[subj]", "role": "subject", "id": "s" },
-      { "t": "cooks", "role": "verb", "id": "v" }
+      { "t": "father-[subj]", "role": "subject", "id": "s" },
+      { "t": "cooks-[honour]", "role": "verb", "id": "v" }
     ],
     "ko": [
-      { "t": "아빠가", "role": "subject", "id": "s" },
-      { "t": "요리해요", "role": "verb", "id": "v" }
+      { "t": "아버지가", "role": "subject", "id": "s" },
+      { "t": "요리하세요", "role": "verb", "id": "v" }
     ],
-    "rom": "appaga yorihaeyo",
-    "wordIds": ["w_appa", "w_yorihada"],
-    "note": "Inside the family, casual words and plain 해요체 are normal — 아빠 cooks; 아버지 would 요리하세요 in front of guests."
+    "rom": "abeojiga yorihaseyo",
+    "wordIds": ["w_abeoji", "w_yorihada"],
+    "note": "Talking about your father to someone else, 아버지 and the honouring -세요 go together: 요리하다 → 요리하세요. The casual 아빠 waits for Module 19."
   },
   {
     "id": "s4_banmal_go",
@@ -32540,5 +32540,197 @@
   {"id": "s_m155_fiancee", "ko": [{"t": "약혼녀가 출석하지 못한 탓에", "role": "other", "id": "a"}, {"t": "약혼자가", "role": "subject", "id": "b"}, {"t": "혼자 기다렸어요.", "role": "verb", "id": "c"}], "gloss": [{"t": "fiancee-[subj] attend-[could-not-because]", "role": "other", "id": "a"}, {"t": "engaged-person-[subj]", "role": "subject", "id": "b"}, {"t": "alone waited", "role": "verb", "id": "c"}], "en": [{"t": "Because their fiancée could not attend,", "role": "other", "id": "a"}, {"t": "the engaged person", "role": "subject", "id": "b"}, {"t": "waited alone.", "role": "verb", "id": "c"}], "rom": "yakhonnyeoga chulseokhaji mothan tase yakhonjaga honja gidaryeosseoyo.", "wordIds": ["w_yakhonnyeo", "w_yakhonja", "w_chulseokhada"], "note": "-(으)ㄴ 탓에 from M86 marks the cause; 약혼자 is broader than 약혼녀."},
   {"id": "s_m155_food", "ko": [{"t": "중식 대신에", "role": "other", "id": "a"}, {"t": "일식과 깍두기를", "role": "object", "id": "b"}, {"t": "골랐어요.", "role": "verb", "id": "c"}], "gloss": [{"t": "Chinese-food-[instead-of]", "role": "other", "id": "a"}, {"t": "Japanese-food-[and] cubed-radish-kimchi-[obj]", "role": "object", "id": "b"}, {"t": "chose", "role": "verb", "id": "c"}], "en": [{"t": "We chose", "role": "verb", "id": "c"}, {"t": "Japanese food and cubed radish kimchi", "role": "object", "id": "b"}, {"t": "instead of Chinese food.", "role": "other", "id": "a"}], "rom": "jungsik daesine ilsikgwa kkakdugireul gollasseoyo.", "wordIds": ["w_jungsik", "w_ilsik", "w_kkakdugi"], "note": "대신에 from M95 marks the replacement. The food senses of 중식 and 일식 are explicit."},
   {"id": "s_m155_kingdoms", "ko": [{"t": "고구려와 백제를 배운 뒤에", "role": "other", "id": "a"}, {"t": "학생들이", "role": "subject", "id": "b"}, {"t": "신라도 공부했어요.", "role": "verb", "id": "c"}], "gloss": [{"t": "Goguryeo-[and] Baekje-[obj] learned-[after]", "role": "other", "id": "a"}, {"t": "students-[subj]", "role": "subject", "id": "b"}, {"t": "Silla-[also] studied", "role": "verb", "id": "c"}], "en": [{"t": "After learning about Goguryeo and Baekje,", "role": "other", "id": "a"}, {"t": "the students", "role": "subject", "id": "b"}, {"t": "studied Silla too.", "role": "verb", "id": "c"}], "rom": "goguryeowa baekjereul baeun dwie haksaengdeuri sillado gongbuhaesseoyo.", "wordIds": ["w_goguryeo", "w_baekje", "w_silla"], "note": "-(으)ㄴ 뒤에 from M13 orders a simple history lesson without making a chronology claim."},
-  {"id": "s_m155_mountains", "ko": [{"t": "금강산 사진을 보다가", "role": "other", "id": "a"}, {"t": "지리산과 한반도 지도도", "role": "object", "id": "b"}, {"t": "찾아봤어요.", "role": "verb", "id": "c"}], "gloss": [{"t": "Mount-Kumgang photo-[obj] looking-[while]", "role": "other", "id": "a"}, {"t": "Jirisan-[and] Korean-Peninsula maps-[also]", "role": "object", "id": "b"}, {"t": "looked-up", "role": "verb", "id": "c"}], "en": [{"t": "While looking at a photo of Mount Kumgang,", "role": "other", "id": "a"}, {"t": "I also looked up", "role": "verb", "id": "c"}, {"t": "maps of Jirisan and the Korean Peninsula.", "role": "object", "id": "b"}], "rom": "geumgangsan sajineul bodaga jirisangwa hanbando jidodo chajabwasseoyo.", "wordIds": ["w_geumgangsan", "w_jirisan", "w_hanbando"], "note": "-다가 from M94 changes the activity within the same study session."}
+  {"id": "s_m155_mountains", "ko": [{"t": "금강산 사진을 보다가", "role": "other", "id": "a"}, {"t": "지리산과 한반도 지도도", "role": "object", "id": "b"}, {"t": "찾아봤어요.", "role": "verb", "id": "c"}], "gloss": [{"t": "Mount-Kumgang photo-[obj] looking-[while]", "role": "other", "id": "a"}, {"t": "Jirisan-[and] Korean-Peninsula maps-[also]", "role": "object", "id": "b"}, {"t": "looked-up", "role": "verb", "id": "c"}], "en": [{"t": "While looking at a photo of Mount Kumgang,", "role": "other", "id": "a"}, {"t": "I also looked up", "role": "verb", "id": "c"}, {"t": "maps of Jirisan and the Korean Peninsula.", "role": "object", "id": "b"}], "rom": "geumgangsan sajineul bodaga jirisangwa hanbando jidodo chajabwasseoyo.", "wordIds": ["w_geumgangsan", "w_jirisan", "w_hanbando"], "note": "-다가 from M94 changes the activity within the same study session."},
+  {
+    "id": "s1_im_korean",
+    "en": [
+      { "t": "I", "role": "subject", "id": "s" },
+      { "t": "am Korean", "role": "verb", "id": "v" }
+    ],
+    "gloss": [
+      { "t": "I-[as for]", "role": "subject", "id": "s" },
+      { "t": "Korea person-is", "role": "verb", "id": "v" }
+    ],
+    "ko": [
+      { "t": "저는", "role": "subject", "id": "s" },
+      { "t": "한국 사람이에요", "role": "verb", "id": "v" }
+    ],
+    "rom": "jeoneun hanguk saramieyo",
+    "wordIds": ["w_jeo", "w_hanguk", "w_saram"],
+    "note": "No verb needed: 이에요 glues onto the noun and means 'is / am'. After a consonant (사람) it is 이에요; after a vowel it is 예요."
+  },
+  {
+    "id": "s_n1_coffee_price",
+    "en": [
+      { "t": "The coffee", "role": "subject", "id": "s" },
+      { "t": "is 3,000 won", "role": "verb", "id": "v" }
+    ],
+    "gloss": [
+      { "t": "coffee-[subj]", "role": "subject", "id": "s" },
+      { "t": "three-thousand won-is", "role": "verb", "id": "v" }
+    ],
+    "ko": [
+      { "t": "커피가", "role": "subject", "id": "s" },
+      { "t": "삼천 원이에요", "role": "verb", "id": "v" }
+    ],
+    "rom": "keopiga samcheon wonieyo",
+    "wordIds": ["w_keopi", "w_n_sam", "w_cheon", "w_won"],
+    "note": "Prices are Sino-Korean numbers: 삼 (three) + 천 (thousand) = 삼천, then 원 and the copula."
+  },
+  {
+    "id": "s_n1_book_price",
+    "en": [
+      { "t": "The book", "role": "subject", "id": "s" },
+      { "t": "costs how much", "role": "verb", "id": "v" }
+    ],
+    "gloss": [
+      { "t": "book-[subj]", "role": "subject", "id": "s" },
+      { "t": "how much-is", "role": "verb", "id": "v" }
+    ],
+    "ko": [
+      { "t": "책이", "role": "subject", "id": "s" },
+      { "t": "얼마예요?", "role": "verb", "id": "v" }
+    ],
+    "rom": "chaegi eolmayeyo?",
+    "wordIds": ["w_chaek", "w_eolma"],
+    "note": "얼마 ends in a vowel, so the copula is 예요. Point at anything in a shop and say ___ 얼마예요?"
+  },
+  {
+    "id": "s_n1_water_price",
+    "en": [
+      { "t": "The water", "role": "subject", "id": "s" },
+      { "t": "is 1,500 won", "role": "verb", "id": "v" }
+    ],
+    "gloss": [
+      { "t": "water-[subj]", "role": "subject", "id": "s" },
+      { "t": "thousand-five-hundred won-is", "role": "verb", "id": "v" }
+    ],
+    "ko": [
+      { "t": "물이", "role": "subject", "id": "s" },
+      { "t": "천오백 원이에요", "role": "verb", "id": "v" }
+    ],
+    "rom": "muri cheonobaek wonieyo",
+    "wordIds": ["w_mul", "w_cheon", "w_n_o", "w_baek", "w_won"],
+    "note": "천오백 is read in order: 천 (1,000) then 오백 (500). No 일 before 천 or 백."
+  },
+  {
+    "id": "s_n1_food_price",
+    "en": [
+      { "t": "The food", "role": "subject", "id": "s" },
+      { "t": "is 10,000 won", "role": "verb", "id": "v" }
+    ],
+    "gloss": [
+      { "t": "food-[subj]", "role": "subject", "id": "s" },
+      { "t": "ten-thousand won-is", "role": "verb", "id": "v" }
+    ],
+    "ko": [
+      { "t": "음식이", "role": "subject", "id": "s" },
+      { "t": "만 원이에요", "role": "verb", "id": "v" }
+    ],
+    "rom": "eumsigi man wonieyo",
+    "wordIds": ["w_eumsik", "w_man_10k", "w_won"],
+    "note": "Korean counts big numbers in 만 (10,000), not in thousands. 만 원 is one 10,000-won note."
+  },
+  {
+    "id": "s_n2_two_coffees",
+    "en": [
+      { "t": "I", "role": "subject", "id": "s" },
+      { "t": "drink", "role": "verb", "id": "v" },
+      { "t": "two cups of coffee", "role": "object", "id": "o" }
+    ],
+    "gloss": [
+      { "t": "(I)", "role": "subject", "id": "s" },
+      { "t": "coffee two cup", "role": "object", "id": "o" },
+      { "t": "drink", "role": "verb", "id": "v" }
+    ],
+    "ko": [
+      { "t": "", "role": "subject", "id": "s" },
+      { "t": "커피 두 잔", "role": "object", "id": "o" },
+      { "t": "마셔요", "role": "verb", "id": "v" }
+    ],
+    "rom": "keopi du jan masyeoyo",
+    "wordIds": ["w_keopi", "w_dul", "w_c_jan", "w_masida"],
+    "note": "Thing, number, counter: 커피 두 잔. 둘 becomes 두 in front of a counter."
+  },
+  {
+    "id": "s_n2_im_twenty",
+    "en": [
+      { "t": "I", "role": "subject", "id": "s" },
+      { "t": "am twenty", "role": "verb", "id": "v" }
+    ],
+    "gloss": [
+      { "t": "I-[as for]", "role": "subject", "id": "s" },
+      { "t": "twenty year-is", "role": "verb", "id": "v" }
+    ],
+    "ko": [
+      { "t": "저는", "role": "subject", "id": "s" },
+      { "t": "스무 살이에요", "role": "verb", "id": "v" }
+    ],
+    "rom": "jeoneun seumu sarieyo",
+    "wordIds": ["w_jeo", "w_seumul", "w_c_sal"],
+    "note": "Age is a native number + 살. 스물 drops its ㄹ in front of the counter: 스무 살."
+  },
+  {
+    "id": "s_n2_now_time",
+    "en": [
+      { "t": "It", "role": "subject", "id": "s" },
+      { "t": "is 3:30", "role": "verb", "id": "v" },
+      { "t": "now", "role": "other", "id": "t" }
+    ],
+    "gloss": [
+      { "t": "now", "role": "other", "id": "t" },
+      { "t": "(it)", "role": "subject", "id": "s" },
+      { "t": "three o'clock thirty minute-is", "role": "verb", "id": "v" }
+    ],
+    "ko": [
+      { "t": "지금", "role": "other", "id": "t" },
+      { "t": "", "role": "subject", "id": "s" },
+      { "t": "세 시 삼십 분이에요", "role": "verb", "id": "v" }
+    ],
+    "rom": "jigeum se si samsip bunieyo",
+    "wordIds": ["w_jigeum", "w_set", "w_c_si", "w_n_sam", "w_n_sip", "w_c_bun"],
+    "note": "The hybrid clock: native hours (세 시) and Sino minutes (삼십 분)."
+  },
+  {
+    "id": "s_n2_three_friends",
+    "en": [
+      { "t": "Three", "role": "other", "id": "n" },
+      { "t": "friends", "role": "subject", "id": "s" },
+      { "t": "are coming", "role": "verb", "id": "v" }
+    ],
+    "gloss": [
+      { "t": "friend-[subj]", "role": "subject", "id": "s" },
+      { "t": "three person", "role": "other", "id": "n" },
+      { "t": "come", "role": "verb", "id": "v" }
+    ],
+    "ko": [
+      { "t": "친구가", "role": "subject", "id": "s" },
+      { "t": "세 명", "role": "other", "id": "n" },
+      { "t": "와요", "role": "verb", "id": "v" }
+    ],
+    "rom": "chinguga se myeong wayo",
+    "wordIds": ["w_chingu", "w_set", "w_c_myeong", "w_oda"],
+    "note": "The count can stand on its own after the noun: 친구가 세 명 와요. 셋 becomes 세 before a counter."
+  },
+  {
+    "id": "s_n2_one_bottle",
+    "en": [
+      { "t": "One bottle", "role": "other", "id": "n" },
+      { "t": "of water", "role": "subject", "id": "s" },
+      { "t": "is here", "role": "verb", "id": "v" }
+    ],
+    "gloss": [
+      { "t": "water-[subj]", "role": "subject", "id": "s" },
+      { "t": "one bottle", "role": "other", "id": "n" },
+      { "t": "exists", "role": "verb", "id": "v" }
+    ],
+    "ko": [
+      { "t": "물이", "role": "subject", "id": "s" },
+      { "t": "한 병", "role": "other", "id": "n" },
+      { "t": "있어요", "role": "verb", "id": "v" }
+    ],
+    "rom": "muri han byeong isseoyo",
+    "wordIds": ["w_mul", "w_hana", "w_c_byeong", "w_itda"],
+    "note": "하나 becomes 한 before a counter: 한 병, 한 잔, 한 개."
+  }
 ]

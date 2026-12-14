@@ -3,6 +3,7 @@ import { requestPersistentStorage } from "./persistence";
 void requestPersistentStorage();
 
 import { migrateLegacyLessonProgress } from "./migrateLegacyLessonProgress";
+import { migrateCurriculumV5 } from "./migrateCurriculumV5";
 import type { LessonRun, LessonProgress, XpEvent } from "../lib/lessons";
 import Dexie, { type EntityTable, type Table } from "dexie";
 import type {
@@ -50,4 +51,12 @@ db.version(3).stores({
 // review cards, test history or XP. Runs once when an older profile opens.
 db.version(4).stores({}).upgrade(async tx => {
   await migrateLegacyLessonProgress(tx);
+});
+
+// v5 — the reordered opening (CURRICULUM.md §2a, BAD-845): authored lessons in
+// M1 and M2, numbers modules N1 and N2, informal words moved to M19. Lesson
+// progress in the changed modules is recomputed from known words; words,
+// review cards, drill history, XP and module tests are untouched.
+db.version(5).stores({}).upgrade(async tx => {
+  await migrateCurriculumV5(tx);
 });

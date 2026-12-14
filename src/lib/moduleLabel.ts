@@ -15,6 +15,10 @@ export function moduleLabels(modules: Module[]): Record<string, string> {
       // CURRICULUM.md's "living content" shelf.
       m.id.startsWith("s")
         ? `Appendix ${m.id.toUpperCase()}`
+        // The numbers modules (n1, n2; CURRICULUM §2a) sit between Modules 1
+        // and 2 without renumbering anything after them.
+        : /^n\d+$/.test(m.id)
+          ? `Numbers ${m.id.slice(1)}`
         : m.wordIds.length === 0
           ? `Reading ${++readingN}`
           : `Module ${++moduleN}`,

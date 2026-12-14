@@ -11,6 +11,7 @@ import module146Md from "./modules/module-146.md?raw";
 import module145Md from "./modules/module-145.md?raw";
 import wordsJson from "./words.json";
 import sentencesJson from "./sentences.json";
+import phrasesJson from "./phrases.json";
 import confusablesJson from "./confusables.json";
 import fontfacesJson from "./fontfaces.json";
 import gapJson from "./gap.json";
@@ -167,6 +168,8 @@ import moduleS2Md from "./modules/module-s2.md?raw";
 import moduleS3Md from "./modules/module-s3.md?raw";
 import moduleSpacingMd from "./modules/module-spacing.md?raw";
 import moduleSoundMd from "./modules/module-sound.md?raw";
+import moduleN1Md from "./modules/module-n1.md?raw";
+import moduleN2Md from "./modules/module-n2.md?raw";
 import hangulHistoryMd from "./modules/module-hangul-history.md?raw";
 import { contentBundleSchema, type ContentBundle } from "../lib/schemas";
 
@@ -176,6 +179,7 @@ import { contentBundleSchema, type ContentBundle } from "../lib/schemas";
 export const content: ContentBundle = contentBundleSchema.parse({
   words: wordsJson,
   sentences: sentencesJson,
+  phrases: phrasesJson,
   confusables: confusablesJson,
   gap: gapJson,
   modules: modulesJson,
@@ -187,6 +191,9 @@ export const wordById = new Map(content.words.map((w) => [w.id, w]));
 
 export const allSentences = content.sentences;
 export const sentenceById = new Map(content.sentences.map((s) => [s.id, s]));
+
+export const allPhrases = content.phrases;
+export const phraseById = new Map(content.phrases.map((p) => [p.id, p]));
 
 export const confusables = content.confusables;
 export const confusableById = new Map(content.confusables.map((c) => [c.id, c]));
@@ -217,6 +224,8 @@ export const moduleMarkdown: Record<string, string> = {
   "modules/module-152.md": module152Md,
   "modules/module-151.md": module151Md,
   "modules/module-1.md": module1Md,
+  "modules/module-n1.md": moduleN1Md,
+  "modules/module-n2.md": moduleN2Md,
   "modules/module-2.md": module2Md,
   "modules/module-3.md": module3Md,
   "modules/module-4.md": module4Md,

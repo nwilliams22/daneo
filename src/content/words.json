@@ -14,7 +14,8 @@
     "rom": "na",
     "en": "I / me (casual)",
     "pos": "noun",
-    "moduleId": "m1",
+    "moduleId": "m19",
+    "registerOf": "w_jeo",
     "notes": "With subject particle 가 it becomes 내가 (irregular)."
   },
   {
@@ -297,7 +298,8 @@
     "rom": "gomawoyo",
     "en": "thanks (casual-polite)",
     "pos": "phrase",
-    "moduleId": "m1"
+    "moduleId": "m19",
+    "registerOf": "w_gamsahamnida"
   },
   {
     "id": "w_ne",
@@ -384,7 +386,7 @@
     "rom": "il",
     "en": "one (1)",
     "pos": "noun",
-    "moduleId": "m2",
+    "moduleId": "n1",
     "notes": "Sino-Korean. Also means \"day\" and \"work\" — context decides."
   },
   {
@@ -393,7 +395,7 @@
     "rom": "i",
     "en": "two (2)",
     "pos": "noun",
-    "moduleId": "m2",
+    "moduleId": "n1",
     "notes": "Sino-Korean. Looks like 일 (1) minus the ㄹ — a classic mix-up."
   },
   {
@@ -402,7 +404,7 @@
     "rom": "sam",
     "en": "three (3)",
     "pos": "noun",
-    "moduleId": "m2"
+    "moduleId": "n1"
   },
   {
     "id": "w_n_sa",
@@ -410,7 +412,7 @@
     "rom": "sa",
     "en": "four (4)",
     "pos": "noun",
-    "moduleId": "m2"
+    "moduleId": "n1"
   },
   {
     "id": "w_n_o",
@@ -418,7 +420,7 @@
     "rom": "o",
     "en": "five (5)",
     "pos": "noun",
-    "moduleId": "m2"
+    "moduleId": "n1"
   },
   {
     "id": "w_n_yuk",
@@ -426,7 +428,7 @@
     "rom": "yuk",
     "en": "six (6)",
     "pos": "noun",
-    "moduleId": "m2"
+    "moduleId": "n1"
   },
   {
     "id": "w_n_chil",
@@ -434,7 +436,7 @@
     "rom": "chil",
     "en": "seven (7)",
     "pos": "noun",
-    "moduleId": "m2"
+    "moduleId": "n1"
   },
   {
     "id": "w_n_pal",
@@ -442,7 +444,7 @@
     "rom": "pal",
     "en": "eight (8)",
     "pos": "noun",
-    "moduleId": "m2",
+    "moduleId": "n1",
     "notes": "Also means \"arm\"."
   },
   {
@@ -451,7 +453,7 @@
     "rom": "gu",
     "en": "nine (9)",
     "pos": "noun",
-    "moduleId": "m2"
+    "moduleId": "n1"
   },
   {
     "id": "w_n_sip",
@@ -459,7 +461,7 @@
     "rom": "sip",
     "en": "ten (10)",
     "pos": "noun",
-    "moduleId": "m2",
+    "moduleId": "n1",
     "notes": "Stack to count: 십일 11, 이십 20, 이십일 21 … 구십구 99."
   },
   {
@@ -493,7 +495,7 @@
     "rom": "jigeum",
     "en": "now",
     "pos": "noun",
-    "moduleId": "m2"
+    "moduleId": "n2"
   },
   {
     "id": "w_achim",
@@ -1069,7 +1071,8 @@
     "rom": "eomma",
     "en": "mom",
     "pos": "noun",
-    "moduleId": "m4"
+    "moduleId": "m19",
+    "registerOf": "w_eomeoni"
   },
   {
     "id": "w_appa",
@@ -1077,7 +1080,8 @@
     "rom": "appa",
     "en": "dad",
     "pos": "noun",
-    "moduleId": "m4"
+    "moduleId": "m19",
+    "registerOf": "w_abeoji"
   },
   {
     "id": "w_eonni",
@@ -1337,7 +1341,8 @@
     "rom": "annyeong",
     "en": "hi / bye (casual)",
     "pos": "phrase",
-    "moduleId": "m4",
+    "moduleId": "m19",
+    "registerOf": "w_annyeonghaseyo",
     "notes": "안녕하세요 with the politeness stripped off — friends only."
   },
   {
@@ -1355,7 +1360,8 @@
     "rom": "mianhaeyo",
     "en": "sorry (casual-polite)",
     "pos": "phrase",
-    "moduleId": "m4",
+    "moduleId": "m19",
+    "registerOf": "w_joesong",
     "notes": "The ladder: 죄송합니다 → 미안해요 → 미안 (friends)."
   },
   {
@@ -1382,7 +1388,7 @@
     "rom": "hana",
     "en": "one (native)",
     "pos": "noun",
-    "moduleId": "m5",
+    "moduleId": "n2",
     "notes": "Before a counter it contracts: 한 — 커피 한 잔."
   },
   {
@@ -1391,7 +1397,7 @@
     "rom": "dul",
     "en": "two (native)",
     "pos": "noun",
-    "moduleId": "m5",
+    "moduleId": "n2",
     "notes": "Before a counter: 두 — 두 명."
   },
   {
@@ -1400,7 +1406,7 @@
     "rom": "set",
     "en": "three (native)",
     "pos": "noun",
-    "moduleId": "m5",
+    "moduleId": "n2",
     "notes": "Before a counter: 세 — 세 시."
   },
   {
@@ -1409,7 +1415,7 @@
     "rom": "net",
     "en": "four (native)",
     "pos": "noun",
-    "moduleId": "m5",
+    "moduleId": "n2",
     "notes": "Before a counter: 네 — 네 명. Yes, it collides with 네 \"yes\" — context saves you."
   },
   {
@@ -1418,7 +1424,7 @@
     "rom": "daseot",
     "en": "five (native)",
     "pos": "noun",
-    "moduleId": "m5"
+    "moduleId": "n2"
   },
   {
     "id": "w_yeoseot",
@@ -1426,7 +1432,7 @@
     "rom": "yeoseot",
     "en": "six (native)",
     "pos": "noun",
-    "moduleId": "m5"
+    "moduleId": "n2"
   },
   {
     "id": "w_ilgop",
@@ -1434,7 +1440,7 @@
     "rom": "ilgop",
     "en": "seven (native)",
     "pos": "noun",
-    "moduleId": "m5"
+    "moduleId": "n2"
   },
   {
     "id": "w_yeodeol",
@@ -1442,7 +1448,7 @@
     "rom": "yeodeol",
     "en": "eight (native)",
     "pos": "noun",
-    "moduleId": "m5",
+    "moduleId": "n2",
     "notes": "That ㄼ 받침 reads as ㄹ here: yeodeol."
   },
   {
@@ -1451,7 +1457,7 @@
     "rom": "ahop",
     "en": "nine (native)",
     "pos": "noun",
-    "moduleId": "m5"
+    "moduleId": "n2"
   },
   {
     "id": "w_yeol",
@@ -1459,7 +1465,7 @@
     "rom": "yeol",
     "en": "ten (native)",
     "pos": "noun",
-    "moduleId": "m5",
+    "moduleId": "n2",
     "notes": "Stacks like Sino numbers: 열하나 11, 열둘 12…"
   },
   {
@@ -1468,7 +1474,7 @@
     "rom": "seumul",
     "en": "twenty (native)",
     "pos": "noun",
-    "moduleId": "m5",
+    "moduleId": "n2",
     "notes": "Before a counter: 스무 — 스무 살. Native numbers fade out past the 20s–30s in real use; Sino takes over."
   },
   {
@@ -1477,7 +1483,7 @@
     "rom": "gae",
     "en": "counter — things",
     "pos": "noun",
-    "moduleId": "m5",
+    "moduleId": "n2",
     "notes": "The general-purpose counter: 사과 두 개. When in doubt, 개."
   },
   {
@@ -1486,7 +1492,7 @@
     "rom": "myeong",
     "en": "counter — people",
     "pos": "noun",
-    "moduleId": "m5",
+    "moduleId": "n2",
     "notes": "네 명 (four people). The honorific version is 분."
   },
   {
@@ -1504,7 +1510,7 @@
     "rom": "sal",
     "en": "counter — years of age",
     "pos": "noun",
-    "moduleId": "m5",
+    "moduleId": "n2",
     "notes": "Always with native numbers: 열 살, 스무 살."
   },
   {
@@ -1513,7 +1519,7 @@
     "rom": "si",
     "en": "counter — o'clock",
     "pos": "noun",
-    "moduleId": "m5",
+    "moduleId": "n2",
     "notes": "Native numbers: 세 시 (3 o'clock). The word 시간 you know is this 시 + 간."
   },
   {
@@ -1522,7 +1528,7 @@
     "rom": "bun",
     "en": "counter — minutes",
     "pos": "noun",
-    "moduleId": "m5",
+    "moduleId": "n2",
     "notes": "SINO numbers: 십 분 (10 minutes). Hours native, minutes Sino — the hybrid clock."
   },
   {
@@ -1531,7 +1537,7 @@
     "rom": "jan",
     "en": "counter — cups / glasses",
     "pos": "noun",
-    "moduleId": "m5",
+    "moduleId": "n2",
     "notes": "커피 한 잔, 물 두 잔."
   },
   {
@@ -1540,7 +1546,7 @@
     "rom": "byeong",
     "en": "counter — bottles",
     "pos": "noun",
-    "moduleId": "m5",
+    "moduleId": "n2",
     "notes": "맥주 두 병. Also the standalone word for \"bottle.\""
   },
   {
@@ -1549,7 +1555,7 @@
     "rom": "gwon",
     "en": "counter — books",
     "pos": "noun",
-    "moduleId": "m5",
+    "moduleId": "n2",
     "notes": "책 세 권 (three books)."
   },
   {
@@ -1558,7 +1564,7 @@
     "rom": "myeot",
     "en": "how many / what (with a counter)",
     "pos": "noun",
-    "moduleId": "m5",
+    "moduleId": "n2",
     "notes": "몇 시? what time · 몇 살? how old · 몇 명? how many people. Always paired with a counter."
   },
   {
@@ -1567,7 +1573,7 @@
     "rom": "ban",
     "en": "half",
     "pos": "noun",
-    "moduleId": "m5",
+    "moduleId": "n2",
     "notes": "두 시 반 = 2:30. Also \"class\" at school — context decides."
   },
   {
@@ -2779,7 +2785,7 @@
     "rom": "won",
     "en": "won (₩)",
     "pos": "noun",
-    "moduleId": "m9",
+    "moduleId": "n1",
     "notes": "Follows SINO numbers: 오천 원. Rough anchor: 천 원 ≈ a dollar-ish."
   },
   {
@@ -2788,7 +2794,7 @@
     "rom": "eolma",
     "en": "how much",
     "pos": "noun",
-    "moduleId": "m9",
+    "moduleId": "n1",
     "notes": "얼마예요? — the two-word shopping trip."
   },
   {
@@ -2797,7 +2803,7 @@
     "rom": "baek",
     "en": "hundred (Sino)",
     "pos": "noun",
-    "moduleId": "m9",
+    "moduleId": "n1",
     "notes": "오백 = 500. No 일 in front for plain 100 — just 백."
   },
   {
@@ -2806,7 +2812,7 @@
     "rom": "cheon",
     "en": "thousand (Sino)",
     "pos": "noun",
-    "moduleId": "m9",
+    "moduleId": "n1",
     "notes": "오천 원 = ₩5,000. Plain 1,000 is just 천."
   },
   {
@@ -2815,7 +2821,7 @@
     "rom": "man",
     "en": "ten thousand (Sino)",
     "pos": "noun",
-    "moduleId": "m9",
+    "moduleId": "n1",
     "notes": "Korean counts in 만-units, not thousands: 만 원 = ₩10,000, usually omitting 일. 일만 원 is also valid when the amount needs to be stated precisely. 삼만 오천 원 = ₩35,000."
   },
   {

@@ -27,7 +27,9 @@ The pronouns politeness was hiding, the friendship nouns, the falling-out-and-ma
 
 ::vocab::
 
-**The pronoun swap:** 저/제 (humble) step aside for **나/내** (plain — 나 has been in your checklist since M1, waiting). New: **너** (you) and **네** (your) — except 네 sounds exactly like 내 AND like yes-네, so real speech says **니**. Written one way, spoken another; the interlude's oldest lesson.
+**The casual twins come first.** 나 (I), 고마워요 (thanks), 미안해요 (sorry), 안녕 (hi / bye), 엄마 (mum) and 아빠 (dad) are the friendly versions of words you have used since Module 1 and Module 4. Until now the course taught one way to say each thing; here you get the second.
+
+**The pronoun swap:** 저/제 (humble) step aside for **나/내** (plain). New: **너** (you) and **네** (your) — except 네 sounds exactly like 내 AND like yes-네, so real speech says **니**. Written one way, spoken another; the interlude's oldest lesson.
 
 ---
 

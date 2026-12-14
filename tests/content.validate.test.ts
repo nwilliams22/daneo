@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { content } from "../src/content";
-import { validateContent, type ContentError } from "../src/lib/validateContent";
+import { lessonCohesionDebt, validateContent, type ContentError } from "../src/lib/validateContent";
 import type { ContentBundle } from "../src/lib/schemas";
 
 const clone = (): ContentBundle => structuredClone(content);
@@ -148,3 +148,48 @@ describe("validator catches broken content", () => {
     expect(codes(validateContent(b))).toContain("dup-module-order");
   });
 });
+
+describe("authored lessons and register pairs (CURRICULUM §2a, BAD-845)", () => {
+  const m1 = (b: ContentBundle) => b.modules.find((m) => m.id === "m1")!;
+
+  it("flags a word lesson with no predicate or no phrase using two of its words", () => {
+    const b = clone();
+    // "Drinks" without its phrases has verbs but nothing built from them.
+    m1(b).lessons![2]!.phraseIds = [];
+    b.phrases = b.phrases.filter((p) => !p.id.startsWith("p1_drink") && p.id !== "p1_like_coffee");
+    expect(codes(validateContent(b))).toContain("lesson-not-buildable");
+  });
+
+  it("flags a phrase that uses a word from a later lesson", () => {
+    const b = clone();
+    b.phrases.find((p) => p.id === "p1_drink_water")!.wordIds.push("w_jip");
+    expect(codes(validateContent(b))).toContain("lesson-word-too-late");
+  });
+
+  it("flags a phrase longer than three blocks, and authored lessons that drop a word", () => {
+    const b = clone();
+    b.phrases.find((p) => p.id === "p1_drink_water")!.ko = ["저는", "물을", "많이", "마셔요"];
+    m1(b).lessons![1]!.wordIds = m1(b).lessons![1]!.wordIds.slice(1);
+    const found = codes(validateContent(b));
+    expect(found).toContain("phrase-shape");
+    expect(found).toContain("lesson-words-mismatch");
+  });
+
+  it("flags a lesson before M19 that teaches both members of a register pair", () => {
+    const b = clone();
+    const na = b.words.find((w) => w.id === "w_na")!;
+    na.moduleId = "m1";
+    b.modules.find((m) => m.id === "m19")!.wordIds = b.modules.find((m) => m.id === "m19")!.wordIds.filter((id) => id !== "w_na");
+    m1(b).wordIds.push("w_na");
+    m1(b).lessons![1]!.wordIds.push("w_na");
+    expect(codes(validateContent(b))).toContain("register-pair-in-lesson");
+  });
+
+  it("measures the cohesion debt of modules still sliced by position", () => {
+    const debt = lessonCohesionDebt(content);
+    console.warn(`[cohesion] ${debt.failing} of ${debt.lessons} positional lessons are not buildable yet (CURRICULUM §2a)`);
+    expect(debt.lessons).toBeGreaterThan(0);
+    expect(debt.failing).toBeLessThanOrEqual(debt.lessons);
+  });
+});
+

@@ -5,7 +5,7 @@ import { db } from "../../db/db";
 import { completeLessonCheck } from "../../db/lessons";
 import { logDrillResult } from "../../db/repo";
 import { wordById } from "../../content";
-import { buildLessonCheck, splitLessons, type Lesson } from "../../lib/lessons";
+import { buildLessonCheck, isTogetherLesson, splitLessons, type Lesson } from "../../lib/lessons";
 import type { Module } from "../../types";
 import { WordStep } from "./LessonPage";
 
@@ -60,10 +60,12 @@ export default function LessonPath({ module }: { module: Module }) {
         <span aria-hidden className={`absolute -left-2.5 top-1 h-4 w-4 rounded-full border-2 border-paper ${locked ? "bg-line" : done ? "bg-jade" : "bg-teal"}`} />
         <div className="flex items-center justify-between gap-3"><h2 className="font-serif text-xl">{lesson.title}</h2>
           <span className="text-jade">{done ? `${"★".repeat(done.stars)} Done` : locked ? "Locked" : "Current"}</span></div>
-        <p className="my-2 font-korean text-lg text-muted">{lesson.wordIds.slice(0, 4).map(id => wordById.get(id)?.ko).join(" · ")}{lesson.wordIds.length > 4 ? " …" : ""}</p>
+        {isTogetherLesson(lesson)
+          ? <p className="my-2 text-muted">No new words · {lesson.sentenceIds!.length} sentences</p>
+          : <p className="my-2 font-korean text-lg text-muted">{lesson.wordIds.slice(0, 4).map(id => wordById.get(id)?.ko).join(" · ")}{lesson.wordIds.length > 4 ? " …" : ""}</p>}
         {i === 0 && <Link className="inline-block min-h-12 py-3 text-teal underline" to={`/learn/${module.id}?tab=guide`}>Read the Guide</Link>}
         {!locked && <Link to={`/learn/${module.id}/lessons/${i + 1}`} className="block min-h-12 rounded-xl bg-teal px-4 py-3 text-center font-bold text-on-accent">{done ? "Practise again" : "Start"}</Link>}
-        <button onClick={() => setChecking(lesson)} className="min-h-12 py-3 text-left text-sm font-semibold text-teal underline">I know these — test me</button>
+        {!isTogetherLesson(lesson) && <button onClick={() => setChecking(lesson)} className="min-h-12 py-3 text-left text-sm font-semibold text-teal underline">I know these — test me</button>}
       </li>;
     })}
   </ol>;

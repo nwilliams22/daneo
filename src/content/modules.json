@@ -1,23 +1,80 @@
 [
   {
     "id": "m1",
-    "title": "From Letters to Your First Sentences",
+    "title": "First Words That Work Together",
     "order": 2,
     "contentMd": "modules/module-1.md",
     "wordIds": [
-      "w_jeo", "w_na", "w_chingu", "w_saram", "w_ireum",
-      "w_mul", "w_bap", "w_eumsik", "w_keopi", "w_jip",
-      "w_hakgyo", "w_gage", "w_chaek", "w_sigan", "w_hanguk", "w_hangugeo",
-      "w_meokda", "w_masida", "w_gada", "w_oda", "w_boda", "w_hada",
-      "w_gongbuhada", "w_joahada", "w_itda", "w_eopda", "w_jada",
-      "w_jota", "w_masitda", "w_yeppeuda", "w_keuda", "w_jakda",
-      "w_annyeonghaseyo", "w_gamsahamnida", "w_gomawoyo", "w_ne", "w_aniyo"
+      "w_annyeonghaseyo", "w_gamsahamnida", "w_ne", "w_aniyo", "w_jeo",
+      "w_ireum", "w_chingu", "w_saram", "w_hanguk", "w_mul",
+      "w_keopi", "w_masida", "w_joahada", "w_bap", "w_eumsik",
+      "w_meokda", "w_masitda", "w_jota", "w_jip", "w_hakgyo",
+      "w_gage", "w_gada", "w_oda", "w_jada", "w_hangugeo",
+      "w_chaek", "w_gongbuhada", "w_boda", "w_hada", "w_sigan",
+      "w_itda", "w_eopda", "w_keuda", "w_jakda", "w_yeppeuda"
     ],
     "sentenceIds": [
-      "s_water", "s_eat", "s_like_coffee", "s_study_korean",
-      "s_friend_school", "s_go_home", "s_water_exists", "s_no_time",
-      "s_food_delicious", "s_friend_water", "s_store", "s_friend_coffee",
-      "s_school_study", "s_friend_home"
+      "s1_im_korean", "s_water", "s_eat",
+      "s_like_coffee", "s_study_korean", "s_friend_school",
+      "s_go_home", "s_water_exists", "s_no_time",
+      "s_food_delicious", "s_friend_water", "s_store",
+      "s_friend_coffee", "s_school_study", "s_friend_home"
+    ],
+    "lessons": [
+      {"title": "Hello", "wordIds": ["w_annyeonghaseyo", "w_gamsahamnida", "w_ne", "w_aniyo"], "kind": "set", "phraseIds": ["p1_yes_thanks", "p1_no_thanks"]},
+      {"title": "Who's who", "wordIds": ["w_jeo", "w_ireum", "w_chingu", "w_saram", "w_hanguk"], "phraseIds": ["p1_korean_person", "p1_friend_name", "p1_its_a_friend"]},
+      {"title": "Drinks", "wordIds": ["w_mul", "w_keopi", "w_masida", "w_joahada"], "phraseIds": ["p1_drink_water", "p1_like_coffee", "p1_drink_coffee"]},
+      {"title": "Food", "wordIds": ["w_bap", "w_eumsik", "w_meokda", "w_masitda", "w_jota"], "phraseIds": ["p1_eat_rice", "p1_food_tasty", "p1_coffee_good"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s1_im_korean", "s_water", "s_eat", "s_like_coffee", "s_food_delicious", "s_friend_water", "s_friend_coffee"]},
+      {"title": "Going places", "wordIds": ["w_jip", "w_hakgyo", "w_gage", "w_gada", "w_oda", "w_jada"], "phraseIds": ["p1_go_school", "p1_come_home", "p1_go_store", "p1_i_sleep"]},
+      {"title": "Studying", "wordIds": ["w_hangugeo", "w_chaek", "w_gongbuhada", "w_boda", "w_hada"], "phraseIds": ["p1_study_korean", "p1_read_book", "p1_study_book"]},
+      {"title": "Having and describing", "wordIds": ["w_sigan", "w_itda", "w_eopda", "w_keuda", "w_jakda", "w_yeppeuda"], "phraseIds": ["p1_no_time", "p1_house_big", "p1_shop_small", "p1_book_pretty"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s_friend_school", "s_go_home", "s_store", "s_friend_home", "s_study_korean", "s_school_study", "s_water_exists", "s_no_time"]}
+    ]
+  },
+  {
+    "id": "n1",
+    "title": "Numbers 1: 일 이 삼",
+    "order": 3,
+    "contentMd": "modules/module-n1.md",
+    "wordIds": [
+      "w_n_il", "w_n_i", "w_n_sam", "w_n_sa", "w_n_o",
+      "w_n_yuk", "w_n_chil", "w_n_pal", "w_n_gu", "w_n_sip",
+      "w_baek", "w_cheon", "w_man_10k", "w_won", "w_eolma"
+    ],
+    "sentenceIds": [
+      "s_n1_coffee_price", "s_n1_book_price", "s_n1_water_price",
+      "s_n1_food_price"
+    ],
+    "lessons": [
+      {"title": "One to five", "wordIds": ["w_n_il", "w_n_i", "w_n_sam", "w_n_sa", "w_n_o"], "kind": "set", "phraseIds": ["pn1_one_two_three", "pn1_three_four_five"]},
+      {"title": "Six to ten", "wordIds": ["w_n_yuk", "w_n_chil", "w_n_pal", "w_n_gu", "w_n_sip"], "kind": "set", "phraseIds": ["pn1_six_seven_eight", "pn1_eight_nine_ten", "pn1_eleven_twenty"]},
+      {"title": "Money", "wordIds": ["w_baek", "w_cheon", "w_man_10k", "w_won", "w_eolma"], "phraseIds": ["pn1_thousand_won", "pn1_ten_thousand_won", "pn1_five_hundred_won", "pn1_coffee_how_much"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s_n1_coffee_price", "s_n1_book_price", "s_n1_water_price", "s_n1_food_price"]}
+    ]
+  },
+  {
+    "id": "n2",
+    "title": "Numbers 2: 하나 둘 셋",
+    "order": 4,
+    "contentMd": "modules/module-n2.md",
+    "wordIds": [
+      "w_hana", "w_dul", "w_set", "w_net", "w_daseot",
+      "w_c_gae", "w_yeoseot", "w_ilgop", "w_yeodeol", "w_ahop",
+      "w_yeol", "w_seumul", "w_c_myeong", "w_myeot", "w_c_jan",
+      "w_c_byeong", "w_c_gwon", "w_c_sal", "w_c_si", "w_c_bun",
+      "w_ban", "w_jigeum"
+    ],
+    "sentenceIds": [
+      "s_n2_two_coffees", "s_n2_im_twenty", "s_n2_now_time",
+      "s_n2_three_friends", "s_n2_one_bottle"
+    ],
+    "lessons": [
+      {"title": "One to five, things", "wordIds": ["w_hana", "w_dul", "w_set", "w_net", "w_daseot", "w_c_gae"], "phraseIds": ["pn2_count_three", "pn2_one_thing", "pn2_two_things", "pn2_four_five"]},
+      {"title": "Six to twenty, people", "wordIds": ["w_yeoseot", "w_ilgop", "w_yeodeol", "w_ahop", "w_yeol", "w_seumul", "w_c_myeong"], "phraseIds": ["pn2_ten_people", "pn2_three_friends", "pn2_six_to_eight"]},
+      {"title": "How many? Cups, bottles, books, age", "wordIds": ["w_myeot", "w_c_jan", "w_c_byeong", "w_c_gwon", "w_c_sal"], "phraseIds": ["pn2_how_many_people", "pn2_two_coffees", "pn2_water_bottle", "pn2_two_books", "pn2_cup_and_bottle", "pn2_twenty"]},
+      {"title": "Telling time", "wordIds": ["w_c_si", "w_c_bun", "w_ban", "w_jigeum"], "phraseIds": ["pn2_three_oclock", "pn2_thirty_minutes", "pn2_half_two", "pn2_what_time_now"]},
+      {"title": "Put it together", "wordIds": [], "sentenceIds": ["s_n2_two_coffees", "s_n2_im_twenty", "s_n2_now_time", "s_n2_three_friends", "s_n2_one_bottle"]}
     ]
   },
   {
@@ -30,28 +87,34 @@
   },
   {
     "id": "m2",
-    "title": "Numbers, Time, and Talking About Yesterday",
-    "order": 3,
+    "title": "Today, Yesterday, and What You Do",
+    "order": 5,
     "contentMd": "modules/module-2.md",
     "wordIds": [
-      "w_n_il", "w_n_i", "w_n_sam", "w_n_sa", "w_n_o",
-      "w_n_yuk", "w_n_chil", "w_n_pal", "w_n_gu", "w_n_sip",
-      "w_oneul", "w_eoje", "w_naeil", "w_jigeum", "w_achim", "w_jeonyeok", "w_jumal",
-      "w_kape", "w_doseogwan", "w_hoesa", "w_sikdang",
-      "w_yeonghwa", "w_eumak", "w_ppang", "w_uyu", "w_cha",
-      "w_ikda", "w_deutda", "w_mannada", "w_sada", "w_baeuda", "w_ilhada"
+      "w_oneul", "w_eoje", "w_naeil", "w_achim", "w_jeonyeok",
+      "w_jumal", "w_kape", "w_ppang", "w_uyu", "w_cha",
+      "w_sada", "w_yeonghwa", "w_eumak", "w_deutda", "w_ikda",
+      "w_mannada", "w_hoesa", "w_doseogwan", "w_sikdang", "w_ilhada",
+      "w_baeuda"
     ],
     "sentenceIds": [
       "s2_yesterday_friend", "s2_morning_bread", "s2_cafe_coffee",
       "s2_library_study", "s2_music_too", "s2_friend_movie",
       "s2_yesterday_school", "s2_now_work", "s2_tomorrow_meet",
       "s2_milk_bread", "s2_music_listen", "s2_weekend_movie"
+    ],
+    "lessons": [
+      {"title": "When", "wordIds": ["w_oneul", "w_eoje", "w_naeil", "w_achim", "w_jeonyeok", "w_jumal"], "phraseIds": ["p2_this_morning", "p2_go_tomorrow_evening", "p2_yesterday_morning", "p2_weekend_study"]},
+      {"title": "At the café", "wordIds": ["w_kape", "w_ppang", "w_uyu", "w_cha", "w_sada"], "phraseIds": ["p2_buy_bread", "p2_cafe_tea", "p2_buy_milk"]},
+      {"title": "Free time", "wordIds": ["w_yeonghwa", "w_eumak", "w_deutda", "w_ikda", "w_mannada"], "phraseIds": ["p2_listen_music", "p2_watch_movie", "p2_read_book", "p2_meet_friend"]},
+      {"title": "Work and study", "wordIds": ["w_hoesa", "w_doseogwan", "w_sikdang", "w_ilhada", "w_baeuda"], "phraseIds": ["p2_work_company", "p2_learn_korean", "p2_eat_restaurant", "p2_library_study"]},
+      {"title": "Put it together (past)", "wordIds": [], "sentenceIds": ["s2_yesterday_friend", "s2_morning_bread", "s2_cafe_coffee", "s2_library_study", "s2_music_too", "s2_friend_movie", "s2_yesterday_school", "s2_now_work", "s2_tomorrow_meet", "s2_milk_bread", "s2_music_listen", "s2_weekend_movie"]}
     ]
   },
   {
     "id": "m3",
     "title": "Food, Eating, and Saying No",
-    "order": 4,
+    "order": 6,
     "contentMd": "modules/module-3.md",
     "wordIds": [
       "w_jeomsim", "w_gimchi", "w_gogi", "w_saengseon", "w_gwail",
@@ -74,19 +137,16 @@
   {
     "id": "m4",
     "title": "People, Family, and Being Polite",
-    "order": 5,
+    "order": 7,
     "contentMd": "modules/module-4.md",
     "wordIds": [
-      "w_gajok", "w_bumonim", "w_eomeoni", "w_abeoji", "w_eomma", "w_appa",
-      "w_eonni", "w_nuna", "w_oppa", "w_hyeong", "w_dongsaeng",
-      "w_halmeoni", "w_harabeoji",
-      "w_ai", "w_adeul", "w_ttal", "w_namja", "w_yeoja",
-      "w_seonsaengnim", "w_uri",
-      "w_haksaeng", "w_uisa", "w_hoesawon", "w_yorisa", "w_gasu",
-      "w_nai", "w_mal",
-      "w_salda", "w_malhada", "w_alda", "w_moreuda", "w_deusida", "w_gyesida",
-      "w_bappeuda", "w_chinjeolhada",
-      "w_annyeong", "w_joesong", "w_mianhaeyo", "w_bangapseumnida"
+      "w_gajok", "w_bumonim", "w_eomeoni", "w_abeoji", "w_eonni",
+      "w_nuna", "w_oppa", "w_hyeong", "w_dongsaeng", "w_halmeoni",
+      "w_harabeoji", "w_ai", "w_adeul", "w_ttal", "w_namja",
+      "w_yeoja", "w_seonsaengnim", "w_uri", "w_haksaeng", "w_uisa",
+      "w_hoesawon", "w_yorisa", "w_gasu", "w_nai", "w_mal",
+      "w_salda", "w_malhada", "w_alda", "w_moreuda", "w_deusida",
+      "w_gyesida", "w_bappeuda", "w_chinjeolhada", "w_joesong", "w_bangapseumnida"
     ],
     "sentenceIds": [
       "s4_family_korea", "s4_mother_teacher", "s4_im_student",
@@ -99,37 +159,33 @@
   {
     "id": "m_spacing",
     "title": "띄어쓰기 — The Space Bar Is Grammar",
-    "order": 6,
+    "order": 8,
     "contentMd": "modules/module-spacing.md",
     "wordIds": [],
     "sentenceIds": []
   },
   {
     "id": "m5",
-    "title": "Counting Things and Telling Time",
-    "order": 7,
+    "title": "Days, Times, and Making Plans",
+    "order": 9,
     "contentMd": "modules/module-5.md",
     "wordIds": [
-      "w_hana", "w_dul", "w_set", "w_net", "w_daseot", "w_yeoseot",
-      "w_ilgop", "w_yeodeol", "w_ahop", "w_yeol", "w_seumul",
-      "w_c_gae", "w_c_myeong", "w_c_mari", "w_c_sal", "w_c_si",
-      "w_c_bun", "w_c_jan", "w_c_byeong", "w_c_gwon",
-      "w_myeot", "w_ban", "w_ojeon", "w_ohu", "w_maeil", "w_sigye",
-      "w_saengil", "w_yaksok",
-      "w_woryoil", "w_hwayoil", "w_suyoil", "w_mogyoil", "w_geumyoil",
-      "w_toyoil", "w_iryoil", "w_yoil"
+      "w_c_mari", "w_ojeon", "w_ohu", "w_maeil", "w_sigye",
+      "w_saengil", "w_yaksok", "w_woryoil", "w_hwayoil", "w_suyoil",
+      "w_mogyoil", "w_geumyoil", "w_toyoil", "w_iryoil", "w_yoil"
     ],
     "sentenceIds": [
-      "s5_what_time", "s5_ten_past", "s5_half_past", "s5_coffee_two",
-      "s5_sibling_ten", "s5_how_old", "s5_family_four", "s5_fish_two",
-      "s5_beer_two", "s5_books_three", "s5_monday_school",
-      "s5_birthday_friday", "s5_saturday_plans", "s5_milk_daily"
+      "s5_what_time", "s5_ten_past", "s5_half_past",
+      "s5_coffee_two", "s5_sibling_ten", "s5_how_old",
+      "s5_family_four", "s5_fish_two", "s5_beer_two",
+      "s5_books_three", "s5_monday_school", "s5_birthday_friday",
+      "s5_saturday_plans", "s5_milk_daily"
     ]
   },
   {
     "id": "m6",
     "title": "Places, Positions, and Finding Your Way",
-    "order": 8,
+    "order": 10,
     "contentMd": "modules/module-6.md",
     "wordIds": [
       "w_wi", "w_arae", "w_ap", "w_dwi", "w_yeop", "w_an_inside", "w_bak", "w_sai",
@@ -153,7 +209,7 @@
   {
     "id": "m7",
     "title": "Describing Things and Feelings",
-    "order": 9,
+    "order": 11,
     "contentMd": "modules/module-7.md",
     "wordIds": [
       "w_saek", "w_ppalgansaek", "w_paransaek", "w_noransaek",
@@ -178,7 +234,7 @@
   {
     "id": "m8",
     "title": "Routines and the Future",
-    "order": 10,
+    "order": 12,
     "contentMd": "modules/module-8.md",
     "wordIds": [
       "w_ireonada", "w_ssitda", "w_dakda", "w_syawohada", "w_ipda",
@@ -201,7 +257,7 @@
   {
     "id": "m_sound",
     "title": "Why Korean Sounds Different Than It Reads",
-    "order": 11,
+    "order": 13,
     "contentMd": "modules/module-sound.md",
     "wordIds": [],
     "sentenceIds": []
@@ -209,29 +265,29 @@
   {
     "id": "m9",
     "title": "Requests, Offers, and Shopping",
-    "order": 12,
+    "order": 14,
     "contentMd": "modules/module-9.md",
     "wordIds": [
-      "w_don", "w_won", "w_eolma", "w_baek", "w_cheon", "w_man_10k",
-      "w_kadeu", "w_hyeongeum", "w_sonnim", "w_sajangnim", "w_yeongsujeung",
-      "w_juda", "w_batda", "w_dowajuda", "w_boyeojuda", "w_bakkuda",
-      "w_gyesanhada", "w_pojanghada", "w_deurida", "w_anda",
-      "w_eoseooseyo", "w_yeogiyo", "w_jamkkanmanyo",
-      "w_da", "w_deo", "w_jogeum", "w_gachi",
-      "w_seonmul", "w_seil", "w_seobiseu", "w_gwaja", "w_aiseukeurim",
-      "w_sul", "w_mulgeon", "w_sinbal", "w_moja", "w_usan", "w_saijeu"
+      "w_don", "w_kadeu", "w_hyeongeum", "w_sonnim", "w_sajangnim",
+      "w_yeongsujeung", "w_juda", "w_batda", "w_dowajuda", "w_boyeojuda",
+      "w_bakkuda", "w_gyesanhada", "w_pojanghada", "w_deurida", "w_anda",
+      "w_eoseooseyo", "w_yeogiyo", "w_jamkkanmanyo", "w_da", "w_deo",
+      "w_jogeum", "w_gachi", "w_seonmul", "w_seil", "w_seobiseu",
+      "w_gwaja", "w_aiseukeurim", "w_sul", "w_mulgeon", "w_sinbal",
+      "w_moja", "w_usan", "w_saijeu"
     ],
     "sentenceIds": [
-      "s9_water_please", "s9_gimbap_two", "s9_how_much", "s9_five_thousand",
-      "s9_sit_here", "s9_help_me", "s9_show_bag", "s9_togo",
-      "s9_lunch_together", "s9_lets_go", "s9_more_please", "s9_got_gift",
+      "s9_water_please", "s9_gimbap_two", "s9_how_much",
+      "s9_five_thousand", "s9_sit_here", "s9_help_me",
+      "s9_show_bag", "s9_togo", "s9_lunch_together",
+      "s9_lets_go", "s9_more_please", "s9_got_gift",
       "s9_shall_i_give", "s9_umbrella_store"
     ]
   },
   {
     "id": "m10",
     "title": "Can, Must, and Because",
-    "order": 13,
+    "order": 15,
     "contentMd": "modules/module-10.md",
     "wordIds": [
       "w_doeda", "w_suyeonghada", "w_unjeonhada", "w_noraehada",
@@ -255,7 +311,7 @@
   {
     "id": "m11",
     "title": "Weather and the Four Seasons",
-    "order": 14,
+    "order": 16,
     "contentMd": "modules/module-11.md",
     "wordIds": [
       "w_gyejeol", "w_bom", "w_yeoreum", "w_gaeul", "w_gyeoul",
@@ -279,7 +335,7 @@
   {
     "id": "m12",
     "title": "Getting Around",
-    "order": 15,
+    "order": 17,
     "contentMd": "modules/module-12.md",
     "wordIds": [
       "w_gicha", "w_bihaenggi", "w_gonghang", "w_jeongnyujang", "w_pyo",
@@ -303,7 +359,7 @@
   {
     "id": "m13",
     "title": "Home and Rooms",
-    "order": 16,
+    "order": 18,
     "contentMd": "modules/module-13.md",
     "wordIds": [
       "w_apateu", "w_geosil", "w_bueok", "w_chimsil",
@@ -329,7 +385,7 @@
   {
     "id": "m14",
     "title": "Body and Health",
-    "order": 17,
+    "order": 19,
     "contentMd": "modules/module-14.md",
     "wordIds": [
       "w_mom", "w_nun_eye", "w_ko", "w_ip", "w_gwi",
@@ -354,7 +410,7 @@
   {
     "id": "m15",
     "title": "School and Studying",
-    "order": 18,
+    "order": 20,
     "contentMd": "modules/module-15.md",
     "wordIds": [
       "w_chodeunghakgyo", "w_junghakgyo", "w_godeunghakgyo",
@@ -380,7 +436,7 @@
   {
     "id": "m16",
     "title": "Work and the Office",
-    "order": 19,
+    "order": 21,
     "contentMd": "modules/module-16.md",
     "wordIds": [
       "w_samusil", "w_hoeuisil", "w_jigeop", "w_jigwon",
@@ -406,7 +462,7 @@
   {
     "id": "m17",
     "title": "Hobbies and Sports",
-    "order": 20,
+    "order": 22,
     "contentMd": "modules/module-17.md",
     "wordIds": [
       "w_chwimi", "w_chukgu", "w_yagu", "w_nonggu", "w_teniseu",
@@ -430,7 +486,7 @@
   {
     "id": "m18",
     "title": "Restaurants and Ordering",
-    "order": 21,
+    "order": 23,
     "contentMd": "modules/module-18.md",
     "wordIds": [
       "w_jeotgarak", "w_sutgarak", "w_sujeo", "w_geureut",
@@ -455,19 +511,18 @@
   {
     "id": "m19",
     "title": "Friends and Casual Speech",
-    "order": 22,
+    "order": 24,
     "contentMd": "modules/module-19.md",
     "wordIds": [
-      "w_neo", "w_nae", "w_ne_your", "w_banmal", "w_jondaenmal",
-      "w_anida", "w_byeolmyeong", "w_choego",
-      "w_seonggyeok", "w_nongdam", "w_geojinmal", "w_bimil",
-      "w_pati", "w_keikeu", "w_oraenman", "w_ujeong",
-      "w_maeum", "w_sori", "w_moksori", "w_chueok", "w_donggap",
-      "w_nolda", "w_sagwida", "w_heeojida", "w_ssauda",
-      "w_hwanada", "w_utgida", "w_chukhahada", "w_chodaehada",
-      "w_yeollakhada", "w_chinhada", "w_bureuda", "w_insahada",
-      "w_gieokhada", "w_mitda",
-      "w_deiteu", "w_keopeul", "w_sollo"
+      "w_na", "w_gomawoyo", "w_annyeong", "w_eomma", "w_appa",
+      "w_mianhaeyo", "w_neo", "w_nae", "w_ne_your", "w_banmal",
+      "w_jondaenmal", "w_anida", "w_byeolmyeong", "w_choego", "w_seonggyeok",
+      "w_nongdam", "w_geojinmal", "w_bimil", "w_pati", "w_keikeu",
+      "w_oraenman", "w_ujeong", "w_maeum", "w_sori", "w_moksori",
+      "w_chueok", "w_donggap", "w_nolda", "w_sagwida", "w_heeojida",
+      "w_ssauda", "w_hwanada", "w_utgida", "w_chukhahada", "w_chodaehada",
+      "w_yeollakhada", "w_chinhada", "w_bureuda", "w_insahada", "w_gieokhada",
+      "w_mitda", "w_deiteu", "w_keopeul", "w_sollo"
     ],
     "sentenceIds": [
       "s19_hi_longtime", "s19_whatcha_doing", "s19_tteok_let's",
@@ -480,7 +535,7 @@
   {
     "id": "m20",
     "title": "Phones, Internet, and Messages",
-    "order": 23,
+    "order": 25,
     "contentMd": "modules/module-20.md",
     "wordIds": [
       "w_jeonhwa", "w_munja", "w_inteonet", "w_waipai", "w_aep",
@@ -506,7 +561,7 @@
   {
     "id": "m21",
     "title": "Clothes and Shopping II",
-    "order": 24,
+    "order": 26,
     "contentMd": "modules/module-21.md",
     "wordIds": [
       "w_baji", "w_cheongbaji", "w_chima", "w_tisyeocheu",
@@ -532,7 +587,7 @@
   {
     "id": "m22",
     "title": "City and Nature",
-    "order": 25,
+    "order": 27,
     "contentMd": "modules/module-22.md",
     "wordIds": [
       "w_dosi", "w_sigol", "w_dongne", "w_geonmul", "w_gang",
@@ -557,7 +612,7 @@
   {
     "id": "m23",
     "title": "Travel and Asking the Way",
-    "order": 26,
+    "order": 28,
     "contentMd": "modules/module-23.md",
     "wordIds": [
       "w_yeogwon", "w_bija", "w_gwangwang", "w_gwangwanggaek",
@@ -584,7 +639,7 @@
   {
     "id": "m24",
     "title": "Opinions and Modifiers",
-    "order": 27,
+    "order": 29,
     "contentMd": "modules/module-24.md",
     "wordIds": [
       "w_uigyeon", "w_iyu", "w_sasil", "w_nyuseu", "w_somun",
@@ -610,7 +665,7 @@
   {
     "id": "m25",
     "title": "Dates and Life Events",
-    "order": 28,
+    "order": 30,
     "contentMd": "modules/module-25.md",
     "wordIds": [
       "w_nyeon", "w_wol", "w_il_day", "w_naljja", "w_dallyeok",
@@ -636,7 +691,7 @@
   {
     "id": "m26",
     "title": "Korea and Culture",
-    "order": 29,
+    "order": 31,
     "contentMd": "modules/module-26.md",
     "wordIds": [
       "w_munhwa", "w_jeontong", "w_sidae", "w_joseon", "w_wang",
@@ -661,7 +716,7 @@
   {
     "id": "m27",
     "title": "The World and Its People",
-    "order": 30,
+    "order": 32,
     "contentMd": "modules/module-27.md",
     "wordIds": [
       "w_miguk", "w_ilbon", "w_jungguk", "w_yeongguk", "w_dogil",
@@ -686,7 +741,7 @@
   {
     "id": "m28",
     "title": "In and Out, Up and Down",
-    "order": 31,
+    "order": 33,
     "contentMd": "modules/module-28.md",
     "wordIds": [
       "w_deureogada", "w_deureooda", "w_naoda", "w_ollagada",
@@ -710,7 +765,7 @@
   {
     "id": "m29",
     "title": "The 그렇다 Machine and the Little Words",
-    "order": 32,
+    "order": 34,
     "contentMd": "modules/module-29.md",
     "wordIds": [
       "w_geureota", "w_geureona", "w_geureomyeon", "w_geureom",
@@ -736,7 +791,7 @@
   {
     "id": "m30",
     "title": "Counting II and the Household",
-    "order": 33,
+    "order": 35,
     "contentMd": "modules/module-30.md",
     "wordIds": [
       "w_seoreun", "w_maheun", "w_swin", "w_yesun", "w_ilheun",
@@ -762,7 +817,7 @@
   {
     "id": "m_junmal",
     "title": "준말 — Korean Shrinks",
-    "order": 34,
+    "order": 36,
     "contentMd": "modules/module-junmal.md",
     "wordIds": [],
     "sentenceIds": []
@@ -770,7 +825,7 @@
   {
     "id": "m_konglish",
     "title": "Konglish — the Adaptation Machine",
-    "order": 35,
+    "order": 37,
     "contentMd": "modules/module-konglish.md",
     "wordIds": [],
     "sentenceIds": []
@@ -778,7 +833,7 @@
   {
     "id": "s1",
     "title": "Slang and Texting",
-    "order": 36,
+    "order": 38,
     "contentMd": "modules/module-s1.md",
     "wordIds": [
       "w_s1_kk", "w_s1_hh", "w_s1_yy", "w_s1_gs", "w_s1_yuyu",
@@ -799,7 +854,7 @@
   {
     "id": "s2",
     "title": "The Written Register",
-    "order": 37,
+    "order": 39,
     "contentMd": "modules/module-s2.md",
     "wordIds": [
       "w_s2_mit", "w_s2_ttoneun", "w_s2_jeuk", "w_s2_geureomeuro",
@@ -816,7 +871,7 @@
   {
     "id": "s3",
     "title": "Hanja, the Cheat Code",
-    "order": 38,
+    "order": 40,
     "contentMd": "modules/module-s3.md",
     "wordIds": [],
     "sentenceIds": []
@@ -824,7 +879,7 @@
   {
     "id": "m31",
     "title": "Korea on the Map",
-    "order": 39,
+    "order": 41,
     "ring": 2,
     "contentMd": "modules/module-31.md",
     "wordIds": [
@@ -849,7 +904,7 @@
   {
     "id": "m32",
     "title": "Society and the News",
-    "order": 40,
+    "order": 42,
     "ring": 2,
     "contentMd": "modules/module-32.md",
     "wordIds": [
@@ -875,7 +930,7 @@
   {
     "id": "m33",
     "title": "Saying and Asking II",
-    "order": 41,
+    "order": 43,
     "ring": 2,
     "contentMd": "modules/module-33.md",
     "wordIds": [
@@ -899,7 +954,7 @@
   {
     "id": "m34",
     "title": "Thoughts and Seemings",
-    "order": 42,
+    "order": 44,
     "ring": 2,
     "contentMd": "modules/module-34.md",
     "wordIds": [
@@ -923,7 +978,7 @@
   {
     "id": "m35",
     "title": "Becoming",
-    "order": 43,
+    "order": 45,
     "ring": 2,
     "contentMd": "modules/module-35.md",
     "wordIds": [
@@ -947,7 +1002,7 @@
   {
     "id": "m36",
     "title": "Done-To",
-    "order": 44,
+    "order": 46,
     "ring": 2,
     "contentMd": "modules/module-36.md",
     "wordIds": [
@@ -971,7 +1026,7 @@
   {
     "id": "m37",
     "title": "Making-Do",
-    "order": 45,
+    "order": 47,
     "ring": 2,
     "contentMd": "modules/module-37.md",
     "wordIds": [
@@ -995,7 +1050,7 @@
   {
     "id": "m38",
     "title": "While and As Soon As",
-    "order": 46,
+    "order": 48,
     "ring": 2,
     "contentMd": "modules/module-38.md",
     "wordIds": [
@@ -1019,7 +1074,7 @@
   {
     "id": "m39",
     "title": "Even If, Only If",
-    "order": 47,
+    "order": 49,
     "ring": 2,
     "contentMd": "modules/module-39.md",
     "wordIds": [
@@ -1043,7 +1098,7 @@
   {
     "id": "m41",
     "title": "The Body, Up Close",
-    "order": 49,
+    "order": 51,
     "ring": 2,
     "contentMd": "modules/module-41.md",
     "wordIds": [
@@ -1067,7 +1122,7 @@
   {
     "id": "m42",
     "title": "You Know, You See",
-    "order": 50,
+    "order": 52,
     "ring": 2,
     "contentMd": "modules/module-42.md",
     "wordIds": [
@@ -1090,7 +1145,7 @@
   {
     "id": "m40",
     "title": "The Make-Ahead Kitchen",
-    "order": 48,
+    "order": 50,
     "ring": 2,
     "contentMd": "modules/module-40.md",
     "wordIds": [
@@ -1115,7 +1170,7 @@
   {
     "id": "m43",
     "title": "Payday",
-    "order": 51,
+    "order": 53,
     "ring": 2,
     "contentMd": "modules/module-43.md",
     "wordIds": [
@@ -1139,7 +1194,7 @@
   {
     "id": "m44",
     "title": "In Order to Pass",
-    "order": 52,
+    "order": 54,
     "ring": 2,
     "contentMd": "modules/module-44.md",
     "wordIds": [
@@ -1162,7 +1217,7 @@
   {
     "id": "m45",
     "title": "Character",
-    "order": 53,
+    "order": 55,
     "ring": 2,
     "contentMd": "modules/module-45.md",
     "wordIds": [
@@ -1185,7 +1240,7 @@
   {
     "id": "m48",
     "title": "The Makers",
-    "order": 56,
+    "order": 58,
     "ring": 2,
     "contentMd": "modules/module-48.md",
     "wordIds": [
@@ -1208,7 +1263,7 @@
   {
     "id": "m47",
     "title": "The Second Ladder",
-    "order": 55,
+    "order": 57,
     "ring": 2,
     "contentMd": "modules/module-47.md",
     "wordIds": [
@@ -1231,7 +1286,7 @@
   {
     "id": "m46",
     "title": "It's Been Years",
-    "order": 54,
+    "order": 56,
     "ring": 2,
     "contentMd": "modules/module-46.md",
     "wordIds": [
@@ -1254,7 +1309,7 @@
   {
     "id": "m51",
     "title": "Turn It Up",
-    "order": 59,
+    "order": 61,
     "ring": 2,
     "contentMd": "modules/module-51.md",
     "wordIds": [
@@ -1276,7 +1331,7 @@
   {
     "id": "m50",
     "title": "The Moving City",
-    "order": 58,
+    "order": 60,
     "ring": 2,
     "contentMd": "modules/module-50.md",
     "wordIds": [
@@ -1299,7 +1354,7 @@
   {
     "id": "m49",
     "title": "Reading the Sky",
-    "order": 57,
+    "order": 59,
     "ring": 2,
     "contentMd": "modules/module-49.md",
     "wordIds": [
@@ -1322,7 +1377,7 @@
   {
     "id": "m52",
     "title": "There and Back",
-    "order": 60,
+    "order": 62,
     "ring": 2,
     "contentMd": "modules/module-52.md",
     "wordIds": [
@@ -1345,7 +1400,7 @@
   {
     "id": "m54",
     "title": "Under One Roof",
-    "order": 62,
+    "order": 64,
     "ring": 2,
     "contentMd": "modules/module-54.md",
     "wordIds": [
@@ -1369,7 +1424,7 @@
   {
     "id": "m53",
     "title": "The Waiting Room",
-    "order": 61,
+    "order": 63,
     "ring": 2,
     "contentMd": "modules/module-53.md",
     "wordIds": [
@@ -1392,7 +1447,7 @@
   {
     "id": "m56",
     "title": "The Written Verbs",
-    "order": 64,
+    "order": 66,
     "ring": 2,
     "contentMd": "modules/module-56.md",
     "wordIds": [
@@ -1413,7 +1468,7 @@
   {
     "id": "m55",
     "title": "The Little Words II",
-    "order": 63,
+    "order": 65,
     "ring": 2,
     "contentMd": "modules/module-55.md",
     "wordIds": [
@@ -1434,7 +1489,7 @@
   {
     "id": "m57",
     "title": "The Measuring Words",
-    "order": 65,
+    "order": 67,
     "ring": 2,
     "contentMd": "modules/module-57.md",
     "wordIds": [
@@ -1455,7 +1510,7 @@
   {
     "id": "s4",
     "title": "사투리 — Korean, Bent by Region",
-    "order": 66,
+    "order": 68,
     "contentMd": "modules/module-s4.md",
     "wordIds": [
       "w_s4_bap_mutna", "w_s4_mwo_hano", "w_s4_marakano", "w_s4_aiga",
@@ -1472,7 +1527,7 @@
   {
     "id": "m59",
     "title": "From the Field",
-    "order": 68,
+    "order": 70,
     "ring": 2,
     "contentMd": "modules/module-59.md",
     "wordIds": [
@@ -1496,7 +1551,7 @@
   {
     "id": "m60",
     "title": "Shapes & Textures",
-    "order": 69,
+    "order": 71,
     "ring": 2,
     "contentMd": "modules/module-60.md",
     "wordIds": [
@@ -1520,7 +1575,7 @@
   {
     "id": "m58",
     "title": "Titles, Not Names",
-    "order": 67,
+    "order": 69,
     "ring": 2,
     "contentMd": "modules/module-58.md",
     "wordIds": [
@@ -1543,7 +1598,7 @@
   {
     "id": "m61",
     "title": "The Verb Sweep",
-    "order": 70,
+    "order": 72,
     "ring": 2,
     "contentMd": "modules/module-61.md",
     "wordIds": [
@@ -1566,7 +1621,7 @@
   {
     "id": "m62",
     "title": "The Adverb Drawer",
-    "order": 71,
+    "order": 73,
     "ring": 2,
     "contentMd": "modules/module-62.md",
     "wordIds": [
@@ -1589,7 +1644,7 @@
   {
     "id": "m63",
     "title": "Right and Wrong",
-    "order": 72,
+    "order": 74,
     "ring": 2,
     "contentMd": "modules/module-63.md",
     "wordIds": [
@@ -1612,7 +1667,7 @@
   {
     "id": "m64",
     "title": "The Rule Book",
-    "order": 73,
+    "order": 75,
     "ring": 2,
     "contentMd": "modules/module-64.md",
     "wordIds": [
@@ -1633,7 +1688,7 @@
   {
     "id": "m65",
     "title": "Where in the House",
-    "order": 74,
+    "order": 76,
     "ring": 2,
     "contentMd": "modules/module-65.md",
     "wordIds": [
@@ -1654,7 +1709,7 @@
   {
     "id": "m66",
     "title": "Push, Pour, Run",
-    "order": 75,
+    "order": 77,
     "ring": 2,
     "contentMd": "modules/module-66.md",
     "wordIds": [
@@ -1675,7 +1730,7 @@
   {
     "id": "m67",
     "title": "The Inner Weather",
-    "order": 76,
+    "order": 78,
     "ring": 2,
     "contentMd": "modules/module-67.md",
     "wordIds": [
@@ -1698,7 +1753,7 @@
   {
     "id": "m68",
     "title": "Nod, Glance, Reach",
-    "order": 77,
+    "order": 79,
     "ring": 2,
     "contentMd": "modules/module-68.md",
     "wordIds": [
@@ -1721,7 +1776,7 @@
   {
     "id": "m69",
     "title": "Gather and Believe",
-    "order": 78,
+    "order": 80,
     "ring": 2,
     "contentMd": "modules/module-69.md",
     "wordIds": [
@@ -1744,7 +1799,7 @@
   {
     "id": "m70",
     "title": "The Becoming Machine",
-    "order": 79,
+    "order": 81,
     "ring": 2,
     "contentMd": "modules/module-70.md",
     "wordIds": [
@@ -1765,7 +1820,7 @@
   {
     "id": "m71",
     "title": "The Spoken Floor",
-    "order": 80,
+    "order": 82,
     "ring": 2,
     "contentMd": "modules/module-71.md",
     "wordIds": [
@@ -1786,7 +1841,7 @@
   {
     "id": "m72",
     "title": "The Laboratory",
-    "order": 81,
+    "order": 83,
     "ring": 2,
     "contentMd": "modules/module-72.md",
     "wordIds": [
@@ -1807,7 +1862,7 @@
   {
     "id": "m73",
     "title": "Turning the Dial",
-    "order": 82,
+    "order": 84,
     "ring": 2,
     "contentMd": "modules/module-73.md",
     "wordIds": [
@@ -1860,7 +1915,7 @@
   {
     "id": "m74",
     "title": "Two Words, One Verb",
-    "order": 83,
+    "order": 85,
     "ring": 2,
     "contentMd": "modules/module-74.md",
     "wordIds": [
@@ -1913,7 +1968,7 @@
   {
     "id": "m75",
     "title": "Mount and Dismount",
-    "order": 84,
+    "order": 86,
     "ring": 2,
     "contentMd": "modules/module-75.md",
     "wordIds": [
@@ -1966,7 +2021,7 @@
   {
     "id": "m77",
     "title": "The Calendar's Corners",
-    "order": 86,
+    "order": 88,
     "ring": 2,
     "contentMd": "modules/module-77.md",
     "wordIds": [
@@ -1987,7 +2042,7 @@
   {
     "id": "m76",
     "title": "Weights, Measures, and Where Things Sit",
-    "order": 85,
+    "order": 87,
     "ring": 2,
     "contentMd": "modules/module-76.md",
     "wordIds": [
@@ -2008,7 +2063,7 @@
   {
     "id": "m78",
     "title": "Who's Who",
-    "order": 87,
+    "order": 89,
     "ring": 2,
     "contentMd": "modules/module-78.md",
     "wordIds": [
@@ -2030,7 +2085,7 @@
   {
     "id": "m80",
     "title": "The Name Is the Recipe",
-    "order": 89,
+    "order": 91,
     "ring": 2,
     "contentMd": "modules/module-80.md",
     "wordIds": [
@@ -2052,7 +2107,7 @@
   {
     "id": "m81",
     "title": "The Notice Board",
-    "order": 90,
+    "order": 92,
     "ring": 2,
     "contentMd": "modules/module-81.md",
     "wordIds": [
@@ -2073,7 +2128,7 @@
   {
     "id": "m79",
     "title": "The Converter's Back Shelf",
-    "order": 88,
+    "order": 90,
     "ring": 2,
     "contentMd": "modules/module-79.md",
     "wordIds": [
@@ -2094,7 +2149,7 @@
   {
     "id": "m82",
     "title": "Out of Doors",
-    "order": 91,
+    "order": 93,
     "ring": 2,
     "contentMd": "modules/module-82.md",
     "wordIds": [
@@ -2115,7 +2170,7 @@
   {
     "id": "m83",
     "title": "Kit and Carriage",
-    "order": 92,
+    "order": 94,
     "ring": 2,
     "contentMd": "modules/module-83.md",
     "wordIds": [
@@ -2137,7 +2192,7 @@
   {
     "id": "m84",
     "title": "Loose Ends",
-    "order": 93,
+    "order": 95,
     "ring": 2,
     "contentMd": "modules/module-84.md",
     "wordIds": [
@@ -2154,7 +2209,7 @@
   {
     "id": "m86",
     "title": "Cause and Grounds",
-    "order": 95,
+    "order": 97,
     "ring": 3,
     "contentMd": "modules/module-86.md",
     "wordIds": [
@@ -2175,7 +2230,7 @@
   {
     "id": "m85",
     "title": "The Written Voice",
-    "order": 94,
+    "order": 96,
     "ring": 3,
     "contentMd": "modules/module-85.md",
     "wordIds": [
@@ -2197,7 +2252,7 @@
   {
     "id": "m87",
     "title": "Seeming and Worth",
-    "order": 96,
+    "order": 98,
     "ring": 3,
     "contentMd": "modules/module-87.md",
     "wordIds": [
@@ -2219,7 +2274,7 @@
   {
     "id": "m88",
     "title": "The Retrospective",
-    "order": 97,
+    "order": 99,
     "ring": 3,
     "contentMd": "modules/module-88.md",
     "wordIds": [
@@ -2241,7 +2296,7 @@
   {
     "id": "m89",
     "title": "Degree and Extent",
-    "order": 98,
+    "order": 100,
     "ring": 3,
     "contentMd": "modules/module-89.md",
     "wordIds": [
@@ -2263,7 +2318,7 @@
   {
     "id": "m90",
     "title": "State and Society",
-    "order": 99,
+    "order": 101,
     "ring": 3,
     "contentMd": "modules/module-90.md",
     "wordIds": [
@@ -2285,7 +2340,7 @@
   {
     "id": "m91",
     "title": "Process and Structure",
-    "order": 100,
+    "order": 102,
     "ring": 3,
     "contentMd": "modules/module-91.md",
     "wordIds": [
@@ -2307,7 +2362,7 @@
   {
     "id": "m92",
     "title": "Existence and Matter",
-    "order": 101,
+    "order": 103,
     "ring": 3,
     "contentMd": "modules/module-92.md",
     "wordIds": [
@@ -2329,7 +2384,7 @@
   {
     "id": "m93",
     "title": "The Analyst's Verbs",
-    "order": 102,
+    "order": 104,
     "ring": 3,
     "contentMd": "modules/module-93.md",
     "wordIds": [
@@ -2350,7 +2405,7 @@
   {
     "id": "m95",
     "title": "Concession and Choice",
-    "order": 104,
+    "order": 106,
     "ring": 3,
     "contentMd": "modules/module-95.md",
     "wordIds": [
@@ -2371,7 +2426,7 @@
   {
     "id": "m94",
     "title": "Motion and Mishap",
-    "order": 103,
+    "order": 105,
     "ring": 3,
     "contentMd": "modules/module-94.md",
     "wordIds": [
@@ -2393,7 +2448,7 @@
   {
     "id": "m97",
     "title": "The Economy Page",
-    "order": 106,
+    "order": 108,
     "ring": 3,
     "contentMd": "modules/module-97.md",
     "wordIds": [
@@ -2415,7 +2470,7 @@
   {
     "id": "m96",
     "title": "Culture, Stage and Press",
-    "order": 105,
+    "order": 107,
     "ring": 3,
     "contentMd": "modules/module-96.md",
     "wordIds": [
@@ -2436,7 +2491,7 @@
   {
     "id": "m98",
     "title": "Ground and Rank",
-    "order": 107,
+    "order": 109,
     "ring": 3,
     "contentMd": "modules/module-98.md",
     "wordIds": [
@@ -2458,7 +2513,7 @@
   {
     "id": "m99",
     "title": "One Syllable, Many Rows",
-    "order": 108,
+    "order": 110,
     "ring": 3,
     "contentMd": "modules/module-99.md",
     "wordIds": [
@@ -2477,7 +2532,7 @@
   {
     "id": "m100",
     "title": "The Second Front Page",
-    "order": 109,
+    "order": 111,
     "ring": 3,
     "contentMd": "modules/module-100.md",
     "wordIds": [
@@ -2499,7 +2554,7 @@
   {
     "id": "m101",
     "title": "The Trade and the Tool",
-    "order": 110,
+    "order": 112,
     "ring": 3,
     "contentMd": "modules/module-101.md",
     "wordIds": [
@@ -2518,7 +2573,7 @@
   {
     "id": "m102",
     "title": "Native Verbs II",
-    "order": 111,
+    "order": 113,
     "ring": 3,
     "contentMd": "modules/module-102.md",
     "wordIds": [
@@ -2539,7 +2594,7 @@
   {
     "id": "m103",
     "title": "The Abstract Shelf III",
-    "order": 112,
+    "order": 114,
     "ring": 3,
     "contentMd": "modules/module-103.md",
     "wordIds": [
@@ -2559,7 +2614,7 @@
   {
     "id": "m104",
     "title": "Native Verbs III, and the House",
-    "order": 113,
+    "order": 115,
     "ring": 3,
     "contentMd": "modules/module-104.md",
     "wordIds": [
@@ -2578,7 +2633,7 @@
   {
     "id": "m105",
     "title": "The Office, and the Adverbs of the Page",
-    "order": 114,
+    "order": 116,
     "ring": 2,
     "contentMd": "modules/module-105.md",
     "wordIds": [
@@ -2599,7 +2654,7 @@
   {
     "id": "m106",
     "title": "Persons, Places and the -적 Shelf II",
-    "order": 115,
+    "order": 117,
     "ring": 2,
     "contentMd": "modules/module-106.md",
     "wordIds": [
@@ -2620,7 +2675,7 @@
   {
     "id": "m107",
     "title": "Native Verbs IV, and the Adjectives",
-    "order": 116,
+    "order": 118,
     "ring": 2,
     "contentMd": "modules/module-107.md",
     "wordIds": [
@@ -2641,7 +2696,7 @@
   {
     "id": "m108",
     "title": "The Workshop",
-    "order": 117,
+    "order": 119,
     "ring": 2,
     "contentMd": "modules/module-108.md",
     "wordIds": [
@@ -2660,7 +2715,7 @@
   {
     "id": "m111",
     "title": "Native Verbs V, and the Adverbs of the Moment",
-    "order": 120,
+    "order": 122,
     "ring": 2,
     "contentMd": "modules/module-111.md",
     "wordIds": [
@@ -2681,7 +2736,7 @@
   {
     "id": "m109",
     "title": "The Flip Machine, and the Loanword Shelf II",
-    "order": 118,
+    "order": 120,
     "ring": 2,
     "contentMd": "modules/module-109.md",
     "wordIds": [
@@ -2703,7 +2758,7 @@
   {
     "id": "m110",
     "title": "The Town and the Old Ways",
-    "order": 119,
+    "order": 121,
     "ring": 2,
     "contentMd": "modules/module-110.md",
     "wordIds": [
@@ -2725,7 +2780,7 @@
   {
     "id": "m112",
     "title": "The Promises Come Due",
-    "order": 121,
+    "order": 123,
     "ring": 2,
     "contentMd": "modules/module-112.md",
     "wordIds": [
@@ -2744,7 +2799,7 @@
   {
     "id": "m113",
     "title": "The Words Without Halves",
-    "order": 122,
+    "order": 124,
     "ring": 2,
     "contentMd": "modules/module-113.md",
     "wordIds": [
@@ -2763,7 +2818,7 @@
   {
     "id": "m114",
     "title": "Sino Verbs IV, and the Adverbs of Degree",
-    "order": 123,
+    "order": 125,
     "ring": 2,
     "contentMd": "modules/module-114.md",
     "wordIds": [
@@ -2782,7 +2837,7 @@
   {
     "id": "m115",
     "title": "The Nouns Dismount",
-    "order": 124,
+    "order": 126,
     "ring": 2,
     "contentMd": "modules/module-115.md",
     "wordIds": [
@@ -2804,7 +2859,7 @@
   {
     "id": "m116",
     "title": "The Native Shelf in Motion",
-    "order": 125,
+    "order": 127,
     "ring": 2,
     "contentMd": "modules/module-116.md",
     "wordIds": [
@@ -2823,7 +2878,7 @@
   {
     "id": "m117",
     "title": "The Small Words and the Places",
-    "order": 126,
+    "order": 128,
     "ring": 2,
     "contentMd": "modules/module-117.md",
     "wordIds": [
@@ -2845,7 +2900,7 @@
   {
     "id": "m118",
     "title": "Collection Day",
-    "order": 127,
+    "order": 129,
     "ring": 2,
     "contentMd": "modules/module-118.md",
     "wordIds": [
@@ -2867,7 +2922,7 @@
   {
     "id": "m119",
     "title": "Verbs of Doing and Undoing",
-    "order": 128,
+    "order": 130,
     "ring": 2,
     "contentMd": "modules/module-119.md",
     "wordIds": [
@@ -2889,7 +2944,7 @@
   {
     "id": "m120",
     "title": "The Native Nouns, and the Adverbs of Manner",
-    "order": 129,
+    "order": 131,
     "ring": 2,
     "contentMd": "modules/module-120.md",
     "wordIds": [
@@ -2908,7 +2963,7 @@
   {
     "id": "m121",
     "title": "Names on Forms and Stages",
-    "order": 130,
+    "order": 132,
     "ring": 2,
     "contentMd": "modules/module-121.md",
     "wordIds": [
@@ -2930,7 +2985,7 @@
   {
     "id": "m122",
     "title": "Attempts, Stops and Institutions",
-    "order": 131,
+    "order": 133,
     "ring": 2,
     "contentMd": "modules/module-122.md",
     "wordIds": [
@@ -2949,7 +3004,7 @@
   {
     "id": "m123",
     "title": "Change, Return and Human Measure",
-    "order": 132,
+    "order": 134,
     "ring": 2,
     "contentMd": "modules/module-123.md",
     "wordIds": [
@@ -2968,7 +3023,7 @@
   {
     "id": "m124",
     "title": "Routes, Resolve and Weather",
-    "order": 133,
+    "order": 135,
     "ring": 3,
     "contentMd": "modules/module-124.md",
     "wordIds": [
@@ -2989,7 +3044,7 @@
   {
     "id": "m125",
     "title": "Evidence, Venues and Motion",
-    "order": 134,
+    "order": 136,
     "ring": 3,
     "contentMd": "modules/module-125.md",
     "wordIds": [
@@ -3034,7 +3089,7 @@
   {
     "id": "m126",
     "title": "Daily Measures and Public Choices",
-    "order": 135,
+    "order": 137,
     "ring": 3,
     "contentMd": "modules/module-126.md",
     "wordIds": [
@@ -3056,7 +3111,7 @@
   {
     "id": "m127",
     "title": "Broadcasts, Boundaries and Returns",
-    "order": 136,
+    "order": 138,
     "ring": 3,
     "contentMd": "modules/module-127.md",
     "wordIds": [
@@ -3099,7 +3154,7 @@
   {
     "id": "m128",
     "title": "Keeping, Including and Preserving",
-    "order": 137,
+    "order": 139,
     "ring": 3,
     "contentMd": "modules/module-128.md",
     "wordIds": [
@@ -3143,7 +3198,7 @@
   {
     "id": "m129",
     "title": "Recognition, Checks and New Beginnings",
-    "order": 138,
+    "order": 140,
     "ring": 3,
     "contentMd": "modules/module-129.md",
     "wordIds": [
@@ -3186,7 +3241,7 @@
   {
     "id": "m130",
     "title": "Waiting, Holding and Letting Go",
-    "order": 139,
+    "order": 141,
     "ring": 3,
     "contentMd": "modules/module-130.md",
     "wordIds": [
@@ -3208,7 +3263,7 @@
   {
     "id": "m131",
     "title": "Change, Certainty and Careful Work",
-    "order": 140,
+    "order": 142,
     "ring": 3,
     "contentMd": "modules/module-131.md",
     "wordIds": [
@@ -3230,7 +3285,7 @@
   {
     "id": "m132",
     "title": "Public Measures and Private Hopes",
-    "order": 141,
+    "order": 143,
     "ring": 3,
     "contentMd": "modules/module-132.md",
     "wordIds": [
@@ -3252,7 +3307,7 @@
   {
     "id": "m133",
     "title": "Time, Light and Crossed Paths",
-    "order": 142,
+    "order": 144,
     "ring": 3,
     "contentMd": "modules/module-133.md",
     "wordIds": [
@@ -3273,7 +3328,7 @@
   {
     "id": "m134",
     "title": "Portraits, Resolve and Helping Hands",
-    "order": 143,
+    "order": 145,
     "ring": 3,
     "contentMd": "modules/module-134.md",
     "wordIds": [
@@ -3295,7 +3350,7 @@
   {
     "id": "m135",
     "title": "Rankings, Beginnings and Generations",
-    "order": 144,
+    "order": 146,
     "ring": 3,
     "contentMd": "modules/module-135.md",
     "wordIds": [
@@ -3316,7 +3371,7 @@
   {
     "id": "m136",
     "title": "Signs, Rules and First Impressions",
-    "order": 145,
+    "order": 147,
     "ring": 3,
     "contentMd": "modules/module-136.md",
     "wordIds": [
@@ -3368,7 +3423,7 @@
   {
     "id": "m137",
     "title": "Renewal, Work and Fairness",
-    "order": 146,
+    "order": 148,
     "ring": 3,
     "contentMd": "modules/module-137.md",
     "wordIds": [
@@ -3394,7 +3449,7 @@
   {
     "id": "m138",
     "title": "Routes, Measures and Responsibility",
-    "order": 147,
+    "order": 149,
     "ring": 3,
     "contentMd": "modules/module-138.md",
     "wordIds": [
@@ -3422,7 +3477,7 @@
   {
     "id": "m139",
     "title": "Plans, Materials and Changing Days",
-    "order": 148,
+    "order": 150,
     "ring": 3,
     "contentMd": "modules/module-139.md",
     "wordIds": [
@@ -3442,7 +3497,7 @@
   {
     "id": "m140",
     "title": "Care, Access and Shared Lives",
-    "order": 149,
+    "order": 151,
     "ring": 3,
     "contentMd": "modules/module-140.md",
     "wordIds": [
@@ -3462,7 +3517,7 @@
   {
     "id": "m141",
     "title": "Applications, Memory and New Starts",
-    "order": 150,
+    "order": 152,
     "ring": 3,
     "contentMd": "modules/module-141.md",
     "wordIds": [
@@ -3484,7 +3539,7 @@
   {
     "id": "m142",
     "title": "Costs, Conditions and Evening Routes",
-    "order": 151,
+    "order": 153,
     "ring": 3,
     "contentMd": "modules/module-142.md",
     "wordIds": [
@@ -3503,7 +3558,7 @@
   {
     "id": "m143",
     "title": "Night Work, Family and Small Things",
-    "order": 152,
+    "order": 154,
     "ring": 3,
     "contentMd": "modules/module-143.md",
     "wordIds": [
@@ -3524,7 +3579,7 @@
   {
     "id": "m144",
     "title": "Applications, Places and Working Lives",
-    "order": 153,
+    "order": 155,
     "ring": 3,
     "contentMd": "modules/module-144.md",
     "wordIds": [
@@ -3543,7 +3598,7 @@
   {
     "id": "m145",
     "title": "Exhibitions, Advice and Everyday Care",
-    "order": 154,
+    "order": 156,
     "ring": 2,
     "contentMd": "modules/module-145.md",
     "wordIds": [
@@ -3565,7 +3620,7 @@
   {
     "id": "m146",
     "title": "Fresh Starts, Welcome and Looking Back",
-    "order": 155,
+    "order": 157,
     "ring": 2,
     "contentMd": "modules/module-146.md",
     "wordIds": [
@@ -3587,7 +3642,7 @@
   {
     "id": "m147",
     "title": "Shared Ground, Small Details and Change",
-    "order": 156,
+    "order": 158,
     "ring": 2,
     "contentMd": "modules/module-147.md",
     "wordIds": [
@@ -3609,7 +3664,7 @@
   {
     "id": "m148",
     "title": "Movement, Household and the Weather",
-    "order": 157,
+    "order": 159,
     "ring": 2,
     "contentMd": "modules/module-148.md",
     "wordIds": [
@@ -3628,7 +3683,7 @@
   {
     "id": "m149",
     "title": "Care, Change and Days of Learning",
-    "order": 158,
+    "order": 160,
     "ring": 2,
     "contentMd": "modules/module-149.md",
     "wordIds": [
@@ -3650,7 +3705,7 @@
   {
     "id": "m150",
     "title": "Private Lives and Public Rituals",
-    "order": 159,
+    "order": 161,
     "ring": 2,
     "contentMd": "modules/module-150.md",
     "wordIds": [
@@ -3696,7 +3751,7 @@
   {
     "id": "m151",
     "title": "Everyday Care and Shared Spaces",
-    "order": 160,
+    "order": 162,
     "ring": 2,
     "contentMd": "modules/module-151.md",
     "wordIds": [
@@ -3751,7 +3806,7 @@
 {
   "id": "m152",
   "title": "Repairs, Seasons and Working Lives",
-  "order": 161,
+  "order": 163,
   "ring": 2,
   "contentMd": "modules/module-152.md",
   "wordIds": [
@@ -3803,7 +3858,7 @@
 {
   "id": "m153",
   "title": "Meals, Places and Family Connections",
-  "order": 162,
+  "order": 164,
   "ring": 2,
   "contentMd": "modules/module-153.md",
   "wordIds": [
@@ -3855,7 +3910,7 @@
 {
   "id": "m154",
   "title": "Family, Travel and Everyday Places",
-  "order": 163,
+  "order": 165,
   "ring": 2,
   "contentMd": "modules/module-154.md",
   "wordIds": [
@@ -3904,7 +3959,7 @@
 {
   "id": "m155",
   "title": "Learning, Food and Named Places",
-  "order": 164,
+  "order": 166,
   "ring": 2,
   "contentMd": "modules/module-155.md",
   "wordIds": [

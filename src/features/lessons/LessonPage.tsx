@@ -4,7 +4,7 @@ import { Link, Navigate, useParams } from "react-router";
 import { confusables, allSentences, moduleById, sentenceById, wordById } from "../../content";
 import { db } from "../../db/db";
 import { answerLesson, finishLesson, startLesson } from "../../db/lessons";
-import { buildHardLessonSteps, buildLessonSteps, splitLessons, type Lesson, type LessonRun, type LessonStep } from "../../lib/lessons";
+import { buildBlocks, buildHardLessonSteps, buildLessonSteps, buildPrompt, isIntroCard, isTogetherLesson, phraseFor, splitLessons, type Lesson, type LessonRun, type LessonStep } from "../../lib/lessons";
 import type { Module, Word } from "../../types";
 import { useKoreanTTS } from "../../audio/useKoreanTTS";
 import AudioButton from "../../components/AudioButton";
@@ -18,7 +18,7 @@ import { lessonFaceFont, lessonFaceSize } from "../drills/engine/faceFont";
 import LessonReward from "./LessonReward";
 import { FeedbackSheetContext } from "../drills/engine/AnswerFeedback";
 import { playSfx, preloadSfx } from "../../audio/sfx";
-import { JamoTilesQuestion, MatchPairsQuestion, SyllableTilesQuestion } from "./ExerciseQuestions";
+import { BlockBuildQuestion, JamoTilesQuestion, MatchPairsQuestion, PhraseCard, SyllableTilesQuestion } from "./ExerciseQuestions";
 
 /** What the Meet card's button does next, said on the button (BAD-630):
  *  "Next word" while introducing, "Practise 친구" when that word's drills
@@ -88,11 +88,25 @@ export function WordStep({ step, onAnswer, onNext, retryMistakes = true, hardMod
   />;
 }
 
+function PhraseMeetStep({ id, onNext }: { id: string; onNext: () => void }) {
+  const phrase = phraseFor(id)!;
+  return <PhraseCard ko={phrase.ko.join(" ")} rom={phrase.rom} en={phrase.en} onNext={onNext} />;
+}
+
+function BuildStep({ step, onAnswer, onNext }: { step: LessonStep; onAnswer: (correct: boolean) => void; onNext: () => void }) {
+  const prompt = buildPrompt(step.itemId, allSentences)!;
+  return <BlockBuildQuestion kind={phraseFor(step.itemId) ? "phrase" : "sentence"} en={prompt.en} ko={prompt.ko} rom={prompt.rom}
+    blocks={buildBlocks(step.itemId, allSentences)!} distractors={step.blockDistractors ?? []} onAnswer={onAnswer} onNext={onNext} />;
+}
+
 /** What the learner is doing right now, said above the question. */
 function stepHeading(run: LessonRun, step: LessonStep): { text: string; retry?: boolean } {
   if (run.answers.some(a => a.stepId === step.id)) return { text: "Let's try that again", retry: true };
   const word = wordById.get(step.itemId);
   if (step.kind === "meet") return { text: "Introducing new words" };
+  if (step.kind === "phraseMeet") return { text: "Words into phrases" };
+  if (step.kind === "build" && !step.review) return { text: phraseFor(step.itemId) ? "Words into phrases" : "Put it together" };
+  if (step.kind === "role" && !step.review) return { text: "Who does what?" };
   if (step.intro && word) return { text: `Practise ${word.ko}` };
   if (step.review) return { text: "Review · due now" };
   if (step.phase === "Mix-in") return { text: "Review an earlier word" };
@@ -131,7 +145,9 @@ function LessonPlayer({ lesson, module }: { lesson: Lesson; module: Module }) {
       const [rows, cards, prior] = await Promise.all([db.knownWords.toArray(), db.srsCards.toArray(), db.lessonProgress.get(lesson.id)]);
       const known = new Set(rows.map(r => r.wordId));
       const started = await startLesson({ id: crypto.randomUUID(), lessonId: lesson.id, moduleId: module.id,
-        wordIds: lesson.wordIds, hardMode: !!prior, steps: prior ? buildHardLessonSteps(lesson, wordById, known) : buildLessonSteps(lesson, module, wordById, allSentences, known, cards),
+        // A "Put it together" lesson has no words to replay through listening
+        // and typing, so a repeat run builds its sentences again.
+        wordIds: lesson.wordIds, hardMode: !!prior && !isTogetherLesson(lesson), steps: prior && !isTogetherLesson(lesson) ? buildHardLessonSteps(lesson, wordById, known) : buildLessonSteps(lesson, module, wordById, allSentences, known, cards),
         cursor: 0, answers: [], xp: 0, startedAt: Date.now() });
       setCombo(trailingCombo(started.answers));
       setRun(started);
@@ -156,7 +172,8 @@ function LessonPlayer({ lesson, module }: { lesson: Lesson; module: Module }) {
     if (!run || moving.current) return;
     moving.current = true; setBusy(true); setError("");
     try {
-      let nextRun = saving.current ? await saving.current : run.steps[run.cursor]?.kind === "meet"
+      const current = run.steps[run.cursor];
+      let nextRun = saving.current ? await saving.current : current && isIntroCard(current)
         ? await answerLesson(run.id, run.cursor, true) : run;
       if (nextRun.cursor === nextRun.steps.length) {
         nextRun = await finishLesson(run.id);
@@ -178,8 +195,13 @@ function LessonPlayer({ lesson, module }: { lesson: Lesson; module: Module }) {
     <h1 className="my-3 font-serif text-2xl">{lesson.title}</h1>
     {error && <p role="alert" className="my-3 text-clay">{error}</p>}
     {!run ? <>
-      <p className="font-korean text-2xl leading-loose">{lesson.wordIds.map(id => wordById.get(id)?.ko).join(" · ")}</p>
-      <p className="my-4 text-muted">Meet each word and practise it straight away, then mix them all together. Reviews that are due are mixed in along the way. Finished lessons use listening and typing for a third star. Missed steps return until you get them right.</p>
+      {isTogetherLesson(lesson) ? <>
+        <p className="text-lg">No new words. Build {lesson.sentenceIds!.length} sentences from the words you just learned, then say who does what.</p>
+        <p className="my-4 text-muted">Reviews that are due are mixed in along the way. Missed steps return until you get them right.</p>
+      </> : <>
+        <p className="font-korean text-2xl leading-loose">{lesson.wordIds.map(id => wordById.get(id)?.ko).join(" · ")}</p>
+        <p className="my-4 text-muted">Meet each word and practise it straight away, then mix them all together{lesson.phraseIds?.length ? ", then put them into short phrases" : ""}. Reviews that are due are mixed in along the way. Finished lessons use listening and typing for a third star. Missed steps return until you get them right.</p>
+      </>}
       <button disabled={busy} onClick={() => void start()} className="w-full rounded-xl bg-teal px-4 py-3 font-bold text-on-accent">Start or resume lesson</button>
       <Link className="mt-4 inline-block py-3 text-sm underline" to={`/learn/${module.id}?tab=guide`}>Read the module guide</Link>
     </> : <NextButton label="Finish lesson" onClick={() => void next()} />}
@@ -213,6 +235,8 @@ function LessonPlayer({ lesson, module }: { lesson: Lesson; module: Module }) {
     <FeedbackSheetContext.Provider value>
       <div aria-busy={busy} key={`${run.id}:${run.cursor}`} className="lesson-stage">
         {step.kind === "role" ? <RoleLabelQuestion sentence={sentenceById.get(step.itemId)!} onAnswer={answer} onNext={() => void next()} />
+          : step.kind === "phraseMeet" ? <PhraseMeetStep id={step.itemId} onNext={() => void next()} />
+          : step.kind === "build" ? <BuildStep step={step} onAnswer={answer} onNext={() => void next()} />
           : <WordStep step={step} hardMode={run.hardMode} onAnswer={answer} onNext={() => void next()}
             meetNext={meetNext} intro={meetIndex ? { index: meetIndex, total: introMeets.length } : undefined} />}
       </div>

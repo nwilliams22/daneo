@@ -14,9 +14,9 @@ import { shuffle, type Rng } from "./rng";
 // - Gate. The step waits until the learner knows WORD_ORDER_MIN_KNOWN words
 //   before the lesson and at least WORD_ORDER_MIN_POOL sentences are made only
 //   of learned words. Too few sentences to vary means it is too early.
-//   BAD-842 (words → phrases → sentences) is reordering the curriculum; when it
-//   lands, this gate moves to "after the phrases unit" — these two constants
-//   are the place to change.
+//   Modules with authored lessons (BAD-845, CURRICULUM §2a) skip this gate:
+//   their "Put it together" lessons label their own sentences instead. The
+//   gate still decides for modules sliced by position.
 // - Variety. Sentences come from everything learned so far, not one module.
 //   Sentences that use a word from this lesson come first (they are new by
 //   construction: a sentence with a word from lesson n cannot have been

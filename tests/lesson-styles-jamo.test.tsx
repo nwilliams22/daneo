@@ -49,6 +49,7 @@ it("never styles a Meet card or a new word's first practice step, and styles the
       let eligible = 0;
       for (const s of steps) {
         const ids = s.kind === "pairs" ? s.optionIds : [s.itemId];
+        if (s.kind === "phraseMeet" || s.kind === "build") { expect(s.face, s.id).toBeUndefined(); continue; }
         if (s.kind === "meet" || s.kind === "typing" || s.kind === "role" || s.kind.startsWith("listenM")) expect(s.face, s.id).toBeUndefined();
         else if (s.kind === "pairs") {
           if (ids.some(id => seen.has(id))) eligible++;

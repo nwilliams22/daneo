@@ -24,6 +24,15 @@ describe("moduleLabels", () => {
     });
   });
 
+  it("names the numbers modules without shifting Module 2 (CURRICULUM §2a)", () => {
+    expect(moduleLabels([mod("m1"), mod("n1"), mod("n2"), mod("m2")])).toEqual({
+      m1: "Module 1",
+      n1: "Numbers 1",
+      n2: "Numbers 2",
+      m2: "Module 2",
+    });
+  });
+
   it("keeps appendices out of the numbered course", () => {
     expect(moduleLabels([mod("m1"), mod("s1"), mod("m2")])).toEqual({
       m1: "Module 1",

@@ -1,41 +1,20 @@
-# Korean, Word-First — Module 2: Numbers, Time, and Talking About Yesterday
+# Korean, Word-First — Module 2: Today, Yesterday, and What You Do
 
-Module 1 gave you the frame: bricks (words), a little glue (particles + 요), and the Subject–Object–Verb skeleton. Module 2 does exactly one lap of the same loop — new bricks (numbers, time words, places, things), three new pieces of glue (도, 에서, 하고), and one new trick for the verb: the past tense.
+Module 1 gave you the frame: bricks (words), a little glue (particles + 요), and the Subject–Object–Verb skeleton. Module 2 does exactly one lap of the same loop — new bricks (time words, places, things), three new pieces of glue (도, 에서, 하고), and one new trick for the verb: the past tense.
 
 **How to use this:** Same as before — top to bottom, out loud, romanization only until the Hangul clicks. Every sentence in this module is built from words you'll have checked off by Part 2, plus Module 1.
 
 ---
 
-## Part 1 — Numbers you can already read
+## Part 1 — Numbers, already done
 
-Korean has two number systems. The one you need first is **Sino-Korean** (borrowed from Chinese) — it runs dates, minutes, money, phone numbers, and floors:
-
-| # | Korean | Rom |
-|---|--------|-----|
-| 1 | 일 | il |
-| 2 | 이 | i |
-| 3 | 삼 | sam |
-| 4 | 사 | sa |
-| 5 | 오 | o |
-| 6 | 육 | yuk |
-| 7 | 칠 | chil |
-| 8 | 팔 | pal |
-| 9 | 구 | gu |
-| 10 | 십 | sip |
-
-**The beautiful part: that's all ten you ever learn.** Everything to 99 is stacking:
-
-- 11 = 십일 (ten-one) · 12 = 십이 · 15 = 십오
-- 20 = 이십 (two-ten) · 30 = 삼십 · 90 = 구십
-- 21 = 이십일 (two-ten-one) · 99 = 구십구
-
-Watch out for the look-alike pair **일 (1) vs 이 (2)** — only the ㄹ 받침 separates them. (The other system, native Korean 하나/둘/셋, counts things and tells hours — it arrives when we do counting words in a later module.)
+Both number systems have their own modules now, Numbers 1 (일, 이, 삼) and Numbers 2 (하나, 둘, 셋), and you met 지금 (now) with the clock. This module uses them where they fit and spends its new words on *when*, *where* and *what you do*.
 
 ---
 
 ## Part 2 — New bricks
 
-Numbers, time words, places, and things — plus six new verbs. Check them all off to unlock this module's sentences and drills.
+Time words, places, and things — plus six new verbs. Check them all off to unlock this module's sentences and drills.
 
 ::vocab::
 
@@ -113,12 +92,11 @@ Cover the right column and translate; then flip and build the Korean from the En
 7. I watch movies on the weekend. → 주말에 저는 영화를 봐요.
 8. I'm meeting my friend tomorrow. → 내일 친구를 만나요.
 
-And read these out loud, no romanization: 십일 · 이십오 · 삼십칠 · 구십구.
 
 ---
 
 ## What's next
 
 - **Module 3 — Food, Eating, and Saying No:** the tastiest vocabulary in the course, plus negation (안 / 못) and "want to" (-고 싶어요).
-- **Module 4 — People, Family & Being Polite:** the 합니다 formal style, honorifics, and a first look at casual 반말.
-- **Module 5+** — counting & time-telling, directions, descriptions… the full map lives in CURRICULUM.md.
+- **Module 4 — People, Family & Being Polite:** the 합니다 formal style and honorifics.
+- **Module 5+** — days and plans, directions, descriptions… the full map lives in CURRICULUM.md.

@@ -1,8 +1,9 @@
-import type { ConfusableItem, DrillKind, Module, Sentence, SrsCard, Word } from "../types";
+import type { ConfusableItem, DrillKind, Module, Phrase, Sentence, SrsCard, Word } from "../types";
 import { pickWordOrderSentences } from "./lessonSentences";
 import { labelable } from "./roleLabel";
 import { generateWordOptions } from "./distractors";
 import confusablesJson from "../content/confusables.json";
+import phrasesJson from "../content/phrases.json";
 import { decomposeSyllable, isSyllable, SPLIT_JONG } from "./hangul/jamo";
 import { generateConfusableOptions } from "./distractors";
 import { mulberry32, shuffle, type Rng } from "./rng";
@@ -11,9 +12,18 @@ import type { Lesson, LessonFace, LessonPhase, LessonStep, LessonRun } from "../
 export type { Lesson, LessonPhase, LessonStep, LessonRun, LessonProgress, XpEvent } from "../types";
 
 const confusables = confusablesJson as ConfusableItem[];
+const phraseById = new Map((phrasesJson as Phrase[]).map(p => [p.id, p]));
 
-/** Balanced contiguous slices: 37 → 7/6/6/6/6/6, 46 → 6/6/6/6/6/6/5/5. */
+/** Authored lessons when the module lists them (CURRICULUM §2a); otherwise
+ *  balanced contiguous slices: 37 → 7/6/6/6/6/6, 46 → 6/6/6/6/6/6/5/5.
+ *  Ids stay `moduleId:lesson:N` either way. */
 export function splitLessons(module: Module): Lesson[] {
+  if (module.lessons?.length) return module.lessons.map((l, i) => ({
+    id: `${module.id}:lesson:${i + 1}`, moduleId: module.id, title: l.title, wordIds: l.wordIds,
+    ...(l.phraseIds ? { phraseIds: l.phraseIds } : {}),
+    ...(l.sentenceIds ? { sentenceIds: l.sentenceIds } : {}),
+    ...(l.kind ? { kind: l.kind } : {}),
+  }));
   const count = Math.max(1, Math.round(module.wordIds.length / 6));
   const size = Math.floor(module.wordIds.length / count);
   const extra = module.wordIds.length % count;
@@ -106,7 +116,26 @@ export function buildLessonSteps(
     steps.at(-1)!.tileDistractors = jamoDistractors(builder.ko, rng);
   }
   if (own[0]) add("Build", "typing", own[0].id);
-  pickWordOrderSentences(sentences, known, lesson.wordIds, mulberry32(fnv1a(lesson.id))).forEach(s => add("Use it", "role", s.id));
+  // Words → phrases → sentences (CURRICULUM §2a). A word lesson ends with
+  // its phrases; a "Put it together" lesson (no new words) builds and labels
+  // full sentences, and is where the word-order step lives in authored modules.
+  const blocks = lessonBuildBlocks(lesson, sentences);
+  for (const phraseId of lesson.phraseIds ?? []) {
+    if (!phraseById.has(phraseId)) continue;
+    add("Use it", "phraseMeet", phraseId);
+    add("Use it", "build", phraseId);
+    steps.at(-1)!.blockDistractors = blockDistractors(blocks.get(phraseId)!, blocks, rng);
+  }
+  if (isTogetherLesson(lesson)) {
+    const drilled = (lesson.sentenceIds ?? []).flatMap(id => sentences.filter(s => s.id === id));
+    drilled.forEach(s => {
+      add("Use it", "build", s.id);
+      steps.at(-1)!.blockDistractors = blockDistractors(blocks.get(s.id)!, blocks, rng);
+    });
+    shuffle(drilled.filter(labelable), mulberry32(fnv1a(lesson.id))).slice(0, 3).forEach(s => add("Use it", "role", s.id));
+  } else if (!module.lessons?.length) {
+    pickWordOrderSentences(sentences, known, lesson.wordIds, mulberry32(fnv1a(lesson.id))).forEach(s => add("Use it", "role", s.id));
+  }
   // Due reviews from the learner's queue (BAD-840), most overdue first. Each
   // is asked in the format its card was scheduled for, so answering it moves
   // that card exactly as the Review screen would.
@@ -130,13 +159,52 @@ export function buildLessonSteps(
   // With fewer than two due, earlier words of the module fill the gap, as
   // before: every lesson revisits at least two things already learned.
   const reviewed = new Set(reviews.map(c => c.itemId));
-  module.wordIds.slice(0, module.wordIds.indexOf(lesson.wordIds[0]!))
+  const lessons = splitLessons(module);
+  lessons.slice(0, Math.max(0, lessons.findIndex(l => l.id === lesson.id))).flatMap(l => l.wordIds)
     .filter(id => known.has(id) && !reviewed.has(id))
     .slice(0, Math.max(0, 2 - reviews.length)).forEach(id => add("Mix-in", "pick", id));
   interleaveReviews(steps, steps.splice(core));
   return assignLessonFaces(steps, known, rng);
 }
 
+
+/** A lesson with no new words that drills full sentences (CURRICULUM §2a). */
+export function isTogetherLesson(lesson: Lesson): boolean {
+  return lesson.wordIds.length === 0 && !!lesson.sentenceIds?.length;
+}
+
+/** The blocks a learner puts in order: a phrase's blocks, or a sentence's
+ *  visible Korean chunks. */
+export function buildBlocks(itemId: string, sentences: Sentence[]): string[] | undefined {
+  const phrase = phraseById.get(itemId);
+  if (phrase) return phrase.ko;
+  const sentence = sentences.find(s => s.id === itemId);
+  return sentence?.ko.map(c => c.t).filter(Boolean);
+}
+
+/** The English a build step asks for, and its romanization. */
+export function buildPrompt(itemId: string, sentences: Sentence[]): { en: string; rom?: string; ko: string } | undefined {
+  const phrase = phraseById.get(itemId);
+  if (phrase) return { en: phrase.en, rom: phrase.rom, ko: phrase.ko.join(" ") };
+  const sentence = sentences.find(s => s.id === itemId);
+  if (!sentence) return undefined;
+  const en = sentence.en.map(c => c.t).filter(Boolean).join(" ");
+  return { en: en.charAt(0).toUpperCase() + en.slice(1), rom: sentence.rom, ko: sentence.ko.map(c => c.t).filter(Boolean).join(" ") };
+}
+
+export const phraseFor = (id: string): Phrase | undefined => phraseById.get(id);
+
+function lessonBuildBlocks(lesson: Lesson, sentences: Sentence[]): Map<string, string[]> {
+  return new Map([...(lesson.phraseIds ?? []), ...(lesson.sentenceIds ?? [])]
+    .flatMap(id => { const b = buildBlocks(id, sentences); return b ? [[id, b] as const] : []; }));
+}
+
+/** One block from another phrase or sentence of the same lesson, so a build
+ *  step always has a tile that does not belong. */
+function blockDistractors(own: string[], all: Map<string, string[]>, rng: Rng): string[] {
+  const others = [...new Set([...all.values()].flat())].filter(b => !own.includes(b));
+  return shuffle(others, rng).slice(0, 1);
+}
 
 /** 32-bit FNV-1a. The older `n * 31 + c` seed above overflows float
  *  precision on long ids, so neighbouring lessons can share a seed; it is
@@ -266,7 +334,7 @@ export function assignLessonFaces(steps: LessonStep[], known: Set<string>, rng: 
   const seen = new Set(known);
   const eligible: { step: LessonStep; faceWordIds?: string[] }[] = [];
   for (const step of steps) {
-    if (step.kind === "meet" || step.kind === "role") continue;
+    if (step.kind === "meet" || step.kind === "role" || step.kind === "phraseMeet" || step.kind === "build") continue;
     const ids = step.kind === "pairs" ? step.optionIds : [step.itemId];
     if (STYLABLE.has(step.kind)) {
       if (step.kind === "pairs") {
@@ -286,11 +354,14 @@ export function assignLessonFaces(steps: LessonStep[], known: Set<string>, rng: 
   return steps;
 }
 
+/** Cards that introduce something and take no answer. */
+export const isIntroCard = (step: Pick<LessonStep, "kind">) => step.kind === "meet" || step.kind === "phraseMeet";
+
 /** A miss appends the same step; there is no failing terminal state. */
 export function advanceLesson(run: LessonRun, correct: boolean): LessonRun {
   const step = run.steps[run.cursor];
   if (!step || run.finishedAt) return run;
-  if (step.kind === "meet") return { ...run, cursor: run.cursor + 1 };
+  if (isIntroCard(step)) return { ...run, cursor: run.cursor + 1 };
   const firstTry = !run.answers.some(a => a.stepId === step.id);
   return { ...run, cursor: run.cursor + 1,
     steps: correct ? run.steps : [...run.steps, step],
@@ -321,11 +392,15 @@ export function buildLessonCheck(lesson: Lesson, words: Map<string, Word>, known
   const own = lesson.wordIds.map(id => words.get(id)).filter((w): w is Word => !!w);
   const rng = Math.random;
   const shuffled = shuffle(own, rng);
-  return assignLessonFaces(Array.from({ length: 6 }, (_, i) => {
+  const steps = assignLessonFaces(Array.from({ length: 6 }, (_, i) => {
     const word = shuffled[i % shuffled.length]!;
     return { id: `${lesson.id}:check:${i}`, phase: "Recall", kind: i % 2 ? "pick" : "meaning",
       itemId: word.id, optionIds: generateWordOptions(word, own.filter(w => w.id === word.id || w.ko !== word.ko), rng).map(w => w.id) } satisfies LessonStep;
   }), known, rng);
+  // A lesson of fewer than six words asks some twice; the repeat is not a
+  // known word, so it stays in the default style too.
+  steps.forEach(s => { if (!known.has(s.itemId)) delete s.face; });
+  return steps;
 }
 
 /** Later runs practise every word through listening and typing, never recognition cards. */

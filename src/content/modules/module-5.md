@@ -1,36 +1,25 @@
-# Korean, Word-First — Module 5: Counting Things and Telling Time
+# Korean, Word-First — Module 5: Days, Times, and Making Plans
 
-Module 2 gave you the Sino-Korean numbers (일, 이, 삼…) and promised their sibling system later. This is later. Korean runs **two complete sets of numbers** with a strict division of labor, and today you learn the native set, the counter words that go with it, and — finally — how to tell the time. Which, delightfully, uses *both systems at once*.
+Numbers 1 and 2 gave you both number systems, the counters and the clock. This module puts them to work on the calendar: the seven days, morning and afternoon (오전/오후), birthdays and plans. The number words are already yours, so everything here is about *when*.
 
-**How to use this:** The counters look like bureaucracy but they're just English's "two *cups* of coffee, three *sheets* of paper" made mandatory. Learn the frame once; every counter drops into it.
+**How to use this:** Part 3 starts with a quick recap of the counting frame and the hybrid clock from Numbers 2, then adds 마리 (animals) and 오전/오후. Say the days out loud until they come without the table.
 
 ---
 
-## Part 1 — Two number systems, one division of labor
+## Part 1 — Two number systems, a quick recap
 
-| | Sino-Korean (Module 2) | Native Korean (now) |
+| | Sino-Korean (Numbers 1) | Native Korean (Numbers 2) |
 |---|---|---|
 | Numbers | 일, 이, 삼, 사, 오… | 하나, 둘, 셋, 넷, 다섯… |
-| Runs | dates, minutes, money, phone numbers, floors, math | counting things & people, hours, your age |
-| Feel | reading digits | counting on fingers |
+| Runs | dates, minutes, money, phone numbers, floors, maths | counting things and people, hours, your age |
 
-**The native set, 1–10:** 하나 · 둘 · 셋 · 넷 · 다섯 · 여섯 · 일곱 · 여덟 · 아홉 · 열 — then it stacks just like Sino: 열하나 (11), 열둘 (12)… and 스물 is 20. Past the 20s–30s, real speech drifts back to Sino numbers, so ten native numbers plus 스물 genuinely covers you.
-
-**Five of them shapeshift before a counter:**
-
-| Counting | Before a counter |
-|----------|------------------|
-| 하나 | **한** — 한 잔 |
-| 둘 | **두** — 두 명 |
-| 셋 | **세** — 세 시 |
-| 넷 | **네** — 네 개 |
-| 스물 | **스무** — 스무 살 |
+Before a counter, 하나 → 한, 둘 → 두, 셋 → 세, 넷 → 네, 스물 → 스무.
 
 ---
 
 ## Part 2 — The bricks
 
-Native numbers, nine counters, the question word 몇, and the seven days — whose names are the classical elements: 월(moon) 화(fire) 수(water) 목(wood) 금(metal) 토(earth) 일(sun). Check everything off to unlock the sentences and drills.
+One more counter (마리, for animals), 오전 and 오후, the words for daily life on a calendar, and the seven days, whose names are the classical elements: 월(moon) 화(fire) 수(water) 목(wood) 금(metal) 토(earth) 일(sun). Check everything off to unlock the sentences and drills.
 
 ::vocab::
 

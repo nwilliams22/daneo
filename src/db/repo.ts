@@ -1,5 +1,6 @@
 import { PASS_PCT } from "../lib/moduleTest";
 import { db } from "./db";
+import { CURRICULUM_VERSION, migrateCurriculumV5 } from "./migrateCurriculumV5";
 import { migrateLegacyLessonProgress } from "./migrateLegacyLessonProgress";
 import { applyAnswer } from "../lib/srs";
 import { dedupeMisses, withoutMiss } from "../lib/testMisses";
@@ -150,6 +151,7 @@ export async function snapshot(
   return {
     version: 1,
     exportedAt: Date.now(),
+    curriculum: CURRICULUM_VERSION,
     settings,
     tables: { knownWords, drillResults, srsCards, savedTranslations, moduleTests, lessonRuns, lessonProgress, xpEvents },
   };
@@ -187,6 +189,8 @@ export async function restore(snap: ExportSnapshot) {
         db.xpEvents.bulkAdd(snap.tables.xpEvents ?? []),
       ]);
       await migrateLegacyLessonProgress(tx);
+      // A backup from before the reordered opening keys lessons the old way.
+      if ((snap.curriculum ?? 0) < CURRICULUM_VERSION) await migrateCurriculumV5(tx);
     },
   );
 }
