@@ -49,11 +49,12 @@ export default async function ({ send, evaluate, output }) {
   await tap(nav('/drill'));
   await capture('phone-drill');
   await tap(`document.querySelector('a[href="#/drill/typing"]')`);
-  // The first lesson unlocks seven words. Answer all through the keyboard.
-  for (let i=0;i<7;i++) {
-    const keysByMeaning = {'I / me (casual)': ['ㄴ','ㅏ'], 'I / me (polite)': ['ㅈ','ㅓ'],
-      'friend': ['ㅊ','ㅣ','ㄴ','ㄱ','ㅜ'], 'person': ['ㅅ','ㅏ','ㄹ','ㅏ','ㅁ'],
-      'name': ['ㅇ','ㅣ','ㄹ','ㅡ','ㅁ'], 'water': ['ㅁ','ㅜ','ㄹ'], 'rice / food / a meal': ['ㅂ','ㅏ','ㅂ']};
+  // The first lesson ("Hello", BAD-845) unlocks four words. Answer them all
+  // through the keyboard.
+  for (let i=0;i<4;i++) {
+    const keysByMeaning = {'hello': ['ㅇ','ㅏ','ㄴ','ㄴ','ㅕ','ㅇ','ㅎ','ㅏ','ㅅ','ㅔ','ㅇ','ㅛ'],
+      'thank you (formal)': ['ㄱ','ㅏ','ㅁ','ㅅ','ㅏ','ㅎ','ㅏ','ㅂ','ㄴ','ㅣ','ㄷ','ㅏ'],
+      'yes': ['ㄴ','ㅔ'], 'no': ['ㅇ','ㅏ','ㄴ','ㅣ','ㅇ','ㅛ']};
     const meaning = await evaluate(`[...document.querySelector('.typing-session .text-xl').childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()`);
     const keys = keysByMeaning[meaning];
     if (!keys) throw new Error('Unknown typing prompt: '+meaning);
@@ -67,7 +68,7 @@ export default async function ({ send, evaluate, output }) {
     await tap(`[...document.querySelectorAll('button')].find(e=>e.textContent.trim().startsWith('Check'))`);
     await new Promise(resolve=>setTimeout(resolve,800));
   }
-  if (!await evaluate(`document.body.innerText.includes('of 7 correct · 100%')`)) throw new Error('Seven-word typing round did not finish');
+  if (!await evaluate(`document.body.innerText.includes('of 4 correct · 100%')`)) throw new Error('Four-word typing round did not finish');
   if (await evaluate(`document.body.innerText.includes('system Korean keyboard seems active')`)) throw new Error('Android IME warning visible');
   if (!await evaluate("[...document.querySelectorAll('button')].find(e=>e.textContent.trim().startsWith('Check'))?.disabled===true")) throw new Error('Next typing round retained the previous answer');
   await capture('phone-typing-complete');
@@ -114,5 +115,5 @@ export default async function ({ send, evaluate, output }) {
   const activities=adb('shell','dumpsys','activity','activities').toString();
   await writeFile(path.join(output,'back-exit.txt'),activities);
   if (activities.split('\n').some(line=>/mResumedActivity|topResumedActivity/.test(line) && line.includes('app.daneo.desktop'))) throw new Error('Back at home did not exit');
-  console.log('Phone journey passed: six screens, seven-word typing round, IME closed, Android back');
+  console.log('Phone journey passed: six screens, four-word typing round, IME closed, Android back');
 }
