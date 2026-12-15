@@ -26,7 +26,7 @@ export async function beforeSeeded(client) {
   await evaluate(`(()=>{window.confirm=()=>true;const input=document.querySelector('input[type=file]');const dt=new DataTransfer();dt.items.add(new File([${JSON.stringify(seed)}],'owner-like.json',{type:'application/json'}));input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   await h.until(`document.body.innerText.includes('Restored')`, 'backup restored');
   await h.shot('p1-imported');
-  await h.tap(h.nav('/'));
+  await h.tap(h.nav('/today'));
   await h.pause(1500);
   await h.shot('p1-today');
   const tables = await snapshot(evaluate);
