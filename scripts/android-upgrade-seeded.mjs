@@ -66,6 +66,9 @@ export async function afterSeeded(client) {
   assert.ok(checked.length > 0);
   await h.shot('p2-today');
   await h.tap(h.nav('/learn'));
+  const earlier = `[...document.querySelectorAll('button[aria-expanded="false"]')].find(e=>e.textContent.includes('Everything before here'))`;
+  await h.until(`!!document.querySelector('a[href="#/learn/m1"]') || !!(${earlier})`, 'module list');
+  if (!await evaluate(`!!document.querySelector('a[href="#/learn/m1"]')`)) await h.tap(earlier);
   await h.tap(`document.querySelector('a[href="#/learn/m1"]')`);
   await h.shot('p2-m1-progress');
   await h.tap(h.nav('/dashboard'));
