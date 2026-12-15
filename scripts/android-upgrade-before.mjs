@@ -6,6 +6,10 @@ import path from 'node:path';
 import { helpers, words as loadWords } from './android-upgrade-common.mjs';
 
 export default async function (client) {
+  if (process.env.SEED_FILE) {
+    const { beforeSeeded } = await import('./android-upgrade-seeded.mjs');
+    return beforeSeeded(client);
+  }
   const { evaluate, output } = client;
   const h = helpers(client);
   const words = await loadWords(process.env.PREV_REPO);

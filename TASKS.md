@@ -2278,3 +2278,12 @@ Dexie v7 reuses the recompute against `src/db/curriculumV7Legacy.json`:
 M31 lesson 2 reopens for a learner who finished it and meets only 마다;
 words, cards, XP and the other lessons are kept. Backups carry
 `curriculum: 7`. Test of record: `tests/curriculum-v7-migration.test.ts`.
+
+### 2026-12-15 — Android 0.1.2 upgrade build (BAD-866)
+
+The five version manifests advance together to 0.1.2 (Android code 1002).
+The upgrade journeys accept `SEED_FILE` for an owner-like QA backup imported
+through Settings on 0.1.1. The after journey compares stored words, cards,
+drill history and XP row for row, and checks migrated lesson completion
+against the new authored groups. Phone release signing and the emulator
+upgrade evidence are recorded on BAD-866; release publication is separate.

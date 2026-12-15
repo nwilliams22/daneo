@@ -15,6 +15,10 @@ const keyJamo=ko=>[...ko.normalize('NFC')].flatMap(ch=>ch===' '?[' ']:tileJamo(c
 const SHIFTED={ㄲ:1,ㄸ:1,ㅃ:1,ㅆ:1,ㅉ:1,ㅒ:1,ㅖ:1};
 
 export default async function (client) {
+  if (process.env.SEED_FILE) {
+    const { afterSeeded } = await import('./android-upgrade-seeded.mjs');
+    return afterSeeded(client);
+  }
   const { evaluate, output } = client;
   const h = helpers(client);
   const before = JSON.parse(await readFile(process.env.P1_STATE, 'utf8')).counts;
